@@ -1,9 +1,28 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Upstairs 2D Blueprint &amp; 3D Furniture Planner</title>
-<!-- ... existing code ... -->
+  <style>
+    :root {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --border-subtle: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       height: 100%; width: 100%; overflow: hidden;
@@ -15,24 +34,215 @@
     }
 
     .app-shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; width: 100vw; }
-<!-- ... existing code ... -->
+    .hidden { display: none !important; }
+
+    /* TOP TOOLBAR */
+    .topbar {
+      height: 54px; padding: 0 12px; gap: 10px;
+      background: var(--bg-panel); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0; z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .brand-title { font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); white-space: nowrap; }
+    .toolbar-mid { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+
+    .segmented {
+      display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 8px; padding: 2px; gap: 2px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .seg-btn.active { background: var(--accent-dark); color: #fff; }
+    .seg-btn:hover:not(.active) { color: #fff; background: rgba(255,255,255,0.06); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main);
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .btn:hover { background: #293548; border-color: #475569; }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 5px 8px; font-size: 11.5px; }
+    .btn-full { width: 100%; }
+    .btn-primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-red { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+    .btn-red:hover { background: rgba(239,68,68,0.26); }
+    .btn-active { background: rgba(56,189,248,0.2); border-color: var(--accent); color: var(--accent); }
+
+    .top-select, .field-input {
+      background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main);
+      border-radius: 8px; padding: 6px 8px; font-size: 12px; outline: none;
+    }
+    .top-select:focus, .field-input:focus { border-color: var(--accent); }
+    .field-input { width: 100%; }
+
+    /* WORKSPACE */
+    .workspace { display: flex; flex: 1; min-height: 0; position: relative; overflow: hidden; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 305px; flex-shrink: 0; background: var(--bg-panel);
+      border-right: 1px solid var(--border); display: flex; flex-direction: column;
+      min-height: 0; transition: width 0.2s; z-index: 20;
+    }
+    .sidebar.collapsed { width: 0; overflow: hidden; border-right: none; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .tab-btn {
+      padding: 10px 8px; background: transparent; border: none; border-bottom: 2px solid transparent;
+      color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(56,189,248,0.05); }
+    .sidebar-body {
+      flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sidebar-body::-webkit-scrollbar { width: 6px; }
+    .sidebar-body::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+
+    .section-title {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted); margin-bottom: 6px;
+    }
+    .card-box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .catalog-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .cat-item {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 6px; text-align: left; cursor: pointer; color: var(--text-main);
+      display: flex; flex-direction: column; gap: 2px; transition: all 0.15s;
+    }
+    .cat-item:hover { border-color: var(--accent); background: #162235; }
+    .cat-name { font-size: 11.5px; font-weight: 600; }
+    .cat-dim { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .field-label { display: block; font-size: 10.5px; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
+
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .swatch {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent;
+      cursor: pointer; transition: transform 0.12s;
+    }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+
+    .clr-row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11.5px; padding: 3px 0; border-bottom: 1px dashed rgba(148,163,184,0.15);
+    }
+    .clr-row:last-child { border-bottom: none; }
+    .clr-val { font-family: var(--font-mono); font-weight: 700; }
+    .badge-ok { color: var(--green); font-weight: 700; }
+    .badge-warn { color: var(--amber); font-weight: 700; }
+    .badge-err { color: var(--red); font-weight: 700; }
+
+    /* MAIN PANES */
+    .panes { display: flex; flex: 1; min-width: 0; min-height: 0; position: relative; }
+    .pane { flex: 1; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+    .pane-2d { border-right: 1px solid var(--border); background: #0c1829; }
+    .pane-3d { background: #141b29; }
+    .pane canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+
+    .pane-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 10; pointer-events: none;
+      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(6px);
+      border: 1px solid var(--border); border-radius: 8px; padding: 4px 9px;
+      font-size: 11px; font-weight: 700; color: #e2e8f0;
+    }
+    .hud-tr {
+      position: absolute; top: 10px; right: 10px; z-index: 12;
+      display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .hud-bl {
+      position: absolute; bottom: 10px; left: 10px; z-index: 12;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+      border-radius: 8px; padding: 4px 8px; font-size: 10.5px;
+      font-family: var(--font-mono); color: var(--text-muted); pointer-events: none;
+    }
+    .hud-bc {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 12; display: flex; gap: 4px; flex-wrap: wrap; justify-content: center;
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 10px; padding: 4px 6px;
+      max-width: 94%;
+    }
+
+    /* DESKTOP STATUS BAR */
+    .statusbar {
+      height: 32px; padding: 0 14px; background: var(--bg-panel);
+      border-top: 1px solid var(--border); display: flex; align-items: center;
+      justify-content: space-between; font-size: 11.5px; color: var(--text-muted);
+      flex-shrink: 0; gap: 12px;
+    }
+    .stat-group { display: flex; align-items: center; gap: 14px; }
+    .stat-val { color: #fff; font-weight: 700; font-family: var(--font-mono); }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px); z-index: 80;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 460px; max-height: 88dvh; display: flex; flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65); overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { font-size: 15px; font-weight: 700; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-foot {
+      padding: 10px 16px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    .saved-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 44px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.96); border: 1px solid var(--accent);
+      color: #fff; padding: 8px 16px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      z-index: 95; opacity: 0; pointer-events: none; transition: opacity 0.22s;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5); white-space: nowrap;
+    }
     #toast.show { opacity: 1; }
 
-    /* Mobile & Tablet Responsive UI */
+    /* MOBILE & TABLET RESPONSIVE UI */
     .mobile-only { display: none !important; }
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.55); backdrop-filter: blur(2px);
       z-index: 35; opacity: 0; pointer-events: none; transition: opacity 0.2s;
     }
     .sheet-backdrop.show { opacity: 1; pointer-events: auto; }
-
-    .sheet-header {
-      display: none; align-items: center; justify-content: space-between;
-      padding: 8px 14px 6px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0;
-    }
     .sheet-handle {
       width: 38px; height: 4px; border-radius: 99px; background: var(--border);
-      margin: 6px auto 2px; display: none; flex-shrink: 0;
+      margin: 8px auto 2px; display: none; flex-shrink: 0;
+    }
+    .sheet-header {
+      display: none; align-items: center; justify-content: space-between;
+      padding: 6px 14px 8px; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0;
     }
 
     .mobile-bottom-nav {
@@ -46,7 +256,7 @@
       background: transparent; border: none; color: var(--text-muted);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 2px; height: 50px; min-width: 44px; cursor: pointer; position: relative;
-      font-size: 10px; font-weight: 600; transition: color 0.15s;
+      font-size: 10px; font-weight: 600;
     }
     .mnav-btn .mnav-ico { font-size: 17px; line-height: 1; }
     .mnav-btn.active { color: var(--accent); }
@@ -60,7 +270,7 @@
     .mobile-overflow-menu {
       position: fixed; top: 54px; right: 10px; z-index: 60;
       background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 6px; width: 196px; box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+      padding: 6px; width: 204px; box-shadow: 0 12px 32px rgba(0,0,0,0.55);
       display: flex; flex-direction: column; gap: 4px;
     }
     .mobile-overflow-menu .btn { width: 100%; justify-content: flex-start; padding: 9px 10px; font-size: 12px; }
@@ -79,7 +289,7 @@
     .nudge-pad {
       position: fixed; bottom: calc(118px + env(safe-area-inset-bottom, 0px));
       left: 50%; transform: translateX(-50%); z-index: 29;
-      background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px);
+      background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px);
       border: 1px solid var(--border); border-radius: 14px; padding: 8px;
       display: grid; grid-template-columns: repeat(3, 42px); gap: 4px;
       box-shadow: 0 10px 28px rgba(0,0,0,0.55);
@@ -87,8 +297,8 @@
     .nudge-pad .btn { width: 42px; height: 38px; justify-content: center; padding: 0; font-size: 14px; }
 
     .mobile-clearance-pill {
-      display: none; position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
-      z-index: 25; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px);
+      display: none; position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+      z-index: 25; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
       border: 1px solid var(--border); border-radius: 12px; padding: 5px 12px;
       font-size: 11px; font-weight: 600; color: #f1f5f9; max-width: 92vw;
       box-shadow: 0 4px 16px rgba(0,0,0,0.4); cursor: pointer;
@@ -103,22 +313,20 @@
       .desktop-only { display: none !important; }
       .mobile-only { display: inline-flex !important; }
       .brand-sub { display: none; }
-      .brand-title { font-size: 12.5px; }
+      .brand-title { font-size: 13px; }
       .topbar { height: 50px; padding: 0 8px; gap: 6px; }
       .statusbar { display: none; }
       .mobile-bottom-nav { display: grid; }
       .mobile-clearance-pill { display: block; }
       .mobile-quick-bar.show { display: flex; }
 
-      /* Prevent iOS/Android auto-zoom on form inputs */
       input[type="text"], input[type="number"], select.field-input, select.top-select {
         font-size: 16px !important; min-height: 40px;
       }
 
-      /* Convert Left Sidebar into Slide-Up Bottom Sheet Drawer */
       .sidebar {
         position: fixed; left: 0; right: 0; bottom: 0; width: 100% !important;
-        max-height: 74dvh; border-right: none; border-top: 1px solid var(--border);
+        max-height: 75dvh; border-right: none; border-top: 1px solid var(--border);
         border-radius: 18px 18px 0 0; z-index: 40;
         transform: translateY(105%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         box-shadow: 0 -10px 40px rgba(0,0,0,0.65);
@@ -129,7 +337,6 @@
       .sheet-handle { display: block; }
       .sheet-header { display: flex; }
 
-      /* Horizontally scrollable 3D Camera Preset Strip */
       .hud-bc {
         flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
         justify-content: flex-start; scrollbar-width: none; max-width: 96vw;
@@ -139,8 +346,9 @@
       .hud-bc .seg-btn { min-height: 34px; padding: 5px 10px; font-size: 11px; flex-shrink: 0; }
 
       .pane-badge { display: none; }
-      .hud-tr { top: 44px; right: 8px; max-width: 90%; }
+      .hud-tr { top: 44px; right: 8px; max-width: 92%; }
       .hud-bl { bottom: 8px; left: 8px; }
+      #toast { bottom: 72px; }
     }
 
     @media (max-width: 767px) {
@@ -196,9 +404,10 @@
 
   <!-- MOBILE OVERFLOW MENU -->
   <div id="mobile-overflow" class="mobile-overflow-menu hidden">
-    <button class="btn" onclick="toggleTapeMode(); toggleMobileOverflow(false);">📏 Tape Measure</button>
-    <button class="btn" onclick="toggle2DTheme(); toggleMobileOverflow(false);">🗺 Toggle 2D Theme</button>
-    <button class="btn" onclick="toggleLightingMode(); toggleMobileOverflow(false);">☀ Daylight / Evening</button>
+    <button class="btn" onclick="toggleTapeMode(); toggleMobileOverflow(false);">📏 Tape Measure (2D)</button>
+    <button class="btn" onclick="toggle2DTheme(); toggleMobileOverflow(false);">🗺 Toggle 2D Blueprint/Light</button>
+    <button class="btn" onclick="toggleLightingMode(); toggleMobileOverflow(false);">☀ Daylight / Evening 3D</button>
+    <button class="btn" onclick="toggle3DDrag(); toggleMobileOverflow(false);">✋ Toggle 3D Floor Drag</button>
     <button class="btn" onclick="redo(); toggleMobileOverflow(false);">↷ Redo</button>
     <button class="btn" onclick="openModal('saveload'); toggleMobileOverflow(false);">💾 Save / Load Layouts</button>
     <button class="btn btn-primary" onclick="export2DPNG(); toggleMobileOverflow(false);">⬇ Export 2D PNG</button>
@@ -206,7 +415,7 @@
 
   <!-- MOBILE COLLAPSIBLE LIVE CLEARANCE PILL -->
   <div id="mobile-clearance-pill" class="mobile-clearance-pill" onclick="toggleMobileClearanceExpand()">
-    <div id="m-clr-summary">✓ Clearances &amp; Walkway Look Good</div>
+    <div id="m-clr-summary">✓ Walkway OK</div>
     <div id="m-clr-details" class="mobile-clearance-details hidden"></div>
   </div>
 
@@ -216,7 +425,7 @@
   <!-- WORKSPACE -->
   <div class="workspace">
 
-    <!-- LEFT SIDEBAR (DOCKED ON DESKTOP, SLIDE-UP BOTTOM SHEET ON MOBILE/TABLET) -->
+    <!-- LEFT SIDEBAR (DOCKED ON DESKTOP, BOTTOM SHEET ON MOBILE) -->
     <aside id="sidebar" class="sidebar">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
@@ -227,11 +436,70 @@
         <button id="tab-add" class="tab-btn active" onclick="setSidebarTab('add')">Add Furniture</button>
         <button id="tab-sel" class="tab-btn" onclick="setSidebarTab('selected')">Selected Item</button>
       </div>
-<!-- ... existing code ... -->
+
+      <!-- TAB 1: ADD FURNITURE -->
+      <div id="panel-add" class="sidebar-body">
+        <div>
+          <div class="section-title">Seating</div>
+          <div class="catalog-grid">
+            <button class="cat-item" onclick="addCatalogItem('l-sectional-l')"><span class="cat-name">L-Sectional (L)</span><span class="cat-dim">112"×84"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('l-sectional-r')"><span class="cat-name">L-Sectional (R)</span><span class="cat-dim">112"×84"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('u-sectional')"><span class="cat-name">U-Sectional</span><span class="cat-dim">124"×86"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('sofa')"><span class="cat-name">3-Seat Sofa</span><span class="cat-dim">88"×38"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('loveseat')"><span class="cat-name">Loveseat</span><span class="cat-dim">64"×38"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('recliner')"><span class="cat-name">Plush Recliner</span><span class="cat-dim">38"×40"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('swivel')"><span class="cat-name">Swivel Chair</span><span class="cat-dim">34"×35"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('ottoman')"><span class="cat-name">Storage Ottoman</span><span class="cat-dim">40"×28"</span></button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">Tables, Media &amp; Rugs</div>
+          <div class="catalog-grid">
+            <button class="cat-item" onclick="addCatalogItem('coffee-table')"><span class="cat-name">Coffee Table</span><span class="cat-dim">48"×28"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('end-table')"><span class="cat-name">End Table + Lamp</span><span class="cat-dim">22"×22"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('console')"><span class="cat-name">Media Console</span><span class="cat-dim">56"×18"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('rug')"><span class="cat-name">Area Rug 8'×10'</span><span class="cat-dim">120"×96"</span></button>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="section-title" style="margin-bottom:0;">Custom Store Tag Piece</div>
+          <div>
+            <label class="field-label">Item Label</label>
+            <input id="cust-name" type="text" class="field-input" placeholder="e.g. Ashley Sectional" />
+          </div>
+          <div class="form-grid-3">
+            <div><label class="field-label">W (in)</label><input id="cust-w" type="number" class="field-input" value="108" min="12" max="200" /></div>
+            <div><label class="field-label">D (in)</label><input id="cust-d" type="number" class="field-input" value="84" min="12" max="160" /></div>
+            <div><label class="field-label">H (in)</label><input id="cust-h" type="number" class="field-input" value="36" min="1" max="84" /></div>
+          </div>
+          <div>
+            <label class="field-label">Shape</label>
+            <select id="cust-type" class="field-input">
+              <option value="l-sectional-l">L-Sectional (Left Chaise)</option>
+              <option value="l-sectional-r">L-Sectional (Right Chaise)</option>
+              <option value="u-sectional">U-Sectional</option>
+              <option value="sofa">Sofa</option>
+              <option value="recliner">Recliner / Chair</option>
+              <option value="coffee-table">Table / Ottoman</option>
+              <option value="console">Media Console / Cabinet</option>
+              <option value="rug">Area Rug</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="addCustomItem()">+ Add to Living Room</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: SELECTED ITEM INSPECTOR -->
+      <div id="panel-selected" class="sidebar-body hidden">
+        <div id="sel-empty" class="card-box" style="text-align:center;color:var(--text-muted);font-size:12px;padding:24px 12px;">
+          Tap or click any furniture piece in 2D or 3D to edit dimensions, swap furniture type, flip chaises, or inspect clearances.
+        </div>
         <div id="sel-controls" class="hidden" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
 
-      <!-- TAB 3 (MOBILE SHEET): PRESETS & SAVE/LOAD -->
+      <!-- TAB 3 (MOBILE SHEET): PRESETS -->
       <div id="panel-presets" class="sidebar-body hidden">
         <div class="card-box">
           <div class="section-title" style="margin-bottom:2px;">Quick Layout Presets</div>
@@ -246,14 +514,58 @@
       </div>
     </aside>
 
-    <!-- MAIN SPLIT PANES -->
-<!-- ... existing code ... -->
-  <!-- BOTTOM STATUS BAR (DESKTOP) -->
+    <!-- MAIN 2D / 3D PANES -->
+    <div class="panes">
+      <!-- 2D BLUEPRINT PANE -->
+      <section id="pane-2d" class="pane pane-2d">
+        <div class="pane-badge">2D Blueprint (Top-Down · North ↑)</div>
+        <div class="hud-tr">
+          <button class="btn btn-sm" onclick="fit2D()" title="Fit Room">⊡ Fit</button>
+          <button id="btn-snap" class="btn btn-sm btn-active" onclick="toggleSnap()" title="Snap to 1 inch">⊞ 1"</button>
+          <button id="btn-theme2d" class="btn btn-sm desktop-only" onclick="toggle2DTheme()">Blueprint</button>
+        </div>
+        <canvas id="canvas-2d"></canvas>
+        <div id="coords-2d" class="hud-bl">X: 0" Z: 0"</div>
+      </section>
+
+      <!-- 3D REALISTIC PANE -->
+      <section id="pane-3d" class="pane pane-3d">
+        <div class="pane-badge">3D Room Preview (PBR Lighting)</div>
+        <div class="hud-tr">
+          <button id="btn-drag3d" class="btn btn-sm" onclick="toggle3DDrag()" title="Drag furniture directly on 3D floor">✋ 3D Drag</button>
+          <button id="btn-light" class="btn btn-sm" onclick="toggleLightingMode()">☀ Daylight</button>
+          <button id="btn-ceil" class="btn btn-sm" onclick="toggleCeiling()">⌂ Ceiling</button>
+        </div>
+        <canvas id="canvas-3d"></canvas>
+        <div id="three-fallback" class="hidden" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#94a3b8;font-size:13px;">
+          3D engine requires an internet connection to load Three.js. Your 2D Blueprint Editor remains 100% functional offline.
+        </div>
+        <div class="hud-bc">
+          <button class="seg-btn active" data-cam="dollhouse" onclick="setCameraPreset('dollhouse')">Dollhouse</button>
+          <button class="seg-btn" data-cam="fireplace" onclick="setCameraPreset('fireplace')">From Fireplace</button>
+          <button class="seg-btn" data-cam="entry" onclick="setCameraPreset('entry')">From Entry</button>
+          <button class="seg-btn" data-cam="tv" onclick="setCameraPreset('tv')">At TV Wall</button>
+          <button class="seg-btn" data-cam="dining" onclick="setCameraPreset('dining')">From Dining</button>
+          <button class="seg-btn" data-cam="foyer" onclick="setCameraPreset('foyer')">Front Door</button>
+          <button class="seg-btn" data-cam="stairs" onclick="setCameraPreset('stairs')">Down Stairs</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- DESKTOP STATUS BAR -->
   <footer class="statusbar">
-<!-- ... existing code ... -->
+    <div class="stat-group">
+      <span>Seating: <span id="stat-seats" class="stat-val">~6</span></span>
+      <span>TV Distance: <span id="stat-tv" class="stat-val">—</span></span>
+      <span id="stat-warn" class="badge-ok">✓ Clearances &amp; Walkway Look Good</span>
+    </div>
+    <div class="desktop-only" style="font-size:11px;">
+      Drag to move · Arrows nudge 1" (Shift=6") · R rotates · Pinch to zoom
+    </div>
   </footer>
 
-  <!-- FLOATING ON-CANVAS QUICK ACTION BAR (MOBILE & TOUCH) -->
+  <!-- FLOATING ON-CANVAS QUICK ACTION BAR (MOBILE) -->
   <div id="mobile-quick-bar" class="mobile-quick-bar">
     <button class="btn btn-sm" onclick="rotSel(-15)">⟲ -15°</button>
     <button class="btn btn-sm" onclick="rotSel(15)">⟳ +15°</button>
@@ -264,7 +576,7 @@
     <button class="btn btn-red btn-sm" onclick="delSel()">🗑</button>
   </div>
 
-  <!-- 1" TOUCH NUDGE D-PAD OVERLAY -->
+  <!-- 1" TOUCH NUDGE D-PAD -->
   <div id="nudge-pad" class="nudge-pad hidden">
     <div></div>
     <button class="btn" onclick="nudgeSel(0, -1)">▲</button>
@@ -277,7 +589,7 @@
     <div></div>
   </div>
 
-  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <!-- FIXED MOBILE BOTTOM NAV -->
   <nav class="mobile-bottom-nav">
     <button id="mnav-add" class="mnav-btn" onclick="openMobileSheet('add')">
       <span class="mnav-ico">🛋️</span><span>Add</span>
@@ -296,15 +608,773 @@
       <span class="mnav-ico">⚙</span><span>Tools</span>
     </button>
   </nav>
-
 </div>
-<!-- ... existing code ... -->
-// 2D Pointer Events (Unified Mouse + Multi-Touch Pinch-Zoom & Pan)
+
+<!-- ROOM DIMENSIONS MODAL -->
+<div id="modal-calibrate" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Calibrate Room Dimensions (Inches)</h3>
+      <button class="btn btn-sm" onclick="closeModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div><label class="field-label">Living Width E–W (in)</label><input id="rm-w" type="number" step="0.5" class="field-input" /></div>
+        <div><label class="field-label">Carpet Depth N–S (in)</label><input id="rm-d" type="number" step="0.5" class="field-input" /></div>
+        <div><label class="field-label">Fireplace Corner Depth (in)</label><input id="rm-fp" type="number" step="1" class="field-input" /></div>
+        <div><label class="field-label">West Pillar + Peninsula (in)</label><input id="rm-pen" type="number" step="1" class="field-input" /></div>
+        <div><label class="field-label">Tiled Walkway Depth (in)</label><input id="rm-walk" type="number" step="1" class="field-input" /></div>
+        <div><label class="field-label">Front Entry Width (in)</label><input id="rm-ew" type="number" step="1" class="field-input" /></div>
+        <div><label class="field-label">Front Entry Depth (in)</label><input id="rm-ed" type="number" step="1" class="field-input" /></div>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
+        East TV Wall automatically calculates as <strong>Carpet Depth − Fireplace Depth</strong> (default: 162" − 54" = 108" / 9' 0"). Changes update 2D and 3D instantaneously.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="resetRoomDims()">Reset Defaults</button>
+      <button class="btn btn-primary" onclick="applyRoomDims()">Apply Dimensions</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE / LOAD MODAL -->
+<div id="modal-saveload" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Save &amp; Compare Layouts</h3>
+      <button class="btn btn-sm" onclick="closeModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:6px;">
+        <input id="save-name" type="text" class="field-input" placeholder="e.g. Ashley Sectional Option A" />
+        <button class="btn btn-primary" onclick="saveNamedLayout()">Save</button>
+      </div>
+      <div id="saved-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModals()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+'use strict';
+
+/* ============================================================
+   STATE & VERIFIED ROOM DEFAULTS
+   Origin (0,0) = NW corner of Living Room carpet
+   +X = East (TV wall at X = 214.5), +Y (2D) / +Z (3D) = South
+   ============================================================ */
+const DEFAULT_ROOM = {
+  w: 214.5,      // Living Room carpet width East-West
+  d: 162.0,      // Living Room carpet depth North-South (carpet only)
+  fp: 54.0,      // NE 45-deg fireplace corner projection (162 - 54 = 108" = 9' East TV wall)
+  pen: 64.0,     // West pillar + peninsula total length North from tiled walkway
+  walk: 48.0,    // South tiled walkway depth
+  entryW: 74.0,  // Front entry foyer width
+  entryD: 82.0   // Front entry foyer depth south of walkway
+};
+
+const SWATCHES = [
+  { name: 'Dark Leather', color: '#463228', mat: 'leather' },
+  { name: 'Warm Saddle',  color: '#7c4d32', mat: 'leather' },
+  { name: 'Tan Plush',    color: '#b79e82', mat: 'fabric' },
+  { name: 'Oatmeal',      color: '#cbc2b4', mat: 'fabric' },
+  { name: 'Slate Grey',   color: '#5b6675', mat: 'fabric' },
+  { name: 'Charcoal',     color: '#343b46', mat: 'fabric' },
+  { name: 'Navy Blue',    color: '#2c425e', mat: 'fabric' },
+  { name: 'Sage Green',   color: '#5b7261', mat: 'fabric' },
+  { name: 'Rust Terracotta', color: '#9c4c34', mat: 'fabric' },
+  { name: 'Walnut Wood',  color: '#593b27', mat: 'wood' },
+  { name: 'Honey Oak',    color: '#a87c4f', mat: 'wood' }
+];
+
+const CATALOG = {
+  'l-sectional-l': { label: 'L-Sectional (L)', w: 112, d: 84, h: 36, seats: 5, color: '#5b6675', mat: 'fabric', chaiseW: 38, bodyD: 38 },
+  'l-sectional-r': { label: 'L-Sectional (R)', w: 112, d: 84, h: 36, seats: 5, color: '#5b6675', mat: 'fabric', chaiseW: 38, bodyD: 38 },
+  'u-sectional':   { label: 'U-Sectional',     w: 124, d: 86, h: 36, seats: 6, color: '#5b6675', mat: 'fabric', chaiseW: 36, bodyD: 38 },
+  'sofa':          { label: '3-Seat Sofa',     w: 88,  d: 38, h: 36, seats: 3, color: '#463228', mat: 'leather' },
+  'loveseat':      { label: 'Loveseat',        w: 64,  d: 38, h: 36, seats: 2, color: '#463228', mat: 'leather' },
+  'recliner':      { label: 'Plush Recliner',  w: 38,  d: 40, h: 40, seats: 1, color: '#b79e82', mat: 'fabric' },
+  'swivel':        { label: 'Swivel Chair',    w: 34,  d: 35, h: 34, seats: 1, color: '#5b7261', mat: 'fabric' },
+  'ottoman':       { label: 'Storage Ottoman', w: 40,  d: 28, h: 18, seats: 1, color: '#cbc2b4', mat: 'fabric' },
+  'coffee-table':  { label: 'Coffee Table',    w: 48,  d: 28, h: 18, seats: 0, color: '#593b27', mat: 'wood' },
+  'end-table':     { label: 'End Table + Lamp',w: 22,  d: 22, h: 24, seats: 0, color: '#593b27', mat: 'wood', hasLamp: true },
+  'console':       { label: 'Media Console',   w: 56,  d: 18, h: 34, seats: 0, color: '#593b27', mat: 'wood' },
+  'rug':           { label: 'Area Rug',        w: 120, d: 96, h: 1,  seats: 0, color: '#4b6170', mat: 'rug' }
+};
+
+let nextId = 1;
+const uid = () => 'f_' + (nextId++);
+
+function getPresetItems(key) {
+  const R = state ? state.room : DEFAULT_ROOM;
+  if (key === 'empty') return [];
+  if (key === 'photos-default') {
+    return [
+      { id: uid(), type: 'sofa', label: 'Dark Leather Sofa', x: 112, y: R.d - 22, w: 88, d: 38, h: 36, rot: 180, seats: 3, color: '#463228', mat: 'leather', hasThrow: true, pillows: ['#2b6b84', '#b8532c'] },
+      { id: uid(), type: 'loveseat', label: 'Dark Leather Loveseat', x: 28, y: 92, w: 64, d: 38, h: 36, rot: 90, seats: 2, color: '#463228', mat: 'leather', pillows: ['#e5dfd5', '#6e7e85'] },
+      { id: uid(), type: 'end-table', label: 'Corner Lamp Table', x: 30, y: R.d - 22, w: 22, d: 22, h: 24, rot: 0, seats: 0, color: '#593b27', mat: 'wood', hasLamp: true },
+      { id: uid(), type: 'recliner', label: 'Tan Plush Recliner', x: 76, y: 34, w: 38, d: 40, h: 40, rot: 15, seats: 1, color: '#b79e82', mat: 'fabric' },
+      { id: uid(), type: 'end-table', label: 'Window Lamp Table', x: 114, y: 20, w: 22, d: 20, h: 24, rot: 0, seats: 0, color: '#593b27', mat: 'wood', hasLamp: true },
+      { id: uid(), type: 'console', label: 'Walnut Media Console', x: R.w - 11, y: 108, w: 56, d: 18, h: 34, rot: 270, seats: 0, color: '#593b27', mat: 'wood' },
+      { id: uid(), type: 'rug', label: 'Entry Shag Rug', x: R.w - R.entryW / 2, y: R.d + R.walk + 42, w: 36, d: 54, h: 1, rot: 0, seats: 0, color: '#395e58', mat: 'rug' }
+    ];
+  }
+  if (key === 'l-112') {
+    return [
+      { id: uid(), type: 'rug', label: 'Area Rug 8\'×10\'', x: 104, y: 98, w: 120, d: 96, h: 1, rot: 0, seats: 0, color: '#6b7885', mat: 'rug' },
+      { id: uid(), type: 'l-sectional-r', label: 'L-Sectional (112"×84")', x: 86, y: 112, w: 112, d: 84, h: 36, rot: 90, seats: 5, color: '#5b6675', mat: 'fabric', chaiseW: 38, bodyD: 38 },
+      { id: uid(), type: 'coffee-table', label: 'Coffee Table', x: 122, y: 100, w: 46, d: 28, h: 18, rot: 90, seats: 0, color: '#593b27', mat: 'wood' },
+      { id: uid(), type: 'swivel', label: 'Accent Swivel Chair', x: 108, y: 34, w: 34, d: 35, h: 34, rot: 30, seats: 1, color: '#7c4d32', mat: 'leather' },
+      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 62, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood' }
+    ];
+  }
+  if (key === 'l-120') {
+    return [
+      { id: uid(), type: 'l-sectional-r', label: 'Family L-Sectional', x: 84, y: 108, w: 120, d: 96, h: 36, rot: 90, seats: 6, color: '#343b46', mat: 'fabric', chaiseW: 38, bodyD: 38 },
+      { id: uid(), type: 'ottoman', label: 'Storage Ottoman', x: 126, y: 98, w: 40, d: 30, h: 18, rot: 90, seats: 1, color: '#cbc2b4', mat: 'fabric' },
+      { id: uid(), type: 'end-table', label: 'Window Lamp Table', x: 126, y: 20, w: 22, d: 22, h: 24, rot: 0, seats: 0, color: '#593b27', mat: 'wood', hasLamp: true },
+      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 64, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood' }
+    ];
+  }
+  if (key === 'u-124') {
+    return [
+      { id: uid(), type: 'u-sectional', label: 'Large U-Sectional', x: 86, y: 102, w: 124, d: 86, h: 36, rot: 90, seats: 6, color: '#5b6675', mat: 'fabric', chaiseW: 36, bodyD: 38 },
+      { id: uid(), type: 'coffee-table', label: 'Coffee Table', x: 112, y: 102, w: 42, d: 26, h: 18, rot: 90, seats: 0, color: '#a87c4f', mat: 'wood' },
+      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 60, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood' }
+    ];
+  }
+  if (key === 'sofa-2chairs') {
+    return [
+      { id: uid(), type: 'rug', label: 'Area Rug 8\'×10\'', x: 104, y: 98, w: 120, d: 96, h: 1, rot: 0, seats: 0, color: '#6b7885', mat: 'rug' },
+      { id: uid(), type: 'sofa', label: 'Main 3-Seat Sofa', x: 74, y: 104, w: 92, d: 38, h: 36, rot: 90, seats: 3, color: '#2c425e', mat: 'fabric' },
+      { id: uid(), type: 'swivel', label: 'Swivel Chair 1', x: 124, y: 140, w: 34, d: 35, h: 34, rot: 215, seats: 1, color: '#cbc2b4', mat: 'fabric' },
+      { id: uid(), type: 'swivel', label: 'Swivel Chair 2', x: 104, y: 34, w: 34, d: 35, h: 34, rot: 25, seats: 1, color: '#cbc2b4', mat: 'fabric' },
+      { id: uid(), type: 'coffee-table', label: 'Coffee Table', x: 118, y: 100, w: 48, d: 28, h: 18, rot: 90, seats: 0, color: '#593b27', mat: 'wood' },
+      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 60, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood' }
+    ];
+  }
+  return [];
+}
+
+const STORAGE_KEY = 'upstairs_planner_state_v3';
+const SAVED_KEY = 'upstairs_planner_saved_v3';
+
+let state = {
+  room: { ...DEFAULT_ROOM },
+  furniture: [],
+  selectedId: null,
+  viewMode: window.innerWidth < 1024 ? '2d' : 'split',
+  snap: true,
+  theme2D: 'blueprint',
+  eveningMode: false,
+  showCeiling: true,
+  drag3DMode: false,
+  tapeMode: false,
+  tape: null
+};
+
+let undoStack = [];
+let redoStack = [];
+
+function pushUndo() {
+  undoStack.push(JSON.stringify({ room: state.room, furniture: state.furniture }));
+  if (undoStack.length > 40) undoStack.shift();
+  redoStack = [];
+}
+
+function undo() {
+  if (!undoStack.length) return toast('Nothing to undo');
+  redoStack.push(JSON.stringify({ room: state.room, furniture: state.furniture }));
+  const prev = JSON.parse(undoStack.pop());
+  state.room = prev.room;
+  state.furniture = prev.furniture;
+  if (!getSelected()) state.selectedId = null;
+  saveLocal(); rebuildAll(); toast('Undone');
+}
+
+function redo() {
+  if (!redoStack.length) return toast('Nothing to redo');
+  undoStack.push(JSON.stringify({ room: state.room, furniture: state.furniture }));
+  const next = JSON.parse(redoStack.pop());
+  state.room = next.room;
+  state.furniture = next.furniture;
+  if (!getSelected()) state.selectedId = null;
+  saveLocal(); rebuildAll(); toast('Redone');
+}
+
+function saveLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ room: state.room, furniture: state.furniture }));
+  } catch (_) {}
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.room && Array.isArray(parsed.furniture)) {
+        state.room = { ...DEFAULT_ROOM, ...parsed.room };
+        state.furniture = parsed.furniture;
+        state.furniture.forEach(f => {
+          const n = parseInt((f.id || '').replace('f_', ''), 10);
+          if (!isNaN(n) && n >= nextId) nextId = n + 1;
+        });
+        return;
+      }
+    }
+  } catch (_) {}
+  state.furniture = getPresetItems('photos-default');
+}
+
+function getSelected() {
+  return state.furniture.find(f => f.id === state.selectedId) || null;
+}
+
+const snapV = v => state.snap ? Math.round(v) : Math.round(v * 2) / 2;
+const fmtIn = v => `${Math.round(v * 10) / 10}"`;
+function fmtFtIn(inches) {
+  const neg = inches < 0;
+  const abs = Math.abs(inches);
+  const ft = Math.floor(abs / 12);
+  const rem = Math.round((abs - ft * 12) * 10) / 10;
+  return `${neg ? '-' : ''}${ft}' ${rem}"`;
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+/* ============================================================
+   GEOMETRY & CLEARANCE MATH
+   ============================================================ */
+function getItemCorners(item) {
+  const hw = item.w / 2, hd = item.d / 2;
+  const rad = (item.rot || 0) * Math.PI / 180;
+  const c = Math.cos(rad), s = Math.sin(rad);
+  return [
+    [-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]
+  ].map(([lx, ly]) => ({
+    x: item.x + lx * c - ly * s,
+    y: item.y + lx * s + ly * c
+  }));
+}
+
+function getItemBounds(item) {
+  const pts = getItemCorners(item);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  pts.forEach(p => {
+    if (p.x < minX) minX = p.x;
+    if (p.x > maxX) maxX = p.x;
+    if (p.y < minY) minY = p.y;
+    if (p.y > maxY) maxY = p.y;
+  });
+  return { minX, maxX, minY, maxY, pts };
+}
+
+function computeClearances(item) {
+  const R = state.room;
+  const b = getItemBounds(item);
+  const north = b.minY;
+  const south = R.d - b.maxY; // < 0 means overhang onto tiled walkway
+  const east = R.w - b.maxX;
+  const west = b.minX;
+
+  // Distance to 45-degree NE fireplace hearth line:
+  // Fireplace face passes through (R.w - R.fp, 0) and (R.w, R.fp), plus 6" hearth projection
+  // Line equation: (x - (R.w - R.fp)) + (-y) = 0  => x - y = R.w - R.fp
+  // Hearth line offset inward by 6 * sqrt(2)
+  const hearthC = (R.w - R.fp) - 6 * Math.SQRT2;
+  let minHearth = Infinity;
+  b.pts.forEach(p => {
+    const dist = (hearthC - (p.x - p.y)) / Math.SQRT2;
+    if (dist < minHearth) minHearth = dist;
+  });
+
+  // TV Center on East wall: (R.w, R.fp + (R.d - R.fp)/2)
+  const tvY = R.fp + (R.d - R.fp) / 2;
+  const tvDist = Math.hypot(R.w - item.x, tvY - item.y);
+
+  return { north, south, east, west, hearth: minHearth, tvDist, bounds: b };
+}
+
+/* ============================================================
+   2D BLUEPRINT CANVAS ENGINE
+   ============================================================ */
+const c2d = document.getElementById('canvas-2d');
+const ctx = c2d.getContext('2d');
+let view2D = { x: 0, y: 0, scale: 2.2 };
+let drag2D = null;
+let spaceDown = false;
+
+function resize2D() {
+  const rect = c2d.parentElement.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c2d.width = Math.round(rect.width * dpr);
+  c2d.height = Math.round(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  render2D();
+}
+
+function fit2D() {
+  const rect = c2d.parentElement.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  const R = state.room;
+  const minX = -124, maxX = R.w + 38;
+  const minY = -28, maxY = R.d + R.walk + R.entryD + 26;
+  const worldW = maxX - minX;
+  const worldH = maxY - minY;
+  const pad = window.innerWidth < 1024 ? 20 : 34;
+  const s = Math.min((rect.width - pad * 2) / worldW, (rect.height - pad * 2) / worldH);
+  view2D.scale = Math.max(0.5, Math.min(6, s));
+  view2D.x = rect.width / 2 - ((minX + maxX) / 2) * view2D.scale;
+  view2D.y = rect.height / 2 - ((minY + maxY) / 2) * view2D.scale;
+  render2D();
+}
+
+function worldToScreen2D(wx, wy) {
+  return { x: wx * view2D.scale + view2D.x, y: wy * view2D.scale + view2D.y };
+}
+function screenToWorld2D(clientX, clientY) {
+  const rect = c2d.getBoundingClientRect();
+  return {
+    x: (clientX - rect.left - view2D.x) / view2D.scale,
+    y: (clientY - rect.top - view2D.y) / view2D.scale
+  };
+}
+function zoom2D(factor, cx, cy) {
+  const rect = c2d.getBoundingClientRect();
+  const lx = cx - rect.left, ly = cy - rect.top;
+  const wx = (lx - view2D.x) / view2D.scale;
+  const wy = (ly - view2D.y) / view2D.scale;
+  view2D.scale = Math.max(0.55, Math.min(8, view2D.scale * factor));
+  view2D.x = lx - wx * view2D.scale;
+  view2D.y = ly - wy * view2D.scale;
+  render2D();
+}
+
+function drawFurnitureShape2D(item, isSel, lightMode) {
+  ctx.save();
+  ctx.translate(item.x, item.y);
+  ctx.rotate((item.rot || 0) * Math.PI / 180);
+  const w = item.w, d = item.d;
+  const hw = w / 2, hd = d / 2;
+
+  ctx.fillStyle = item.color || '#5b6675';
+  ctx.strokeStyle = isSel ? '#38bdf8' : (lightMode ? '#1e293b' : '#cbd5e1');
+  ctx.lineWidth = isSel ? 2.4 / view2D.scale : 1.1 / view2D.scale;
+
+  if (item.type === 'rug') {
+    ctx.globalAlpha = 0.42;
+    ctx.fillRect(-hw, -hd, w, d);
+    ctx.globalAlpha = 1;
+    ctx.setLineDash([4 / view2D.scale, 3 / view2D.scale]);
+    ctx.strokeRect(-hw, -hd, w, d);
+    ctx.setLineDash([]);
+  } else if (item.type === 'l-sectional-l' || item.type === 'l-sectional-r') {
+    const cw = Math.min(item.chaiseW || 38, w * 0.5);
+    const bd = Math.min(item.bodyD || 38, d * 0.65);
+    ctx.beginPath();
+    if (item.type === 'l-sectional-l') {
+      // Back along -hd, chaise extends +hd on Left (-hw)
+      ctx.moveTo(-hw, -hd); ctx.lineTo(hw, -hd); ctx.lineTo(hw, -hd + bd);
+      ctx.lineTo(-hw + cw, -hd + bd); ctx.lineTo(-hw + cw, hd); ctx.lineTo(-hw, hd);
+    } else {
+      // Back along -hd, chaise extends +hd on Right (+hw)
+      ctx.moveTo(-hw, -hd); ctx.lineTo(hw, -hd); ctx.lineTo(hw, hd);
+      ctx.lineTo(hw - cw, hd); ctx.lineTo(hw - cw, -hd + bd); ctx.lineTo(-hw, -hd + bd);
+    }
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Backrest bar indicator
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(-hw, -hd, w, 7);
+  } else if (item.type === 'u-sectional') {
+    const cw = Math.min(item.chaiseW || 36, w * 0.34);
+    const bd = Math.min(item.bodyD || 38, d * 0.6);
+    ctx.beginPath();
+    ctx.moveTo(-hw, -hd); ctx.lineTo(hw, -hd); ctx.lineTo(hw, hd);
+    ctx.lineTo(hw - cw, hd); ctx.lineTo(hw - cw, -hd + bd);
+    ctx.lineTo(-hw + cw, -hd + bd); ctx.lineTo(-hw + cw, hd); ctx.lineTo(-hw, hd);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(-hw, -hd, w, 7);
+  } else if (item.type === 'swivel') {
+    ctx.beginPath();
+    ctx.roundRect(-hw, -hd, w, d, 8);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.fillRect(-hw + 3, -hd + 2, w - 6, 7);
+  } else {
+    ctx.beginPath();
+    ctx.roundRect(-hw, -hd, w, d, 3);
+    ctx.fill(); ctx.stroke();
+    if (['sofa', 'loveseat', 'recliner'].includes(item.type)) {
+      ctx.fillStyle = 'rgba(0,0,0,0.3)';
+      ctx.fillRect(-hw + 2, -hd + 2, w - 4, 8);
+      // Armrests
+      ctx.fillRect(-hw + 2, -hd + 2, 6, d - 4);
+      ctx.fillRect(hw - 8, -hd + 2, 6, d - 4);
+    }
+    if (item.hasLamp) {
+      ctx.beginPath();
+      ctx.arc(0, 0, Math.min(w, d) * 0.28, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+      ctx.strokeStyle = '#d97706';
+      ctx.stroke();
+    }
+  }
+
+  // Label (counter-rotated for readability)
+  ctx.rotate(-(item.rot || 0) * Math.PI / 180);
+  const fs = Math.max(8, Math.min(11, 10 / Math.max(0.7, view2D.scale * 0.45)));
+  ctx.font = `700 ${fs}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = lightMode && item.type === 'rug' ? '#1e293b' : '#ffffff';
+  ctx.shadowColor = 'rgba(0,0,0,0.75)';
+  ctx.shadowBlur = 3;
+  ctx.fillText(item.label, 0, -fs * 0.55);
+  ctx.font = `600 ${fs * 0.85}px monospace`;
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillText(`${Math.round(item.w)}"×${Math.round(item.d)}"`, 0, fs * 0.65);
+  ctx.shadowBlur = 0;
+
+  // Rotation handle when selected
+  if (isSel) {
+    ctx.rotate((item.rot || 0) * Math.PI / 180);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.5 / view2D.scale;
+    ctx.beginPath();
+    ctx.moveTo(0, -hd);
+    ctx.lineTo(0, -hd - 14);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, -hd - 14, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function render2D() {
+  const rect = c2d.parentElement.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  const R = state.room;
+  const light = state.theme2D === 'light';
+  const tvWallLen = R.d - R.fp;
+  const entryX0 = R.w - R.entryW;
+  const stairW = 84;
+  const stairX0 = entryX0 - stairW;
+  const walkY1 = R.d + R.walk;
+  const entryY1 = walkY1 + R.entryD;
+
+  // Background
+  ctx.fillStyle = light ? '#f8fafc' : '#0b172a';
+  ctx.fillRect(0, 0, rect.width, rect.height);
+
+  ctx.save();
+  ctx.translate(view2D.x, view2D.y);
+  ctx.scale(view2D.scale, view2D.scale);
+
+  // Subtle 12" blueprint grid
+  ctx.strokeStyle = light ? 'rgba(148,163,184,0.2)' : 'rgba(56,189,248,0.08)';
+  ctx.lineWidth = 1 / view2D.scale;
+  for (let gx = -144; gx <= R.w + 96; gx += 12) {
+    ctx.beginPath(); ctx.moveTo(gx, -48); ctx.lineTo(gx, entryY1 + 48); ctx.stroke();
+  }
+  for (let gy = -48; gy <= entryY1 + 48; gy += 12) {
+    ctx.beginPath(); ctx.moveTo(-144, gy); ctx.lineTo(R.w + 96, gy); ctx.stroke();
+  }
+
+  // 1. Dining Room & Kitchen Tile Context (-114 to 0, 0 to walkY1)
+  ctx.fillStyle = light ? '#ece6da' : '#1b2638';
+  ctx.fillRect(-114, 0, 114, walkY1);
+
+  // 2. South Tiled Walkway (0 to R.w, R.d to walkY1) + Front Entry Foyer (entryX0 to R.w, walkY1 to entryY1)
+  ctx.fillStyle = light ? '#e7dfd0' : '#1f2d42';
+  ctx.fillRect(0, R.d, R.w, R.walk);
+  ctx.fillRect(entryX0, walkY1, R.entryW, R.entryD);
+
+  // 18" Ceramic Tile Grid across Kitchen, Dining, Walkway & Foyer
+  ctx.strokeStyle = light ? 'rgba(120,105,85,0.25)' : 'rgba(148,163,184,0.16)';
+  ctx.lineWidth = 0.8 / view2D.scale;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-114, 0, 114, walkY1);
+  ctx.rect(0, R.d, R.w, R.walk);
+  ctx.rect(entryX0, walkY1, R.entryW, R.entryD);
+  ctx.clip();
+  for (let tx = -126; tx <= R.w + 18; tx += 18) {
+    ctx.beginPath(); ctx.moveTo(tx, 0); ctx.lineTo(tx, entryY1); ctx.stroke();
+  }
+  for (let ty = 0; ty <= entryY1 + 18; ty += 18) {
+    ctx.beginPath(); ctx.moveTo(-126, ty); ctx.lineTo(R.w + 18, ty); ctx.stroke();
+  }
+  ctx.restore();
+
+  // 3. Living Room Carpet Footprint (Polygon with NE 45° Corner Fireplace cutout)
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(R.w - R.fp, 0);
+  ctx.lineTo(R.w, R.fp);
+  ctx.lineTo(R.w, R.d);
+  ctx.lineTo(0, R.d);
+  ctx.closePath();
+  ctx.fillStyle = light ? '#ddd2bf' : '#16283f';
+  ctx.fill();
+
+  // Carpet-to-Tile Transition Line (CRITICAL WALKWAY LINE at Z = R.d)
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 2 / view2D.scale;
+  ctx.setLineDash([6 / view2D.scale, 4 / view2D.scale]);
+  ctx.beginPath(); ctx.moveTo(0, R.d); ctx.lineTo(R.w, R.d); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 4. Bedroom Hallway (East of X = R.w, Z = R.d to R.d + 42)
+  ctx.fillStyle = light ? '#d8ccb8' : '#142235';
+  ctx.fillRect(R.w, R.d, 44, 42);
+
+  // 5. NE 45° Corner Fireplace & Hearth
+  ctx.beginPath();
+  ctx.moveTo(R.w - R.fp, 0);
+  ctx.lineTo(R.w, 0);
+  ctx.lineTo(R.w, R.fp);
+  ctx.closePath();
+  ctx.fillStyle = light ? '#a87c4f' : '#78350f';
+  ctx.fill();
+  ctx.strokeStyle = light ? '#451a03' : '#fbbf24';
+  ctx.lineWidth = 2 / view2D.scale;
+  ctx.stroke();
+
+  // Hearth projection (6")
+  const hs = 6 * Math.SQRT2;
+  ctx.beginPath();
+  ctx.moveTo(R.w - R.fp - hs, 0);
+  ctx.lineTo(R.w - R.fp, 0);
+  ctx.lineTo(R.w, R.fp);
+  ctx.lineTo(R.w, R.fp + hs);
+  ctx.closePath();
+  ctx.fillStyle = light ? '#c79b6b' : '#b45309';
+  ctx.fill();
+
+  // 6. Corrected U-Turn Stairwell (East flight goes SOUTH down to landing, U-turns West, goes NORTH down)
+  ctx.fillStyle = light ? '#cbbda8' : '#0f1c2e';
+  ctx.fillRect(stairX0, walkY1, stairW, R.entryD);
+  const midX = stairX0 + stairW / 2;
+  const landY = walkY1 + R.entryD - 36;
+  ctx.strokeStyle = light ? '#64748b' : '#475569';
+  ctx.lineWidth = 1 / view2D.scale;
+  // Upper flight treads (East half: midX to entryX0, going South from walkY1 to landY)
+  for (let i = 1; i <= 6; i++) {
+    const ty = walkY1 + (landY - walkY1) * (i / 6);
+    ctx.beginPath(); ctx.moveTo(midX, ty); ctx.lineTo(entryX0, ty); ctx.stroke();
+  }
+  // Lower flight treads (West half: stairX0 to midX, going North from landY to walkY1)
+  for (let i = 1; i <= 6; i++) {
+    const ty = landY - (landY - walkY1) * (i / 6);
+    ctx.beginPath(); ctx.moveTo(stairX0, ty); ctx.lineTo(midX, ty); ctx.stroke();
+  }
+  // Downward U-turn arrow
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 1.6 / view2D.scale;
+  ctx.beginPath();
+  ctx.moveTo(midX + 21, walkY1 + 6);
+  ctx.lineTo(midX + 21, landY + 18);
+  ctx.lineTo(stairX0 + 21, landY + 18);
+  ctx.lineTo(stairX0 + 21, walkY1 + 10);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(stairX0 + 16, walkY1 + 16);
+  ctx.lineTo(stairX0 + 21, walkY1 + 9);
+  ctx.lineTo(stairX0 + 26, walkY1 + 16);
+  ctx.stroke();
+
+  // Oak Baluster Railing along North of lower flight & center divider
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = 3 / view2D.scale;
+  ctx.beginPath();
+  ctx.moveTo(stairX0, walkY1);
+  ctx.lineTo(midX, walkY1);
+  ctx.lineTo(midX, landY);
+  ctx.stroke();
+
+  // 7. Kitchen Context Fixtures (Pillar, Peninsula, Dining Table, Pantry, Appliances)
+  const penTop = R.d - R.pen; // 162 - 64 = 98
+  // Tall Pillar (Z = R.d - 34 to R.d)
+  ctx.fillStyle = light ? '#94a3b8' : '#475569';
+  ctx.fillRect(-10, R.d - 34, 10, 34);
+  // Peninsula counter & knee wall (Z = penTop to R.d - 34)
+  ctx.fillStyle = light ? '#cbd5e1' : '#334155';
+  ctx.fillRect(-30, penTop, 30, (R.d - 34) - penTop);
+  ctx.strokeStyle = light ? '#475569' : '#64748b';
+  ctx.lineWidth = 1.2 / view2D.scale;
+  ctx.strokeRect(-30, penTop, 30, (R.d - 34) - penTop);
+  // West kitchen counter + sink
+  ctx.fillRect(-114, 100, 24, 76);
+  // South kitchen range + fridge
+  ctx.fillRect(-84, walkY1 - 26, 30, 26);
+  ctx.fillRect(-44, walkY1 - 30, 34, 30);
+  // 45° Corner Pantry (SW corner of kitchen)
+  ctx.beginPath();
+  ctx.moveTo(-114, walkY1 - 34); ctx.lineTo(-86, walkY1); ctx.lineTo(-114, walkY1); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // Dining table outline
+  ctx.fillStyle = light ? 'rgba(130,90,50,0.22)' : 'rgba(168,124,79,0.25)';
+  ctx.fillRect(-82, 34, 52, 38);
+  ctx.strokeRect(-82, 34, 52, 38);
+
+  // 8. Architectural Walls
+  ctx.strokeStyle = light ? '#0f172a' : '#e2e8f0';
+  ctx.lineWidth = 4 / view2D.scale;
+  ctx.lineCap = 'square';
+  ctx.beginPath();
+  // North wall (Dining + Living)
+  ctx.moveTo(-114, 0); ctx.lineTo(R.w - R.fp, 0);
+  // East TV wall (Fireplace to Hallway)
+  ctx.moveTo(R.w, R.fp); ctx.lineTo(R.w, R.d);
+  // East wall South of Hallway to angled coat closet & Front Door
+  ctx.moveTo(R.w, R.d + 42); ctx.lineTo(R.w, walkY1 + 14);
+  ctx.lineTo(R.w - 14, walkY1 + 52); ctx.lineTo(R.w - 14, entryY1);
+  // Front Door South wall + Stairwell South wall
+  ctx.moveTo(R.w - 14, entryY1); ctx.lineTo(stairX0, entryY1);
+  // West Stairwell wall
+  ctx.moveTo(stairX0, entryY1); ctx.lineTo(stairX0, walkY1);
+  // South walkway / Kitchen wall
+  ctx.moveTo(stairX0, walkY1); ctx.lineTo(-114, walkY1);
+  // West Dining/Kitchen exterior wall
+  ctx.moveTo(-114, walkY1); ctx.lineTo(-114, 0);
+  ctx.stroke();
+
+  // Half-wall between Front Entry & Stairs
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = 4.5 / view2D.scale;
+  ctx.beginPath(); ctx.moveTo(entryX0, walkY1); ctx.lineTo(entryX0, entryY1); ctx.stroke();
+
+  // Windows & Doors highlights
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 4.5 / view2D.scale;
+  // Living room picture window
+  ctx.beginPath(); ctx.moveTo(54, 0); ctx.lineTo(138, 0); ctx.stroke();
+  // Dining patio slider
+  ctx.beginPath(); ctx.moveTo(-76, 0); ctx.lineTo(-4, 0); ctx.stroke();
+  // Front door + sidelight
+  ctx.strokeStyle = '#22c55e';
+  ctx.beginPath(); ctx.moveTo(entryX0 + 12, entryY1); ctx.lineTo(entryX0 + 60, entryY1); ctx.stroke();
+  // East TV Indicator
+  ctx.strokeStyle = '#a855f7';
+  ctx.lineWidth = 5 / view2D.scale;
+  const tvMid = R.fp + tvWallLen / 2;
+  ctx.beginPath(); ctx.moveTo(R.w - 1, tvMid - 28); ctx.lineTo(R.w - 1, tvMid + 28); ctx.stroke();
+
+  // Room Labels
+  ctx.fillStyle = light ? 'rgba(30,41,59,0.55)' : 'rgba(148,163,184,0.65)';
+  ctx.font = '700 10px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('LIVING ROOM (CARPET)', R.w / 2 - 12, R.d / 2);
+  ctx.font = '600 8.5px monospace';
+  ctx.fillText(`${R.w}" × ${R.d}"`, R.w / 2 - 12, R.d / 2 + 12);
+  ctx.fillText('DINING', -56, 22);
+  ctx.fillText('KITCHEN', -58, 152);
+  ctx.fillText('TILED WALKWAY (48")', R.w / 2 - 10, R.d + R.walk / 2 + 3);
+  ctx.fillText('FRONT ENTRY', entryX0 + R.entryW / 2 - 4, walkY1 + R.entryD / 2);
+  ctx.fillText('STAIRS ↓', stairX0 + stairW / 2, walkY1 + R.entryD - 14);
+  ctx.fillText('HALL', R.w + 22, R.d + 24);
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillText('FP', R.w - 16, 18);
+  ctx.fillStyle = '#c084fc';
+  ctx.save(); ctx.translate(R.w + 9, tvMid); ctx.rotate(-Math.PI / 2);
+  ctx.fillText(`TV WALL (${fmtFtIn(tvWallLen)})`, 0, 0); ctx.restore();
+
+  // Dimension Callouts
+  ctx.strokeStyle = light ? '#0284c7' : '#38bdf8';
+  ctx.fillStyle = light ? '#0284c7' : '#38bdf8';
+  ctx.lineWidth = 1 / view2D.scale;
+  ctx.font = '700 9px monospace';
+  // Top Width 214.5"
+  ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(R.w, -14); ctx.stroke();
+  ctx.fillText(`${R.w}" (${fmtFtIn(R.w)})`, R.w / 2, -18);
+  // Peninsula 64"
+  ctx.fillText(`${R.pen}"`, 14, (R.d + penTop) / 2);
+
+  // 9. Draw Furniture (Rugs first, then rest)
+  const ordered = [...state.furniture].sort((a, b) => (a.type === 'rug' ? -1 : 1) - (b.type === 'rug' ? -1 : 1));
+  ordered.forEach(item => drawFurnitureShape2D(item, item.id === state.selectedId, light));
+
+  // 10. Live Clearance Lines for Selected Item
+  const sel = getSelected();
+  if (sel && sel.type !== 'rug') {
+    const clr = computeClearances(sel);
+    const b = clr.bounds;
+    const drawDimLine = (x1, y1, x2, y2, val, label) => {
+      const col = val < 0 ? '#ef4444' : val < 24 ? '#ef4444' : val < 36 ? '#f59e0b' : '#22c55e';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.5 / view2D.scale;
+      ctx.setLineDash([4 / view2D.scale, 3 / view2D.scale]);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.setLineDash([]);
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      ctx.fillStyle = 'rgba(15,23,42,0.9)';
+      ctx.fillRect(mx - 22, my - 7, 44, 14);
+      ctx.fillStyle = col;
+      ctx.font = '700 8.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label || fmtIn(val), mx, my + 3);
+    };
+    if (sel.y < R.d + 20) {
+      drawDimLine(sel.x, b.minY, sel.x, 0, clr.north);
+      drawDimLine(sel.x, b.maxY, sel.x, R.d, clr.south, clr.south < 0 ? `-${fmtIn(Math.abs(clr.south))}` : fmtIn(clr.south));
+      drawDimLine(b.maxX, sel.y, R.w, sel.y, clr.east);
+      if (b.minX > 0) drawDimLine(b.minX, sel.y, 0, sel.y, clr.west);
+    }
+  }
+
+  // 11. Tape Measure Overlay
+  if (state.tape) {
+    const t = state.tape;
+    const dist = Math.hypot(t.x2 - t.x1, t.y2 - t.y1);
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2.2 / view2D.scale;
+    ctx.beginPath(); ctx.moveTo(t.x1, t.y1); ctx.lineTo(t.x2, t.y2); ctx.stroke();
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath(); ctx.arc(t.x1, t.y1, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(t.x2, t.y2, 3.5, 0, Math.PI * 2); ctx.fill();
+    const mx = (t.x1 + t.x2) / 2, my = (t.y1 + t.y2) / 2;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(mx - 42, my - 10, 84, 20);
+    ctx.strokeStyle = '#facc15';
+    ctx.strokeRect(mx - 42, my - 10, 84, 20);
+    ctx.fillStyle = '#facc15';
+    ctx.font = '700 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${fmtIn(dist)} (${fmtFtIn(dist)})`, mx, my + 4);
+  }
+
+  ctx.restore();
+}
+
+// 2D Pointer + Multi-Touch Events
 const activePointers2D = new Map();
 let pinch2D = null;
 
 function hitTest2D(wx, wy, isTouch = false) {
-  const pad = isTouch ? 10 / view2D.scale : 0;
+  const pad = isTouch ? 12 / view2D.scale : 0;
   const sel = getSelected();
   if (sel) {
     const rad = (sel.rot || 0) * Math.PI / 180;
@@ -312,7 +1382,7 @@ function hitTest2D(wx, wy, isTouch = false) {
     const hy = sel.y - (sel.d / 2 + 14) * Math.cos(rad);
     if (Math.hypot(wx - hx, wy - hy) < (isTouch ? 18 : 10)) return { kind: 'rotate', item: sel };
   }
-  const rev = [...state.furniture].sort((a, b) => (a.type.includes('rug') ? -1 : 1) - (b.type.includes('rug') ? -1 : 1)).reverse();
+  const rev = [...state.furniture].sort((a, b) => (a.type === 'rug' ? -1 : 1) - (b.type === 'rug' ? -1 : 1)).reverse();
   for (const item of rev) {
     const rad = -(item.rot || 0) * Math.PI / 180;
     const dx = wx - item.x, dy = wy - item.y;
@@ -327,7 +1397,6 @@ c2d.addEventListener('pointerdown', e => {
   activePointers2D.set(e.pointerId, { x: e.clientX, y: e.clientY });
   c2d.setPointerCapture(e.pointerId);
 
-  // 2-Finger Pinch-to-Zoom & Pan
   if (activePointers2D.size === 2) {
     drag2D = null;
     const pts = [...activePointers2D.values()];
@@ -342,9 +1411,11 @@ c2d.addEventListener('pointerdown', e => {
   const isTouch = e.pointerType === 'touch';
   const yOff = (state.tapeMode && isTouch) ? -28 : 0;
   const pt = screenToWorld2D(e.clientX, e.clientY + yOff);
+
   if (state.tapeMode) {
     state.tape = { x1: snapV(pt.x), y1: snapV(pt.y), x2: snapV(pt.x), y2: snapV(pt.y) };
-    drag2D = { type: 'tape', isTouch }; render2D(); return;
+    drag2D = { type: 'tape', isTouch };
+    render2D(); return;
   }
   if (e.button === 1 || spaceDown) {
     drag2D = { type: 'pan', sx: e.clientX, sy: e.clientY, ox: view2D.x, oy: view2D.y }; return;
@@ -407,7 +1478,633 @@ function endPointer2D(e) {
 }
 c2d.addEventListener('pointerup', endPointer2D);
 c2d.addEventListener('pointercancel', endPointer2D);
-// ... existing code ...
+c2d.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom2D(e.deltaY < 0 ? 1.12 : 0.89, e.clientX, e.clientY);
+}, { passive: false });
+
+/* ============================================================
+   3D REALISTIC PBR ENGINE (Three.js)
+   ============================================================ */
+const c3d = document.getElementById('canvas-3d');
+let renderer, scene, camera, roomGroup, furnGroup, ceilingGroup;
+let lightDay, lightSun, lightFire, lampLights = [], flameMeshes = [];
+let furnMeshes = new Map();
+let textures = {};
+
+const camCtrl = {
+  theta: -0.68, phi: 0.92, radius: 335,
+  target: { x: 96, y: 34, z: 108 },
+  anim: null
+};
+
+function makeProceduralTextures() {
+  // 1. Frieze Carpet Texture
+  const cc = document.createElement('canvas'); cc.width = 256; cc.height = 256;
+  const cx = cc.getContext('2d');
+  cx.fillStyle = '#c8bca8'; cx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 14000; i++) {
+    const v = (Math.random() - 0.5) * 32;
+    cx.fillStyle = `rgb(${200+v},${188+v},${168+v})`;
+    cx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  }
+  const carpetTex = new THREE.CanvasTexture(cc);
+  carpetTex.wrapS = carpetTex.wrapT = THREE.RepeatWrapping;
+  carpetTex.repeat.set(10, 8);
+
+  // 2. 18" Travertine Tile Texture
+  const tc = document.createElement('canvas'); tc.width = 256; tc.height = 256;
+  const tx = tc.getContext('2d');
+  tx.fillStyle = '#d3c5ae'; tx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 3000; i++) {
+    const v = (Math.random() - 0.5) * 18;
+    tx.fillStyle = `rgb(${210+v},${196+v},${172+v})`;
+    tx.fillRect(Math.random() * 256, Math.random() * 256, 6, 3);
+  }
+  tx.strokeStyle = '#9a8c76'; tx.lineWidth = 4;
+  tx.strokeRect(2, 2, 252, 252);
+  const tileTex = new THREE.CanvasTexture(tc);
+  tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping;
+
+  // 3. Honey Oak Wood Grain
+  const wc = document.createElement('canvas'); wc.width = 256; wc.height = 256;
+  const wx = wc.getContext('2d');
+  wx.fillStyle = '#b48655'; wx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 2) {
+    const v = Math.sin(y * 0.14) * 12 + (Math.random() - 0.5) * 10;
+    wx.fillStyle = `rgb(${180+v},${132+v},${82+v})`;
+    wx.fillRect(0, y, 256, 2);
+  }
+  const oakTex = new THREE.CanvasTexture(wc);
+  oakTex.wrapS = oakTex.wrapT = THREE.RepeatWrapping;
+
+  textures = { carpetTex, tileTex, oakTex };
+}
+
+function init3D() {
+  if (typeof THREE === 'undefined') {
+    document.getElementById('three-fallback').classList.remove('hidden');
+    return;
+  }
+  renderer = new THREE.WebGLRenderer({ canvas: c3d, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color('#131b2b');
+
+  camera = new THREE.PerspectiveCamera(48, 1, 2, 1800);
+  makeProceduralTextures();
+
+  // Lighting
+  lightDay = new THREE.HemisphereLight(0xfffaf0, 0x6b5f52, 0.85);
+  scene.add(lightDay);
+
+  lightSun = new THREE.DirectionalLight(0xfff4e0, 0.95);
+  lightSun.position.set(60, 240, -140);
+  lightSun.castShadow = true;
+  lightSun.shadow.mapSize.set(1024, 1024);
+  lightSun.shadow.camera.left = -240; lightSun.shadow.camera.right = 280;
+  lightSun.shadow.camera.top = 260; lightSun.shadow.camera.bottom = -260;
+  scene.add(lightSun);
+
+  const fillLight = new THREE.PointLight(0xfff1dc, 0.45, 420);
+  fillLight.position.set(96, 104, 100);
+  scene.add(fillLight);
+
+  roomGroup = new THREE.Group();
+  furnGroup = new THREE.Group();
+  ceilingGroup = new THREE.Group();
+  scene.add(roomGroup, furnGroup, ceilingGroup);
+
+  setup3DControls();
+  build3DRoom();
+  sync3DFurniture();
+  updateCameraFromCtrl();
+  resize3D();
+  animate3D();
+}
+
+function addBox3D(parent, w, h, d, x, y, z, mat, cast = true, recv = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = cast;
+  m.receiveShadow = recv;
+  parent.add(m);
+  return m;
+}
+
+function build3DRoom() {
+  if (!scene) return;
+  while (roomGroup.children.length) roomGroup.remove(roomGroup.children[0]);
+  while (ceilingGroup.children.length) ceilingGroup.remove(ceilingGroup.children[0]);
+  flameMeshes = [];
+
+  const R = state.room;
+  const tvWallLen = R.d - R.fp;
+  const entryX0 = R.w - R.entryW;
+  const stairW = 84;
+  const stairX0 = entryX0 - stairW;
+  const walkY1 = R.d + R.walk;
+  const entryY1 = walkY1 + R.entryD;
+  const H = 96; // Eave wall height
+  const PEAK = 124; // Vaulted ceiling peak
+
+  const matWall = new THREE.MeshStandardMaterial({ color: 0xc9bfb0, roughness: 0.88 });
+  const matAccent = new THREE.MeshStandardMaterial({ color: 0x7c6550, roughness: 0.86 });
+  const matCeiling = new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.92, side: THREE.DoubleSide });
+  const matOak = new THREE.MeshStandardMaterial({ map: textures.oakTex, roughness: 0.48 });
+  const matCarpet = new THREE.MeshStandardMaterial({ map: textures.carpetTex, roughness: 0.95 });
+  const matGranite = new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.25, metalness: 0.2 });
+  const matGlass = new THREE.MeshStandardMaterial({ color: 0xaad4f5, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.45 });
+  const matWhite = new THREE.MeshStandardMaterial({ color: 0xf3f2ef, roughness: 0.65 });
+  const matDrape = new THREE.MeshStandardMaterial({ color: 0x366987, roughness: 0.88 });
+
+  // 1. Living Room Carpet Floor (custom polygon shape matching fireplace cutout)
+  const carpetShape = new THREE.Shape();
+  carpetShape.moveTo(0, 0);
+  carpetShape.lineTo(R.w - R.fp, 0);
+  carpetShape.lineTo(R.w, R.fp);
+  carpetShape.lineTo(R.w, R.d);
+  carpetShape.lineTo(0, R.d);
+  carpetShape.closePath();
+  const carpetGeo = new THREE.ShapeGeometry(carpetShape);
+  carpetGeo.rotateX(Math.PI / 2);
+  // Normalize UVs for tiled carpet texture
+  const posAttr = carpetGeo.attributes.position;
+  const uvArr = [];
+  for (let i = 0; i < posAttr.count; i++) {
+    uvArr.push(posAttr.getX(i) / 48, posAttr.getZ(i) / 48);
+  }
+  carpetGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvArr, 2));
+  const carpetMesh = new THREE.Mesh(carpetGeo, matCarpet);
+  carpetMesh.receiveShadow = true;
+  roomGroup.add(carpetMesh);
+
+  // 2. Tiled Areas (Walkway, Front Entry, Kitchen/Dining) with 18" repeat
+  function addTileSlab(w, d, cx, cz) {
+    const t = textures.tileTex.clone();
+    t.needsUpdate = true;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(w / 18, d / 18);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, roughness: 0.42 }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(cx, 0.15, cz);
+    m.receiveShadow = true;
+    roomGroup.add(m);
+  }
+  addTileSlab(R.w, R.walk, R.w / 2, R.d + R.walk / 2);
+  addTileSlab(R.entryW, R.entryD, entryX0 + R.entryW / 2, walkY1 + R.entryD / 2);
+  addTileSlab(114, walkY1, -57, walkY1 / 2);
+
+  // Hallway Carpet
+  const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(54, 44), matCarpet);
+  hallFloor.rotation.x = -Math.PI / 2;
+  hallFloor.position.set(R.w + 27, 0.1, R.d + 21);
+  hallFloor.receiveShadow = true;
+  roomGroup.add(hallFloor);
+
+  // 3. North Wall (Back of House: Living Room Picture Window + Dining Patio Slider)
+  // Left of patio door (-114 to -76)
+  addBox3D(roomGroup, 38, H, 5, -95, H / 2, -2.5, matWall);
+  // Between patio door (-4) and picture window (54)
+  addBox3D(roomGroup, 58, H, 5, 25, H / 2, -2.5, matWall);
+  // Under & over Dining Patio Slider (-76 to -4)
+  addBox3D(roomGroup, 72, H - 82, 5, -40, 82 + (H - 82) / 2, -2.5, matWall);
+  addBox3D(roomGroup, 72, 82, 2, -40, 41, -2.5, matGlass, false, false);
+  // Under & over Picture Window (54 to 138, sill 26, head 82)
+  addBox3D(roomGroup, 84, 26, 5, 96, 13, -2.5, matWall);
+  addBox3D(roomGroup, 84, H - 82, 5, 96, 82 + (H - 82) / 2, -2.5, matWall);
+  addBox3D(roomGroup, 84, 56, 2, 96, 54, -2.5, matGlass, false, false);
+  // Picture window oak trim & blue drapes
+  addBox3D(roomGroup, 88, 3.5, 4, 96, 25, 0.5, matOak);
+  addBox3D(roomGroup, 88, 3.5, 4, 96, 83, 0.5, matOak);
+  addBox3D(roomGroup, 108, 1.2, 1.2, 96, 88, 3, matGranite);
+  addBox3D(roomGroup, 12, 86, 4, 48, 45, 3, matDrape);
+  addBox3D(roomGroup, 12, 86, 4, 144, 45, 3, matDrape);
+  // Right of picture window (138 to R.w - R.fp)
+  if (R.w - R.fp > 138) {
+    const rw = (R.w - R.fp) - 138;
+    addBox3D(roomGroup, rw, H, 5, 138 + rw / 2, H / 2, -2.5, matWall);
+  }
+
+  // 4. NE 45° Corner Fireplace
+  const fpGroup = new THREE.Group();
+  const diagLen = R.fp * Math.SQRT2;
+  fpGroup.position.set(R.w - R.fp / 2, 0, R.fp / 2);
+  fpGroup.rotation.y = -Math.PI / 4; // Face points Southwest into room!
+  // Fireplace chase wall
+  addBox3D(fpGroup, diagLen + 2, PEAK - 8, 6, 0, (PEAK - 8) / 2, -3, matAccent);
+  // Raised oak hearth
+  addBox3D(fpGroup, diagLen - 2, 4, 12, 0, 2, 4, matOak);
+  // Black granite surround & firebox
+  addBox3D(fpGroup, 46, 36, 2, 0, 22, 1, matGranite);
+  addBox3D(fpGroup, 36, 26, 2, 0, 20, 2.2, new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.4 }));
+  // Oak mantel pilasters & shelf
+  addBox3D(fpGroup, 7, 46, 7, -25, 27, 3.5, matOak);
+  addBox3D(fpGroup, 7, 46, 7, 25, 27, 3.5, matOak);
+  addBox3D(fpGroup, 62, 6, 10, 0, 52, 5, matOak);
+  // Cathedral window decor above mantel
+  addBox3D(fpGroup, 32, 30, 2, 0, 71, 2, matWhite);
+  // Animated glowing flames
+  const flameMat = new THREE.MeshBasicMaterial({ color: 0xff8c1a });
+  for (let i = -1; i <= 1; i++) {
+    const fm = new THREE.Mesh(new THREE.ConeGeometry(3.2, 10, 6), flameMat);
+    fm.position.set(i * 6, 15, 3.5);
+    fpGroup.add(fm);
+    flameMeshes.push(fm);
+  }
+  lightFire = new THREE.PointLight(0xff7b29, 0.9, 170);
+  lightFire.position.set(0, 20, 14);
+  fpGroup.add(lightFire);
+  roomGroup.add(fpGroup);
+
+  // 5. East TV Wall (Gabled to Vaulted Peak, 9' wide = R.fp to R.d)
+  const gableShape = new THREE.Shape();
+  gableShape.moveTo(0, 0);
+  gableShape.lineTo(R.d, 0);
+  gableShape.lineTo(R.d, H);
+  gableShape.lineTo(R.d * 0.65, PEAK);
+  gableShape.lineTo(0, H);
+  gableShape.closePath();
+  const eastGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 5, bevelEnabled: false });
+  eastGeo.rotateY(-Math.PI / 2);
+  const eastWall = new THREE.Mesh(eastGeo, matWall);
+  eastWall.position.set(R.w + 5, 0, 0);
+  eastWall.receiveShadow = true;
+  roomGroup.add(eastWall);
+
+  // Wall-Mounted TV on East Wall
+  const tvMid = R.fp + tvWallLen / 2;
+  addBox3D(roomGroup, 2.2, 32, 55, R.w - 1.5, 62, tvMid, new THREE.MeshStandardMaterial({ color: 0x0f1218, roughness: 0.2, metalness: 0.3 }));
+  // 2x2 Framed Photos right of TV
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 2; c++) {
+      addBox3D(roomGroup, 1, 9, 7, R.w - 0.8, 56 + r * 11, tvMid + 38 + c * 9, matOak, false, false);
+    }
+  }
+
+  // Hallway Opening Header & Side Walls
+  addBox3D(roomGroup, 5, H - 82, 42, R.w + 2.5, 82 + (H - 82) / 2, R.d + 21, matWall);
+  addBox3D(roomGroup, 54, H, 4, R.w + 27, H / 2, R.d - 2, matWall);
+  addBox3D(roomGroup, 54, H, 4, R.w + 27, H / 2, R.d + 44, matWall);
+  addBox3D(roomGroup, 4, H, 46, R.w + 52, H / 2, R.d + 21, matWall);
+
+  // 6. Front Entry Foyer (East Coat Closet Wall, South Front Door + Sidelight, West Half-Wall)
+  // Short wall south of hallway
+  addBox3D(roomGroup, 5, H, 20, R.w + 2.5, H / 2, R.d + 52, matWall);
+  // Angled Honey Oak Coat Closet Wall & 6-Panel Door
+  const closetGrp = new THREE.Group();
+  closetGrp.position.set(R.w - 6, 0, walkY1 + 32);
+  closetGrp.rotation.y = -0.26;
+  addBox3D(closetGrp, 4, H, 44, 0, H / 2, 0, matAccent);
+  addBox3D(closetGrp, 2, 80, 30, -2.5, 40, 0, matOak);
+  roomGroup.add(closetGrp);
+
+  // Front Entry South Wall (White 6-panel Front Door + Right Sidelight)
+  addBox3D(roomGroup, R.entryW + 8, H, 5, entryX0 + R.entryW / 2, H / 2, entryY1 + 2.5, matAccent);
+  // Front door (36" wide) + oak frame
+  addBox3D(roomGroup, 36, 80, 2.5, entryX0 + 44, 40, entryY1 - 0.5, matWhite);
+  // Glass sidelight (12" wide on West/right side when looking South)
+  addBox3D(roomGroup, 12, 80, 2.2, entryX0 + 18, 40, entryY1 - 0.5, matGlass, false, false);
+  // Entry oak-capped Half-Wall (41" tall, dividing Foyer from Stairs)
+  addBox3D(roomGroup, 6, 40, R.entryD, entryX0, 20, walkY1 + R.entryD / 2, matWall);
+  addBox3D(roomGroup, 8, 2, R.entryD + 2, entryX0, 41, walkY1 + R.entryD / 2, matOak);
+
+  // 7. CORRECTED U-TURN STAIRWELL (East flight descends SOUTH, U-turns West, Lower descends NORTH)
+  const midX = stairX0 + stairW / 2;
+  const landY = walkY1 + R.entryD - 36;
+  const stepCount = 6;
+  const rise = 7.5;
+  const run = (landY - walkY1) / stepCount;
+
+  // Upper flight descending South (East half: midX to entryX0)
+  for (let i = 0; i < stepCount; i++) {
+    const sy = -(i + 1) * rise;
+    const sz = walkY1 + i * run + run / 2;
+    addBox3D(roomGroup, stairW / 2 - 2, rise + 2, run + 1, midX + stairW / 4, sy + rise / 2 - 1, sz, matCarpet);
+  }
+  // Mid-level Carpeted Landing
+  const landElev = -stepCount * rise;
+  addBox3D(roomGroup, stairW, 4, 38, stairX0 + stairW / 2, landElev - 2, landY + 19, matCarpet);
+
+  // Lower flight descending North (West half: stairX0 to midX)
+  for (let i = 0; i < stepCount; i++) {
+    const sy = landElev - (i + 1) * rise;
+    const sz = landY - i * run - run / 2;
+    addBox3D(roomGroup, stairW / 2 - 2, rise + 2, run + 1, stairX0 + stairW / 4, sy + rise / 2 - 1, sz, matCarpet);
+  }
+
+  // Stairwell Enclosure Walls (reaching down past landing)
+  const wellH = H + 70;
+  // South Stairwell Wall + Oak Display Ledge + Upper Window
+  addBox3D(roomGroup, stairW + 4, wellH, 5, stairX0 + stairW / 2, H - wellH / 2, entryY1 + 2.5, matWall);
+  addBox3D(roomGroup, stairW - 4, 2, 7, stairX0 + stairW / 2, landElev + 40, entryY1 - 3.5, matOak);
+  addBox3D(roomGroup, 26, 34, 2.5, entryX0 - 22, 62, entryY1 - 0.5, matGlass, false, false);
+  // West Stairwell Warm Brown Accent Wall + Framed Painting
+  addBox3D(roomGroup, 5, wellH, R.entryD + 6, stairX0 - 2.5, H - wellH / 2, walkY1 + R.entryD / 2, matAccent);
+  addBox3D(roomGroup, 1.5, 28, 36, stairX0 + 1, 58, walkY1 + 36, new THREE.MeshStandardMaterial({ color: 0xb5a67c, roughness: 0.7 }), false, false);
+  // Drop wall under entry half-wall
+  addBox3D(roomGroup, 6, 70, R.entryD, entryX0, -35, walkY1 + R.entryD / 2, matWall);
+
+  // Honey Oak Baluster Railing & Newel Posts
+  // North rail over lower-flight opening (stairX0 to midX at Z = walkY1)
+  addBox3D(roomGroup, stairW / 2, 2.5, 4, stairX0 + stairW / 4, 36, walkY1, matOak);
+  addBox3D(roomGroup, stairW / 2, 2.5, 5, stairX0 + stairW / 4, 1.5, walkY1, matOak);
+  for (let bx = stairX0 + 5; bx < midX - 2; bx += 5) {
+    addBox3D(roomGroup, 1.6, 34, 1.6, bx, 18, walkY1, matOak);
+  }
+  // Corner Newel Post at (midX, walkY1)
+  addBox3D(roomGroup, 4.5, 40, 4.5, midX, 20, walkY1, matOak);
+  const ball1 = new THREE.Mesh(new THREE.SphereGeometry(2.6, 12, 12), matOak);
+  ball1.position.set(midX, 41.5, walkY1); roomGroup.add(ball1);
+
+  // Sloped Divider Rail going South along X = midX down to landing
+  const slopeLen = Math.hypot(landY - walkY1, Math.abs(landElev));
+  const slopeAng = Math.atan2(Math.abs(landElev), landY - walkY1);
+  const railBar = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.5, slopeLen), matOak);
+  railBar.position.set(midX, 36 + landElev / 2, (walkY1 + landY) / 2);
+  railBar.rotation.x = slopeAng;
+  roomGroup.add(railBar);
+  for (let i = 1; i <= 7; i++) {
+    const t = i / 8;
+    const bz = walkY1 + (landY - walkY1) * t;
+    const by = landElev * t;
+    addBox3D(roomGroup, 1.6, 34, 1.6, midX, by + 18, bz, matOak);
+  }
+  // Bottom Newel Post at landing
+  addBox3D(roomGroup, 4.5, 40, 4.5, midX, landElev + 20, landY, matOak);
+  const ball2 = new THREE.Mesh(new THREE.SphereGeometry(2.6, 12, 12), matOak);
+  ball2.position.set(midX, landElev + 41.5, landY); roomGroup.add(ball2);
+
+  // 8. West Side: Kitchen Pillar + Peninsula (Exact 64" from walkway) + Kitchen Context
+  const penTop = R.d - R.pen; // 98"
+  // Tall Drywall Pillar (34" wide, 94" tall)
+  addBox3D(roomGroup, 10, 94, 34, -5, 47, R.d - 17, matWall);
+  addBox3D(roomGroup, 12, 2, 36, -5, 95, R.d - 17, matOak);
+  // Low Peninsula Knee-Wall (42" tall) & Countertop
+  const penLen = Math.max(8, (R.d - 34) - penTop);
+  addBox3D(roomGroup, 6, 42, penLen, -3, 21, penTop + penLen / 2, matWall);
+  addBox3D(roomGroup, 28, 2, penLen + 4, -18, 36, penTop + penLen / 2, new THREE.MeshStandardMaterial({ color: 0x6b6762, roughness: 0.4 }));
+  addBox3D(roomGroup, 24, 35, penLen, -18, 17.5, penTop + penLen / 2, matOak);
+
+  // Kitchen South & West Walls + Cabinets + Dining Table Context
+  addBox3D(roomGroup, stairX0 + 114, H, 5, (stairX0 - 114) / 2, H / 2, walkY1 + 2.5, matWall);
+  addBox3D(roomGroup, 5, H, walkY1, -116.5, H / 2, walkY1 / 2, matWall);
+  // Black Refrigerator & Range
+  addBox3D(roomGroup, 34, 70, 30, -27, 35, walkY1 - 15, matGranite);
+  addBox3D(roomGroup, 30, 36, 26, -69, 18, walkY1 - 13, matGranite);
+  // West Sink Cabinets
+  addBox3D(roomGroup, 24, 36, 76, -102, 18, 138, matOak);
+  // Dining Table Context
+  addBox3D(roomGroup, 52, 2, 38, -56, 30, 53, new THREE.MeshStandardMaterial({ color: 0x4b3424, roughness: 0.4 }));
+  addBox3D(roomGroup, 4, 29, 4, -78, 14.5, 38, new THREE.MeshStandardMaterial({ color: 0x4b3424 }));
+  addBox3D(roomGroup, 4, 29, 4, -34, 14.5, 38, new THREE.MeshStandardMaterial({ color: 0x4b3424 }));
+  addBox3D(roomGroup, 4, 29, 4, -78, 14.5, 68, new THREE.MeshStandardMaterial({ color: 0x4b3424 }));
+  addBox3D(roomGroup, 4, 29, 4, -34, 14.5, 68, new THREE.MeshStandardMaterial({ color: 0x4b3424 }));
+
+  // 9. Vaulted Ceiling (toggleable for Dollhouse view)
+  const ridgeZ = R.d * 0.65;
+  const nSlopeLen = Math.hypot(ridgeZ, PEAK - H);
+  const nSlopeAng = Math.atan2(PEAK - H, ridgeZ);
+  const nCeil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 114, nSlopeLen), matCeiling);
+  nCeil.position.set((R.w - 114) / 2, (H + PEAK) / 2, ridgeZ / 2);
+  nCeil.rotation.x = Math.PI / 2 - nSlopeAng;
+  ceilingGroup.add(nCeil);
+
+  const sSpan = R.d - ridgeZ;
+  const sSlopeLen = Math.hypot(sSpan, PEAK - H);
+  const sSlopeAng = Math.atan2(PEAK - H, sSpan);
+  const sCeil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 114, sSlopeLen), matCeiling);
+  sCeil.position.set((R.w - 114) / 2, (H + PEAK) / 2, ridgeZ + sSpan / 2);
+  sCeil.rotation.x = Math.PI / 2 + sSlopeAng;
+  ceilingGroup.add(sCeil);
+
+  // Flat ceiling over Walkway & Front Entry
+  const flatCeil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 114, R.walk + R.entryD), matCeiling);
+  flatCeil.rotation.x = Math.PI / 2;
+  flatCeil.position.set((R.w - 114) / 2, H, R.d + (R.walk + R.entryD) / 2);
+  ceilingGroup.add(flatCeil);
+
+  ceilingGroup.visible = state.showCeiling;
+  applyLightingMode();
+}
+
+function buildFurnitureMesh3D(item) {
+  const g = new THREE.Group();
+  g.userData.furnId = item.id;
+  const w = item.w, d = item.d, h = item.h || 34;
+  const isSel = item.id === state.selectedId;
+
+  const rough = item.mat === 'leather' ? 0.42 : item.mat === 'wood' ? 0.48 : 0.88;
+  const baseMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(item.color || '#5b6675'),
+    roughness: rough,
+    metalness: item.mat === 'leather' ? 0.08 : 0.02
+  });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x261d18, roughness: 0.7 });
+
+  if (item.type === 'rug') {
+    addBox3D(g, w, 0.7, d, 0, 0.35, 0, baseMat, false, true);
+  } else if (item.type === 'coffee-table' || item.type === 'end-table') {
+    addBox3D(g, w, 2.2, d, 0, h - 1.1, 0, baseMat);
+    addBox3D(g, w - 5, 1.5, d - 5, 0, 5, 0, baseMat);
+    const lx = w / 2 - 2.5, lz = d / 2 - 2.5;
+    [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].forEach(([px, pz]) => {
+      addBox3D(g, 2.5, h - 2, 2.5, px, (h - 2) / 2, pz, baseMat);
+    });
+    if (item.hasLamp) {
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.4, 11, 14), new THREE.MeshStandardMaterial({ color: 0x9b8977, roughness: 0.3 }));
+      base.position.set(0, h + 5.5, 0); g.add(base);
+      const shade = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 7.5, 10, 16, 1, true), new THREE.MeshStandardMaterial({
+        color: 0xfff5e4, emissive: 0xffd28a, emissiveIntensity: state.eveningMode ? 0.85 : 0.25, side: THREE.DoubleSide
+      }));
+      shade.position.set(0, h + 15, 0); g.add(shade);
+    }
+  } else if (item.type === 'console') {
+    addBox3D(g, w, h, d, 0, h / 2, 0, baseMat);
+    // Glass doors on front (+Z)
+    const doorMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.2, metalness: 0.3 });
+    addBox3D(g, w * 0.42, h * 0.72, 1, -w * 0.24, h * 0.5, d / 2 + 0.2, doorMat, false, false);
+    addBox3D(g, w * 0.42, h * 0.72, 1,  w * 0.24, h * 0.5, d / 2 + 0.2, doorMat, false, false);
+  } else if (item.type === 'ottoman') {
+    addBox3D(g, w, h - 3, d, 0, (h - 3) / 2 + 3, 0, baseMat);
+    const lx = w / 2 - 3, lz = d / 2 - 3;
+    [[-lx,-lz],[lx,-lz],[-lx,lz],[lx,lz]].forEach(([px,pz]) => addBox3D(g, 2.5, 3, 2.5, px, 1.5, pz, darkMat));
+  } else if (item.type === 'l-sectional-l' || item.type === 'l-sectional-r') {
+    const cw = Math.min(item.chaiseW || 38, w * 0.5);
+    const bd = Math.min(item.bodyD || 38, d * 0.65);
+    const seatH = 18;
+    // Main sofa run along -Z
+    addBox3D(g, w, seatH - 3, bd, 0, (seatH - 3) / 2 + 3, -d / 2 + bd / 2, baseMat);
+    addBox3D(g, w, h - seatH, 9, 0, seatH + (h - seatH) / 2, -d / 2 + 4.5, baseMat);
+    // Chaise extension toward +Z
+    const cx = item.type === 'l-sectional-l' ? (-w / 2 + cw / 2) : (w / 2 - cw / 2);
+    const cLen = d - bd;
+    addBox3D(g, cw, seatH - 3, cLen, cx, (seatH - 3) / 2 + 3, -d / 2 + bd + cLen / 2, baseMat);
+    // Outer arm
+    const armX = item.type === 'l-sectional-l' ? (w / 2 - 4) : (-w / 2 + 4);
+    addBox3D(g, 8, 9, bd, armX, seatH + 4.5, -d / 2 + bd / 2, baseMat);
+    addBox3D(g, 8, 9, d * 0.65, item.type === 'l-sectional-l' ? (-w / 2 + 4) : (w / 2 - 4), seatH + 4.5, -d / 2 + d * 0.325, baseMat);
+  } else if (item.type === 'u-sectional') {
+    const cw = Math.min(item.chaiseW || 36, w * 0.34);
+    const bd = Math.min(item.bodyD || 38, d * 0.6);
+    const seatH = 18;
+    addBox3D(g, w, seatH - 3, bd, 0, (seatH - 3) / 2 + 3, -d / 2 + bd / 2, baseMat);
+    addBox3D(g, w, h - seatH, 9, 0, seatH + (h - seatH) / 2, -d / 2 + 4.5, baseMat);
+    const cLen = d - bd;
+    addBox3D(g, cw, seatH - 3, cLen, -w / 2 + cw / 2, (seatH - 3) / 2 + 3, -d / 2 + bd + cLen / 2, baseMat);
+    addBox3D(g, cw, seatH - 3, cLen,  w / 2 - cw / 2, (seatH - 3) / 2 + 3, -d / 2 + bd + cLen / 2, baseMat);
+    addBox3D(g, 7, 9, d * 0.65, -w / 2 + 3.5, seatH + 4.5, -d / 2 + d * 0.325, baseMat);
+    addBox3D(g, 7, 9, d * 0.65,  w / 2 - 3.5, seatH + 4.5, -d / 2 + d * 0.325, baseMat);
+  } else {
+    // Sofa, Loveseat, Recliner, Swivel
+    const seatH = 18;
+    addBox3D(g, w - 4, seatH - 3, d - 2, 0, (seatH - 3) / 2 + 3, 1, baseMat);
+    addBox3D(g, w - 8, h - seatH, 10, 0, seatH + (h - seatH) / 2, -d / 2 + 5, baseMat);
+    addBox3D(g, 8, 11, d - 3, -w / 2 + 4, seatH + 3.5, 0.5, baseMat);
+    addBox3D(g, 8, 11, d - 3,  w / 2 - 4, seatH + 3.5, 0.5, baseMat);
+    // Feet
+    [[-w/2+5,-d/2+5],[w/2-5,-d/2+5],[-w/2+5,d/2-5],[w/2-5,d/2-5]].forEach(([px,pz]) => {
+      addBox3D(g, 3, 3, 3, px, 1.5, pz, darkMat);
+    });
+    // Accent pillows & draped throw (from listing photos)
+    if (item.pillows) {
+      item.pillows.forEach((pcol, idx) => {
+        const pm = new THREE.MeshStandardMaterial({ color: pcol, roughness: 0.9 });
+        const px = idx === 0 ? -w * 0.28 : w * 0.28;
+        const pil = addBox3D(g, 13, 12, 4.5, px, seatH + 6, -d / 2 + 12, pm);
+        pil.rotation.y = idx === 0 ? 0.3 : -0.3;
+      });
+    }
+    if (item.hasThrow) {
+      const tMat = new THREE.MeshStandardMaterial({ color: 0xb84c27, roughness: 0.95 });
+      addBox3D(g, 10, 14, 18, -w / 2 + 4.5, seatH + 4, 2, tMat);
+    }
+  }
+
+  // Selection outline ring on floor
+  if (isSel) {
+    const ringGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 3, 1.5, d + 3));
+    const ring = new THREE.LineSegments(ringGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+    ring.position.y = 1.2;
+    g.add(ring);
+  }
+
+  g.position.set(item.x, 0, item.y);
+  g.rotation.y = -(item.rot || 0) * Math.PI / 180;
+  return g;
+}
+
+function sync3DFurniture() {
+  if (!furnGroup) return;
+  while (furnGroup.children.length) furnGroup.remove(furnGroup.children[0]);
+  furnMeshes.clear();
+  state.furniture.forEach(item => {
+    const mesh = buildFurnitureMesh3D(item);
+    furnGroup.add(mesh);
+    furnMeshes.set(item.id, mesh);
+  });
+}
+
+function sync3DSingle(item) {
+  const m = furnMeshes.get(item.id);
+  if (!m) return sync3DFurniture();
+  m.position.set(item.x, 0, item.y);
+  m.rotation.y = -(item.rot || 0) * Math.PI / 180;
+}
+
+function applyLightingMode() {
+  if (!scene) return;
+  if (state.eveningMode) {
+    scene.background = new THREE.Color('#090d16');
+    lightDay.intensity = 0.28;
+    lightSun.intensity = 0.18;
+    if (lightFire) lightFire.intensity = 1.6;
+  } else {
+    scene.background = new THREE.Color('#131b2b');
+    lightDay.intensity = 0.88;
+    lightSun.intensity = 0.95;
+    if (lightFire) lightFire.intensity = 0.75;
+  }
+  document.getElementById('btn-light').textContent = state.eveningMode ? '🌙 Evening' : '☀ Daylight';
+}
+
+function updateCameraFromCtrl() {
+  if (!camera) return;
+  const x = camCtrl.target.x + camCtrl.radius * Math.sin(camCtrl.phi) * Math.sin(camCtrl.theta);
+  const y = camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi);
+  const z = camCtrl.target.z + camCtrl.radius * Math.sin(camCtrl.phi) * Math.cos(camCtrl.theta);
+  camera.position.set(x, Math.max(6, y), z);
+  camera.lookAt(camCtrl.target.x, camCtrl.target.y, camCtrl.target.z);
+}
+
+function setCameraPreset(name) {
+  const R = state.room;
+  const entryX0 = R.w - R.entryW;
+  const walkY1 = R.d + R.walk;
+  document.querySelectorAll('.hud-bc .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === name));
+
+  const presets = {
+    dollhouse: { theta: -0.68, phi: 0.90, radius: 345, tx: 88, ty: 32, tz: 112, ceil: false },
+    fireplace: { theta: 1.05,  phi: 1.48, radius: 130, tx: 70, ty: 44, tz: 118, ceil: true },
+    entry:     { theta: 0.55,  phi: 1.47, radius: 145, tx: 78, ty: 46, tz: 84,  ceil: true },
+    tv:        { theta: -1.48, phi: 1.48, radius: 140, tx: R.w - 15, ty: 50, tz: 100, ceil: true },
+    dining:    { theta: -1.28, phi: 1.46, radius: 165, tx: 88, ty: 48, tz: 104, ceil: true },
+    foyer:     { theta: 0.04,  phi: 1.46, radius: 105, tx: entryX0 + R.entryW / 2, ty: 46, tz: walkY1 + R.entryD - 10, ceil: true },
+    stairs:    { theta: 0.14,  phi: 1.15, radius: 95,  tx: entryX0 - 42, ty: 12, tz: walkY1 + 52, ceil: true }
+  };
+  const p = presets[name] || presets.dollhouse;
+  state.showCeiling = p.ceil;
+  if (ceilingGroup) ceilingGroup.visible = state.showCeiling;
+  camCtrl.anim = {
+    t: 0,
+    from: { theta: camCtrl.theta, phi: camCtrl.phi, radius: camCtrl.radius, tx: camCtrl.target.x, ty: camCtrl.target.y, tz: camCtrl.target.z },
+    to: p
+  };
+}
+
+function resize3D() {
+  if (!renderer || !camera) return;
+  const rect = c3d.parentElement.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  renderer.setSize(rect.width, rect.height, false);
+  camera.aspect = rect.width / rect.height;
+  camera.updateProjectionMatrix();
+}
+
+function animate3D() {
+  requestAnimationFrame(animate3D);
+  if (!renderer || !scene || !camera) return;
+
+  // Smooth camera preset transition
+  if (camCtrl.anim) {
+    camCtrl.anim.t = Math.min(1, camCtrl.anim.t + 0.07);
+    const e = 1 - Math.pow(1 - camCtrl.anim.t, 3);
+    const f = camCtrl.anim.from, to = camCtrl.anim.to;
+    camCtrl.theta = f.theta + (to.theta - f.theta) * e;
+    camCtrl.phi = f.phi + (to.phi - f.phi) * e;
+    camCtrl.radius = f.radius + (to.radius - f.radius) * e;
+    camCtrl.target.x = f.tx + (to.tx - f.tx) * e;
+    camCtrl.target.y = f.ty + (to.ty - f.ty) * e;
+    camCtrl.target.z = f.tz + (to.tz - f.tz) * e;
+    updateCameraFromCtrl();
+    if (camCtrl.anim.t >= 1) camCtrl.anim = null;
+  }
+
+  // Flicker fireplace flames
+  const now = performance.now() * 0.008;
+  flameMeshes.forEach((fm, idx) => {
+    fm.scale.y = 0.85 + Math.sin(now + idx * 2.1) * 0.25;
+  });
+
+  renderer.render(scene, camera);
+}
+
+// 3D Orbit, Pinch-Zoom, Pan & Direct Floor Drag
 function setup3DControls() {
   let drag = null;
   let downPos = { x: 0, y: 0 };
@@ -424,7 +2121,6 @@ function setup3DControls() {
     activePointers3D.set(e.pointerId, { x: e.clientX, y: e.clientY });
     c3d.setPointerCapture(e.pointerId);
 
-    // 2-Finger Pinch-Zoom & Pan on 3D Canvas
     if (activePointers3D.size === 2) {
       drag = null;
       const pts = [...activePointers3D.values()];
@@ -459,7 +2155,11 @@ function setup3DControls() {
       }
     }
 
-    drag = { mode: 'cam', btn: e.button, sx: e.clientX, sy: e.clientY, th: camCtrl.theta, ph: camCtrl.phi, tx: camCtrl.target.x, ty: camCtrl.target.y, tz: camCtrl.target.z };
+    drag = {
+      mode: 'cam', btn: e.button, sx: e.clientX, sy: e.clientY,
+      th: camCtrl.theta, ph: camCtrl.phi,
+      tx: camCtrl.target.x, ty: camCtrl.target.y, tz: camCtrl.target.z
+    };
   });
 
   c3d.addEventListener('pointermove', e => {
@@ -472,7 +2172,7 @@ function setup3DControls() {
       const newMidX = (pts[0].x + pts[1].x) / 2;
       const newMidY = (pts[0].y + pts[1].y) / 2;
       if (pinch3D.dist > 10) {
-        camCtrl.radius = Math.max(40, Math.min(680, camCtrl.radius * (pinch3D.dist / newDist)));
+        camCtrl.radius = Math.max(45, Math.min(680, camCtrl.radius * (pinch3D.dist / newDist)));
       }
       const dx = newMidX - pinch3D.midX, dy = newMidY - pinch3D.midY;
       const panScale = camCtrl.radius * 0.002;
@@ -499,20 +2199,18 @@ function setup3DControls() {
       }
       return;
     }
+
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (drag.btn === 2 || e.shiftKey) {
       const panScale = camCtrl.radius * 0.0018;
       const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
       const fwd = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 2);
       fwd.y = 0; fwd.normalize();
-      camCtrl.target.set(
-        drag.tx - right.x * dx * panScale - fwd.x * dy * panScale,
-        drag.ty,
-        drag.tz - right.z * dx * panScale - fwd.z * dy * panScale
-      );
+      camCtrl.target.x = drag.tx - right.x * dx * panScale - fwd.x * dy * panScale;
+      camCtrl.target.z = drag.tz - right.z * dx * panScale - fwd.z * dy * panScale;
     } else {
       camCtrl.theta = drag.th - dx * 0.007;
-      camCtrl.phi = Math.max(0.16, Math.min(1.56, drag.ph - dy * 0.007));
+      camCtrl.phi = Math.max(0.18, Math.min(1.56, drag.ph - dy * 0.007));
     }
     updateCameraFromCtrl();
   });
@@ -542,12 +2240,267 @@ function setup3DControls() {
   }
   c3d.addEventListener('pointerup', endPointer3D);
   c3d.addEventListener('pointercancel', endPointer3D);
-// ... existing code ...
+  c3d.addEventListener('wheel', e => {
+    e.preventDefault();
+    camCtrl.anim = null;
+    camCtrl.radius = Math.max(45, Math.min(680, camCtrl.radius * (e.deltaY > 0 ? 1.1 : 0.9)));
+    updateCameraFromCtrl();
+  }, { passive: false });
+}
+
+/* ============================================================
+   FURNITURE CRUD & INSPECTOR UI
+   ============================================================ */
+function addCatalogItem(type) {
+  const tpl = CATALOG[type]; if (!tpl) return;
+  pushUndo();
+  const item = {
+    id: uid(), type, ...tpl,
+    x: Math.round(state.room.w * 0.45),
+    y: Math.round(state.room.d * 0.55),
+    rot: 0
+  };
+  state.furniture.push(item);
+  saveLocal();
+  selectItem(item.id);
+  if (window.innerWidth < 1024) closeMobileSheet();
+  toast(`Added ${item.label}`);
+}
+
+function addCustomItem() {
+  const label = document.getElementById('cust-name').value.trim() || 'Custom Piece';
+  const w = Math.max(12, parseFloat(document.getElementById('cust-w').value) || 84);
+  const d = Math.max(12, parseFloat(document.getElementById('cust-d').value) || 38);
+  const h = Math.max(1, parseFloat(document.getElementById('cust-h').value) || 34);
+  const type = document.getElementById('cust-type').value;
+  const tpl = CATALOG[type] || CATALOG.sofa;
+  pushUndo();
+  const item = {
+    id: uid(), type, label, w, d, h,
+    x: Math.round(state.room.w * 0.45),
+    y: Math.round(state.room.d * 0.55),
+    rot: 0, seats: tpl.seats, color: tpl.color, mat: tpl.mat,
+    chaiseW: tpl.chaiseW, bodyD: tpl.bodyD
+  };
+  state.furniture.push(item);
+  saveLocal();
+  selectItem(item.id);
+  if (window.innerWidth < 1024) closeMobileSheet();
+  toast(`Added ${label}`);
+}
+
 function selectItem(id) {
   state.selectedId = id;
   if (id && window.innerWidth >= 1024) setSidebarTab('selected');
   updateMobileSelectionUI();
   sync3DFurniture(); render2D(); renderInspector(); updateStatusBar();
+}
+
+function updateSelectedProp(prop, val) {
+  const item = getSelected(); if (!item) return;
+  pushUndo();
+  item[prop] = val;
+  saveLocal();
+  sync3DFurniture(); render2D(); renderInspector(); updateStatusBar();
+}
+
+function swapFurnitureType(newType) {
+  const item = getSelected(); if (!item) return;
+  const tpl = CATALOG[newType]; if (!tpl) return;
+  pushUndo();
+  item.type = newType;
+  item.w = tpl.w; item.d = tpl.d; item.h = tpl.h;
+  item.seats = tpl.seats;
+  item.chaiseW = tpl.chaiseW; item.bodyD = tpl.bodyD;
+  item.hasLamp = tpl.hasLamp;
+  if (!item.label.toLowerCase().includes('custom')) item.label = tpl.label;
+  saveLocal();
+  updateMobileSelectionUI();
+  sync3DFurniture(); render2D(); renderInspector(); updateStatusBar();
+  toast(`Swapped to ${tpl.label}`);
+}
+
+function flipChaise() {
+  const item = getSelected(); if (!item) return;
+  if (item.type === 'l-sectional-l') updateSelectedProp('type', 'l-sectional-r');
+  else if (item.type === 'l-sectional-r') updateSelectedProp('type', 'l-sectional-l');
+  toast('Flipped chaise side');
+}
+
+function rotSel(deg) {
+  const item = getSelected(); if (!item) return;
+  pushUndo();
+  item.rot = ((item.rot || 0) + deg + 360) % 360;
+  saveLocal(); sync3DSingle(item); render2D(); renderInspector(); updateStatusBar();
+}
+
+function nudgeSel(dx, dy) {
+  const item = getSelected(); if (!item) return;
+  pushUndo();
+  item.x += dx; item.y += dy;
+  saveLocal(); sync3DSingle(item); render2D(); renderInspector(); updateStatusBar();
+}
+
+function dupSel() {
+  const item = getSelected(); if (!item) return;
+  pushUndo();
+  const copy = { ...JSON.parse(JSON.stringify(item)), id: uid(), x: item.x + 14, y: item.y + 14 };
+  state.furniture.push(copy);
+  saveLocal(); selectItem(copy.id); toast('Duplicated item');
+}
+
+function delSel() {
+  const item = getSelected(); if (!item) return;
+  pushUndo();
+  state.furniture = state.furniture.filter(f => f.id !== item.id);
+  state.selectedId = null;
+  saveLocal(); updateMobileSelectionUI(); sync3DFurniture(); render2D(); renderInspector(); updateStatusBar();
+  toast('Deleted item');
+}
+
+function renderInspector() {
+  const item = getSelected();
+  const emptyEl = document.getElementById('sel-empty');
+  const ctrlEl = document.getElementById('sel-controls');
+  if (!item) {
+    emptyEl.classList.remove('hidden');
+    ctrlEl.classList.add('hidden');
+    return;
+  }
+  emptyEl.classList.add('hidden');
+  ctrlEl.classList.remove('hidden');
+
+  const clr = computeClearances(item);
+  const clrBadge = v => v < 0 ? `<span class="badge-err">OVERHANG ${fmtIn(Math.abs(v))}</span>` :
+    v < 24 ? `<span class="badge-err">${fmtIn(v)}</span>` :
+    v < 36 ? `<span class="badge-warn">${fmtIn(v)}</span>` :
+    `<span class="badge-ok">${fmtIn(v)}</span>`;
+
+  const swatchesHTML = SWATCHES.map(s =>
+    `<button class="swatch ${item.color === s.color ? 'active' : ''}" style="background:${s.color};" title="${s.name}" onclick="setSelColor('${s.color}','${s.mat}')"></button>`
+  ).join('');
+
+  const typeOptions = Object.keys(CATALOG).map(k =>
+    `<option value="${k}" ${item.type === k ? 'selected' : ''}>${CATALOG[k].label}</option>`
+  ).join('');
+
+  ctrlEl.innerHTML = `
+    <div class="card-box">
+      <div>
+        <label class="field-label">Label</label>
+        <input type="text" class="field-input" value="${item.label.replace(/"/g, '&quot;')}" onchange="updateSelectedProp('label', this.value)" />
+      </div>
+      <div>
+        <label class="field-label">Swap Furniture Type (In-Place)</label>
+        <select class="field-input" onchange="swapFurnitureType(this.value)">${typeOptions}</select>
+      </div>
+      <div class="form-grid-3">
+        <div><label class="field-label">W (in)</label><input type="number" class="field-input" value="${item.w}" onchange="updateSelectedProp('w', Math.max(8,+this.value))" /></div>
+        <div><label class="field-label">D (in)</label><input type="number" class="field-input" value="${item.d}" onchange="updateSelectedProp('d', Math.max(8,+this.value))" /></div>
+        <div><label class="field-label">H (in)</label><input type="number" class="field-input" value="${item.h||34}" onchange="updateSelectedProp('h', Math.max(1,+this.value))" /></div>
+      </div>
+      <div class="form-grid-2">
+        <div><label class="field-label">Rotation (°)</label><input type="number" class="field-input" value="${Math.round(item.rot||0)}" onchange="updateSelectedProp('rot', (+this.value+360)%360)" /></div>
+        <div style="display:flex;align-items:flex-end;gap:4px;">
+          <button class="btn btn-sm" style="flex:1;" onclick="rotSel(-15)">-15°</button>
+          <button class="btn btn-sm" style="flex:1;" onclick="rotSel(90)">+90°</button>
+        </div>
+      </div>
+      ${item.type.startsWith('l-sectional') ? `<button class="btn btn-primary btn-sm btn-full" onclick="flipChaise()">⇄ Flip Left / Right Chaise</button>` : ''}
+    </div>
+
+    <div class="card-box">
+      <div class="section-title" style="margin-bottom:0;">Color &amp; Material</div>
+      <div class="swatch-row">${swatchesHTML}</div>
+    </div>
+
+    <div class="card-box">
+      <div class="section-title" style="margin-bottom:0;">Live Clearances</div>
+      <div class="clr-row"><span>South Walkway Edge</span><span class="clr-val">${clrBadge(clr.south)}</span></div>
+      <div class="clr-row"><span>Fireplace Hearth (45°)</span><span class="clr-val">${clrBadge(clr.hearth)}</span></div>
+      <div class="clr-row"><span>East TV Viewing Dist</span><span class="clr-val">${fmtFtIn(clr.tvDist)}</span></div>
+      <div class="clr-row"><span>North Window Wall</span><span class="clr-val">${fmtIn(clr.north)}</span></div>
+      <div class="clr-row"><span>West Peninsula Line</span><span class="clr-val">${fmtIn(clr.west)}</span></div>
+    </div>
+
+    <div class="form-grid-2">
+      <button class="btn btn-sm" onclick="dupSel()">⧉ Duplicate</button>
+      <button class="btn btn-red btn-sm" onclick="delSel()">🗑 Delete</button>
+    </div>
+  `;
+}
+
+function setSelColor(color, mat) {
+  const item = getSelected(); if (!item) return;
+  pushUndo(); item.color = color; item.mat = mat;
+  saveLocal(); sync3DFurniture(); render2D(); renderInspector();
+}
+
+function updateStatusBar() {
+  const seats = state.furniture.reduce((sum, f) => sum + (f.seats || 0), 0);
+  document.getElementById('stat-seats').textContent = `~${seats}`;
+  let overhang = false, tightHearth = false, primaryTV = null;
+  state.furniture.forEach(f => {
+    if (f.type === 'rug') return;
+    const c = computeClearances(f);
+    if (f.y < state.room.d && c.south < -0.5) overhang = true;
+    if (c.hearth < 36 && f.x > 80 && f.y < 100) tightHearth = true;
+    if ((f.seats || 0) >= 2 && (primaryTV === null || c.tvDist < primaryTV)) primaryTV = c.tvDist;
+  });
+
+  document.getElementById('stat-tv').textContent = primaryTV ? fmtFtIn(primaryTV) : '—';
+  const warn = document.getElementById('stat-warn');
+  const mSum = document.getElementById('m-clr-summary');
+  const mDet = document.getElementById('m-clr-details');
+
+  if (overhang) {
+    warn.className = 'badge-err'; warn.textContent = '⚠ Furniture Overhangs Tiled Walkway!';
+    if (mSum) mSum.innerHTML = `<span class="badge-err">⚠ Overhangs Tile</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'}`;
+  } else if (tightHearth) {
+    warn.className = 'badge-warn'; warn.textContent = '⚠ Within 36" of Fireplace Hearth';
+    if (mSum) mSum.innerHTML = `<span class="badge-warn">⚠ Close to Hearth</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'}`;
+  } else {
+    warn.className = 'badge-ok'; warn.textContent = '✓ Clearances & Walkway Look Good';
+    if (mSum) mSum.innerHTML = `<span class="badge-ok">✓ Walkway OK</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'} · ~${seats} seats`;
+  }
+
+  if (mDet) {
+    const sel = getSelected();
+    if (sel && sel.type !== 'rug') {
+      const c = computeClearances(sel);
+      mDet.innerHTML = `
+        <div><strong>${sel.label}</strong> (${fmtIn(sel.w)}×${fmtIn(sel.d)})</div>
+        <div>TV Dist: ${fmtFtIn(c.tvDist)} | Hearth: ${fmtIn(c.hearth)}</div>
+        <div>Walkway: ${c.south < 0 ? 'OVERHANG ' + fmtIn(Math.abs(c.south)) : fmtIn(c.south)} | N: ${fmtIn(c.north)}</div>
+      `;
+    } else {
+      mDet.innerHTML = `<div>Tap any furniture piece to inspect wall-by-wall clearances.</div>`;
+    }
+  }
+}
+
+/* ============================================================
+   VIEW MODES, MOBILE SHEET, PRESETS, ROOM CALIBRATION & EXPORT
+   ============================================================ */
+function setViewMode(mode) {
+  state.viewMode = mode;
+  ['2d', '3d', 'split'].forEach(m => document.getElementById('vm-' + m).classList.toggle('active', m === mode));
+  document.getElementById('pane-2d').classList.toggle('hidden', mode === '3d');
+  document.getElementById('pane-3d').classList.toggle('hidden', mode === '2d');
+  setTimeout(() => { resize2D(); fit2D(); resize3D(); }, 30);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+  setTimeout(() => { resize2D(); resize3D(); }, 220);
+}
+
+function setSidebarTab(t) {
+  document.getElementById('tab-add').classList.toggle('active', t === 'add');
+  document.getElementById('tab-sel').classList.toggle('active', t === 'selected');
+  document.getElementById('panel-add').classList.toggle('hidden', t !== 'add');
+  document.getElementById('panel-selected').classList.toggle('hidden', t !== 'selected');
+  document.getElementById('panel-presets').classList.add('hidden');
 }
 
 function updateMobileSelectionUI() {
@@ -563,18 +2516,15 @@ function updateMobileSelectionUI() {
 
 function openMobileSheet(tab) {
   toggleMobileOverflow(false);
-  const sb = document.getElementById('sidebar');
-  const bd = document.getElementById('sheet-backdrop');
   const titleMap = { add: 'Add Furniture', selected: 'Edit Selected Item', presets: 'Layout Presets' };
   document.getElementById('sheet-title').textContent = titleMap[tab] || 'Planner';
   ['add', 'selected', 'presets'].forEach(t => {
-    const p = document.getElementById('panel-' + t);
-    if (p) p.classList.toggle('hidden', t !== tab);
+    document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
     const nb = document.getElementById('mnav-' + t);
     if (nb) nb.classList.toggle('active', t === tab);
   });
-  sb.classList.add('sheet-open');
-  bd.classList.add('show');
+  document.getElementById('sidebar').classList.add('sheet-open');
+  document.getElementById('sheet-backdrop').classList.add('show');
 }
 
 function closeMobileSheet() {
@@ -598,65 +2548,218 @@ function toggleNudgePad(force = null) {
   el.classList.toggle('hidden', !show);
 }
 
-function nudgeSel(dx, dy) {
-  const item = getSelected(); if (!item) return;
-  pushUndo();
-  item.x += dx; item.y += dy;
-  saveLocal(); sync3DSingle(item); render2D(); renderInspector(); updateStatusBar();
-}
-
 function toggleMobileClearanceExpand() {
   document.getElementById('m-clr-details').classList.toggle('hidden');
 }
-// ... existing code ...
-function updateStatusBar() {
-  const seats = state.furniture.reduce((sum, f) => sum + (f.seats || 0), 0);
-  document.getElementById('stat-seats').textContent = `~${seats}`;
-  let overhang = false, tightHearth = false, primaryTV = null;
-  state.furniture.forEach(f => {
-    if (f.type.includes('rug')) return;
-    const c = computeClearances(f);
-    if (f.y < state.room.d && c.south < -0.5) overhang = true;
-    if (c.hearth < 36 && f.x > 80 && f.y < 100) tightHearth = true;
-    if ((f.seats || 0) >= 2 && (primaryTV === null || c.tvDist < primaryTV)) primaryTV = c.tvDist;
+
+function applyPreset(key) {
+  pushUndo();
+  state.furniture = getPresetItems(key);
+  state.selectedId = null;
+  document.getElementById('preset-select').value = key;
+  saveLocal(); updateMobileSelectionUI(); sync3DFurniture(); render2D(); renderInspector(); updateStatusBar();
+  toast('Loaded layout preset');
+}
+
+function toggleSnap() {
+  state.snap = !state.snap;
+  document.getElementById('btn-snap').classList.toggle('btn-active', state.snap);
+  toast(state.snap ? '1" Grid Snap ON' : 'Free Drag ON');
+}
+
+function toggle2DTheme() {
+  state.theme2D = state.theme2D === 'blueprint' ? 'light' : 'blueprint';
+  document.getElementById('btn-theme2d').textContent = state.theme2D === 'blueprint' ? 'Blueprint' : 'Light';
+  render2D();
+}
+
+function toggleLightingMode() {
+  state.eveningMode = !state.eveningMode;
+  applyLightingMode();
+  sync3DFurniture();
+}
+
+function toggleCeiling() {
+  state.showCeiling = !state.showCeiling;
+  if (ceilingGroup) ceilingGroup.visible = state.showCeiling;
+}
+
+function toggle3DDrag() {
+  state.drag3DMode = !state.drag3DMode;
+  document.getElementById('btn-drag3d').classList.toggle('btn-active', state.drag3DMode);
+  toast(state.drag3DMode ? '3D Floor Drag ON (Drag items directly)' : '3D Orbit Mode ON');
+}
+
+function toggleTapeMode() {
+  state.tapeMode = !state.tapeMode;
+  if (!state.tapeMode) state.tape = null;
+  document.getElementById('btn-tape').classList.toggle('btn-active', state.tapeMode);
+  if (state.tapeMode && state.viewMode === '3d') setViewMode('2d');
+  render2D();
+  toast(state.tapeMode ? 'Tape Measure ON: drag on 2D floor' : 'Tape Measure OFF');
+}
+
+function openModal(id) {
+  closeModals();
+  if (id === 'calibrate') {
+    const R = state.room;
+    document.getElementById('rm-w').value = R.w;
+    document.getElementById('rm-d').value = R.d;
+    document.getElementById('rm-fp').value = R.fp;
+    document.getElementById('rm-pen').value = R.pen;
+    document.getElementById('rm-walk').value = R.walk;
+    document.getElementById('rm-ew').value = R.entryW;
+    document.getElementById('rm-ed').value = R.entryD;
+  } else if (id === 'saveload') {
+    renderSavedList();
+  }
+  document.getElementById('modal-' + id).classList.remove('hidden');
+}
+
+function closeModals() {
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
+}
+
+function updateRoomBadge() {
+  const R = state.room;
+  document.getElementById('room-badge').textContent =
+    `Carpet: ${R.w}"×${R.d}" | East TV Wall: ${fmtFtIn(R.d - R.fp)} | Entry: ${R.entryW}"×${R.entryD}"`;
+}
+
+function applyRoomDims() {
+  pushUndo();
+  state.room = {
+    w: Math.max(120, +document.getElementById('rm-w').value || DEFAULT_ROOM.w),
+    d: Math.max(100, +document.getElementById('rm-d').value || DEFAULT_ROOM.d),
+    fp: Math.max(24, +document.getElementById('rm-fp').value || DEFAULT_ROOM.fp),
+    pen: Math.max(24, +document.getElementById('rm-pen').value || DEFAULT_ROOM.pen),
+    walk: Math.max(30, +document.getElementById('rm-walk').value || DEFAULT_ROOM.walk),
+    entryW: Math.max(48, +document.getElementById('rm-ew').value || DEFAULT_ROOM.entryW),
+    entryD: Math.max(48, +document.getElementById('rm-ed').value || DEFAULT_ROOM.entryD)
+  };
+  saveLocal(); closeModals(); rebuildAll(); toast('Room dimensions updated');
+}
+
+function resetRoomDims() {
+  pushUndo();
+  state.room = { ...DEFAULT_ROOM };
+  saveLocal(); closeModals(); rebuildAll(); toast('Reset to verified defaults');
+}
+
+function getSavedLayouts() {
+  try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch (_) { return []; }
+}
+
+function saveNamedLayout() {
+  const name = document.getElementById('save-name').value.trim() || `Layout ${new Date().toLocaleDateString()}`;
+  const list = getSavedLayouts();
+  list.unshift({ id: Date.now(), name, room: state.room, furniture: state.furniture });
+  localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+  document.getElementById('save-name').value = '';
+  renderSavedList();
+  toast(`Saved "${name}"`);
+}
+
+function loadNamedLayout(id) {
+  const found = getSavedLayouts().find(x => x.id === id); if (!found) return;
+  pushUndo();
+  state.room = { ...DEFAULT_ROOM, ...found.room };
+  state.furniture = JSON.parse(JSON.stringify(found.furniture));
+  state.selectedId = null;
+  saveLocal(); closeModals(); rebuildAll(); toast(`Loaded "${found.name}"`);
+}
+
+function deleteNamedLayout(id) {
+  const list = getSavedLayouts().filter(x => x.id !== id);
+  localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+  renderSavedList();
+}
+
+function renderSavedList() {
+  const el = document.getElementById('saved-list');
+  const list = getSavedLayouts();
+  if (!list.length) {
+    el.innerHTML = `<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">No saved layouts yet. Save your current arrangement to compare options side-by-side.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(s => `
+    <div class="saved-item">
+      <div style="font-size:12.5px;font-weight:600;">${s.name} <span style="font-size:10.5px;color:var(--text-muted);">(${s.furniture.length} pcs)</span></div>
+      <div style="display:flex;gap:4px;">
+        <button class="btn btn-sm btn-primary" onclick="loadNamedLayout(${s.id})">Load</button>
+        <button class="btn btn-sm btn-red" onclick="deleteNamedLayout(${s.id})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function export2DPNG() {
+  const prevTheme = state.theme2D;
+  const prevSel = state.selectedId;
+  state.selectedId = null;
+  render2D();
+  const out = document.createElement('canvas');
+  out.width = c2d.width;
+  out.height = c2d.height + 160;
+  const octx = out.getContext('2d');
+  octx.fillStyle = '#0f172a';
+  octx.fillRect(0, 0, out.width, out.height);
+  octx.drawImage(c2d, 0, 0);
+  octx.fillStyle = '#f1f5f9';
+  octx.font = 'bold 18px sans-serif';
+  octx.fillText(`Upstairs Living Room Plan — Carpet ${state.room.w}" × ${state.room.d}" (East TV Wall: ${fmtFtIn(state.room.d - state.room.fp)})`, 20, c2d.height + 32);
+  octx.font = '13px monospace';
+  octx.fillStyle = '#cbd5e1';
+  state.furniture.slice(0, 8).forEach((f, idx) => {
+    const col = idx % 2, row = Math.floor(idx / 2);
+    octx.fillText(`• ${f.label}: ${fmtIn(f.w)} W × ${fmtIn(f.d)} D × ${fmtIn(f.h||34)} H`, 20 + col * Math.max(360, out.width / 2), c2d.height + 62 + row * 22);
   });
-  document.getElementById('stat-tv').textContent = primaryTV ? fmtFtIn(primaryTV) : '—';
-  const warn = document.getElementById('stat-warn');
-  const mSum = document.getElementById('m-clr-summary');
-  const mDet = document.getElementById('m-clr-details');
-
-  if (overhang) {
-    warn.className = 'badge-err'; warn.textContent = '⚠ Furniture Overhangs Tiled Walkway!';
-    if (mSum) mSum.innerHTML = `<span class="badge-err">⚠ Overhangs Tile</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'}`;
-  } else if (tightHearth) {
-    warn.className = 'badge-warn'; warn.textContent = '⚠ Within 36" of Fireplace Hearth';
-    if (mSum) mSum.innerHTML = `<span class="badge-warn">⚠ Close to Hearth</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'}`;
-  } else {
-    warn.className = 'badge-ok'; warn.textContent = '✓ Clearances & Walkway Look Good';
-    if (mSum) mSum.innerHTML = `<span class="badge-ok">✓ Walkway OK</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'} · ~${seats} seats`;
-  }
-
-  if (mDet) {
-    const sel = getSelected();
-    if (sel && !sel.type.includes('rug')) {
-      const c = computeClearances(sel);
-      mDet.innerHTML = `
-        <div><strong>${sel.label}</strong> (${fmtIn(sel.w)}×${fmtIn(sel.d)})</div>
-        <div>TV Dist: ${fmtFtIn(c.tvDist)} | Hearth: ${fmtIn(c.hearth)}</div>
-        <div>Walkway: ${c.south < 0 ? 'OVERHANG ' + fmtIn(Math.abs(c.south)) : fmtIn(c.south)} | N: ${fmtIn(c.north)} | W: ${fmtIn(c.west)}</div>
-      `;
-    } else {
-      mDet.innerHTML = `<div>Tap any furniture piece to see wall-by-wall clearances.</div>`;
-    }
-  }
+  const a = document.createElement('a');
+  a.download = 'upstairs-living-room-blueprint.png';
+  a.href = out.toDataURL('image/png');
+  a.click();
+  state.selectedId = prevSel;
+  state.theme2D = prevTheme;
+  render2D();
+  toast('Exported PNG Blueprint');
 }
-// ... existing code ...
-function setSidebarTab(t) {
-  document.getElementById('tab-add').classList.toggle('active', t === 'add');
-  document.getElementById('tab-sel').classList.toggle('active', t === 'selected');
-  document.getElementById('panel-add').classList.toggle('hidden', t !== 'add');
-  document.getElementById('panel-selected').classList.toggle('hidden', t !== 'selected');
-  const pp = document.getElementById('panel-presets');
-  if (pp) pp.classList.add('hidden');
+
+function rebuildAll() {
+  updateRoomBadge();
+  build3DRoom();
+  sync3DFurniture();
+  fit2D();
+  renderInspector();
+  updateStatusBar();
+  updateMobileSelectionUI();
 }
-// ... existing code ...
+
+// Keyboard Shortcuts
+window.addEventListener('keydown', e => {
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+  if (e.code === 'Space') { spaceDown = true; return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  const step = e.shiftKey ? 6 : 1;
+  if (e.key === 'ArrowUp')    { e.preventDefault(); nudgeSel(0, -step); }
+  if (e.key === 'ArrowDown')  { e.preventDefault(); nudgeSel(0, step); }
+  if (e.key === 'ArrowLeft')  { e.preventDefault(); nudgeSel(-step, 0); }
+  if (e.key === 'ArrowRight') { e.preventDefault(); nudgeSel(step, 0); }
+  if (e.key.toLowerCase() === 'r') { rotSel(e.shiftKey ? -15 : 15); }
+  if (e.key === 'Delete' || e.key === 'Backspace') { delSel(); }
+});
+window.addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
+window.addEventListener('resize', () => { resize2D(); resize3D(); });
+
+// Bootstrap Application
+loadLocal();
+updateRoomBadge();
+setViewMode(state.viewMode);
+init3D();
+renderInspector();
+updateStatusBar();
+updateMobileSelectionUI();
+setTimeout(() => { resize2D(); fit2D(); resize3D(); }, 80);
+</script>
+</body>
+</html>
