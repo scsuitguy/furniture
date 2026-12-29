@@ -57,10 +57,13 @@
       display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
       border-radius: 8px; padding: 2px; gap: 2px;
     }
+    .segmented.full { display: grid; width: 100%; }
+    .segmented.cols-2 { grid-template-columns: 1fr 1fr; }
+    .segmented.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
     .seg-btn {
       border: none; background: transparent; color: var(--text-muted);
-      padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
-      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+      padding: 5px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap; text-align: center;
     }
     .seg-btn.active { background: var(--accent-dark); color: #fff; }
     .seg-btn:hover:not(.active) { color: #fff; background: rgba(255,255,255,0.06); }
@@ -93,7 +96,7 @@
 
     /* SIDEBAR */
     .sidebar {
-      width: 305px; flex-shrink: 0; background: var(--bg-panel);
+      width: 312px; flex-shrink: 0; background: var(--bg-panel);
       border-right: 1px solid var(--border); display: flex; flex-direction: column;
       min-height: 0; transition: width 0.2s; z-index: 20;
     }
@@ -105,7 +108,7 @@
     }
     .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(56,189,248,0.05); }
     .sidebar-body {
-      flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px;
+      flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 11px;
       -webkit-overflow-scrolling: touch;
     }
     .sidebar-body::-webkit-scrollbar { width: 6px; }
@@ -113,7 +116,7 @@
 
     .section-title {
       font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--text-muted); margin-bottom: 6px;
+      color: var(--text-muted); margin-bottom: 5px;
     }
     .card-box {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
@@ -133,13 +136,25 @@
     .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
     .field-label { display: block; font-size: 10.5px; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
 
-    .swatch-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .swatch {
       width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent;
       cursor: pointer; transition: transform 0.12s;
     }
     .swatch:hover { transform: scale(1.12); }
     .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .color-picker-wrap {
+      display: flex; align-items: center; gap: 8px; margin-top: 2px;
+      font-size: 11px; color: var(--text-muted);
+    }
+    .color-picker-input {
+      width: 34px; height: 26px; padding: 0; border: 1px solid var(--border);
+      border-radius: 6px; background: transparent; cursor: pointer;
+    }
+    .mat-note {
+      font-size: 10.5px; color: var(--text-muted); line-height: 1.35;
+      background: rgba(15, 23, 42, 0.55); border-radius: 6px; padding: 5px 7px;
+    }
 
     .clr-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -213,7 +228,6 @@
       padding: 10px 16px; border-top: 1px solid var(--border);
       display: flex; justify-content: flex-end; gap: 8px;
     }
-
     .saved-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
@@ -326,7 +340,7 @@
 
       .sidebar {
         position: fixed; left: 0; right: 0; bottom: 0; width: 100% !important;
-        max-height: 75dvh; border-right: none; border-top: 1px solid var(--border);
+        max-height: 78dvh; border-right: none; border-top: 1px solid var(--border);
         border-radius: 18px 18px 0 0; z-index: 40;
         transform: translateY(105%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         box-shadow: 0 -10px 40px rgba(0,0,0,0.65);
@@ -384,11 +398,11 @@
       </div>
 
       <select id="preset-select" class="top-select desktop-only" onchange="applyPreset(this.value)" title="Load Layout Preset">
-        <option value="photos-default">Upstairs Living Room (Photos)</option>
-        <option value="l-112">L-Sectional (112&quot;×84&quot;) + Swivel Chair</option>
+        <option value="photos-default">Upstairs Living Room (69"×40" + 32"×36")</option>
+        <option value="l-112">L-Sectional (112&quot;×84&quot;) + Recliner</option>
         <option value="l-120">Family L-Sectional (120&quot;×96&quot;) + Ottoman</option>
         <option value="u-124">Large U-Sectional (124&quot;×86&quot;)</option>
-        <option value="sofa-2chairs">Sofa + 2 Accent Chairs</option>
+        <option value="sofa-2chairs">Couch (69"×40") + 2 Recliners (32"×36")</option>
         <option value="empty">Empty Room (Blank Canvas)</option>
       </select>
 
@@ -443,13 +457,13 @@
         <div>
           <div class="section-title">Seating</div>
           <div class="catalog-grid">
+            <button class="cat-item" onclick="addCatalogItem('sofa')"><span class="cat-name">Couch / Sofa</span><span class="cat-dim">69"×40"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('recliner')"><span class="cat-name">Recliner</span><span class="cat-dim">32"×36"</span></button>
             <button class="cat-item" onclick="addCatalogItem('l-sectional-l')"><span class="cat-name">L-Sectional (L)</span><span class="cat-dim">112"×84"</span></button>
             <button class="cat-item" onclick="addCatalogItem('l-sectional-r')"><span class="cat-name">L-Sectional (R)</span><span class="cat-dim">112"×84"</span></button>
             <button class="cat-item" onclick="addCatalogItem('u-sectional')"><span class="cat-name">U-Sectional</span><span class="cat-dim">124"×86"</span></button>
-            <button class="cat-item" onclick="addCatalogItem('sofa')"><span class="cat-name">3-Seat Sofa</span><span class="cat-dim">88"×38"</span></button>
             <button class="cat-item" onclick="addCatalogItem('loveseat')"><span class="cat-name">Loveseat</span><span class="cat-dim">64"×38"</span></button>
-            <button class="cat-item" onclick="addCatalogItem('recliner')"><span class="cat-name">Plush Recliner</span><span class="cat-dim">38"×40"</span></button>
-            <button class="cat-item" onclick="addCatalogItem('swivel')"><span class="cat-name">Swivel Chair</span><span class="cat-dim">34"×35"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('swivel')"><span class="cat-name">Swivel Chair</span><span class="cat-dim">32"×36"</span></button>
             <button class="cat-item" onclick="addCatalogItem('ottoman')"><span class="cat-name">Storage Ottoman</span><span class="cat-dim">40"×28"</span></button>
           </div>
         </div>
@@ -468,24 +482,42 @@
           <div class="section-title" style="margin-bottom:0;">Custom Store Tag Piece</div>
           <div>
             <label class="field-label">Item Label</label>
-            <input id="cust-name" type="text" class="field-input" placeholder="e.g. Ashley Sectional" />
+            <input id="cust-name" type="text" class="field-input" placeholder="e.g. La-Z-Boy Finley" />
           </div>
           <div class="form-grid-3">
-            <div><label class="field-label">W (in)</label><input id="cust-w" type="number" class="field-input" value="108" min="12" max="200" /></div>
-            <div><label class="field-label">D (in)</label><input id="cust-d" type="number" class="field-input" value="84" min="12" max="160" /></div>
-            <div><label class="field-label">H (in)</label><input id="cust-h" type="number" class="field-input" value="36" min="1" max="84" /></div>
+            <div><label class="field-label">W (in)</label><input id="cust-w" type="number" class="field-input" value="69" min="12" max="200" /></div>
+            <div><label class="field-label">D (in)</label><input id="cust-d" type="number" class="field-input" value="40" min="12" max="160" /></div>
+            <div><label class="field-label">H (in)</label><input id="cust-h" type="number" class="field-input" value="38" min="1" max="84" /></div>
+          </div>
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label">Shape</label>
+              <select id="cust-type" class="field-input">
+                <option value="sofa">Couch / Sofa</option>
+                <option value="recliner">Recliner</option>
+                <option value="l-sectional-l">L-Sectional (L)</option>
+                <option value="l-sectional-r">L-Sectional (R)</option>
+                <option value="u-sectional">U-Sectional</option>
+                <option value="swivel">Swivel Chair</option>
+                <option value="coffee-table">Table / Ottoman</option>
+                <option value="console">Media Console</option>
+                <option value="rug">Area Rug</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Cushion Style</label>
+              <select id="cust-style" class="field-input">
+                <option value="plush">Padded / Plush</option>
+                <option value="contemporary">Contemporary</option>
+              </select>
+            </div>
           </div>
           <div>
-            <label class="field-label">Shape</label>
-            <select id="cust-type" class="field-input">
-              <option value="l-sectional-l">L-Sectional (Left Chaise)</option>
-              <option value="l-sectional-r">L-Sectional (Right Chaise)</option>
-              <option value="u-sectional">U-Sectional</option>
-              <option value="sofa">Sofa</option>
-              <option value="recliner">Recliner / Chair</option>
-              <option value="coffee-table">Table / Ottoman</option>
-              <option value="console">Media Console / Cabinet</option>
-              <option value="rug">Area Rug</option>
+            <label class="field-label">Material Texture</label>
+            <select id="cust-mat" class="field-input">
+              <option value="leather">Leather (Satin Sheen)</option>
+              <option value="soft-fabric">Soft Fabric (Plush Microfiber)</option>
+              <option value="firm-fabric">Firm Fabric (Tailored Weave)</option>
             </select>
           </div>
           <button class="btn btn-primary btn-full" onclick="addCustomItem()">+ Add to Living Room</button>
@@ -495,7 +527,7 @@
       <!-- TAB 2: SELECTED ITEM INSPECTOR -->
       <div id="panel-selected" class="sidebar-body hidden">
         <div id="sel-empty" class="card-box" style="text-align:center;color:var(--text-muted);font-size:12px;padding:24px 12px;">
-          Tap or click any furniture piece in 2D or 3D to edit dimensions, swap furniture type, flip chaises, or inspect clearances.
+          Tap or click any furniture piece in 2D or 3D to switch between <strong>Padded/Plush vs. Contemporary</strong>, change <strong>Leather / Soft Fabric / Firm Fabric</strong> textures &amp; colors, or edit dimensions.
         </div>
         <div id="sel-controls" class="hidden" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
@@ -504,11 +536,11 @@
       <div id="panel-presets" class="sidebar-body hidden">
         <div class="card-box">
           <div class="section-title" style="margin-bottom:2px;">Quick Layout Presets</div>
-          <button class="btn btn-sm btn-full" onclick="applyPreset('photos-default'); closeMobileSheet();">Upstairs Living Room (Photos)</button>
-          <button class="btn btn-sm btn-full" onclick="applyPreset('l-112'); closeMobileSheet();">L-Sectional (112&quot;×84&quot;) + Swivel</button>
+          <button class="btn btn-sm btn-full" onclick="applyPreset('photos-default'); closeMobileSheet();">Upstairs Living Room (69"×40" + 32"×36")</button>
+          <button class="btn btn-sm btn-full" onclick="applyPreset('l-112'); closeMobileSheet();">L-Sectional (112&quot;×84&quot;) + Recliner</button>
           <button class="btn btn-sm btn-full" onclick="applyPreset('l-120'); closeMobileSheet();">Family L-Sectional (120&quot;×96&quot;)</button>
           <button class="btn btn-sm btn-full" onclick="applyPreset('u-124'); closeMobileSheet();">Large U-Sectional (124&quot;×86&quot;)</button>
-          <button class="btn btn-sm btn-full" onclick="applyPreset('sofa-2chairs'); closeMobileSheet();">Sofa + 2 Accent Chairs</button>
+          <button class="btn btn-sm btn-full" onclick="applyPreset('sofa-2chairs'); closeMobileSheet();">Couch (69"×40") + 2 Recliners (32"×36")</button>
           <button class="btn btn-red btn-sm btn-full" onclick="applyPreset('empty'); closeMobileSheet();">Empty Room (Blank Canvas)</button>
         </div>
         <button class="btn btn-primary btn-full" onclick="closeMobileSheet(); openModal('saveload');">💾 Open Save / Load Manager</button>
@@ -531,12 +563,12 @@
 
       <!-- 3D ARCHITECTURAL PBR PANE -->
       <section id="pane-3d" class="pane pane-3d">
-        <div class="pane-badge">3D Architectural View (PBR + Filmic Color Grading)</div>
+        <div class="pane-badge">3D Architectural View (PBR + Filmic Grading)</div>
         <div class="hud-tr">
           <button id="btn-drag3d" class="btn btn-sm" onclick="toggle3DDrag()" title="Drag furniture directly on 3D floor">✋ 3D Drag</button>
           <button id="btn-light" class="btn btn-sm" onclick="toggleLightingMode()">☀ Daylight</button>
           <button id="btn-grade" class="btn btn-sm desktop-only" onclick="cycleColorGrade()" title="Cycle Filmic Color Grading">🎨 Warm Arch</button>
-          <button id="btn-ceil" class="btn btn-sm btn-active" onclick="toggleCeiling()" title="Toggle Roof / Ceiling &amp; Wall Cutaway">⌂ Roof: OFF</button>
+          <button id="btn-ceil" class="btn btn-sm btn-active" onclick="toggleCeiling()" title="Toggle Ceiling Visibility">⌂ Roof: OFF</button>
         </div>
         <canvas id="canvas-3d"></canvas>
         <div id="three-fallback" class="hidden" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#94a3b8;font-size:13px;">
@@ -563,7 +595,7 @@
       <span id="stat-warn" class="badge-ok">✓ Clearances &amp; Walkway Look Good</span>
     </div>
     <div class="desktop-only" style="font-size:11px;">
-      Dollhouse removes roof &amp; auto-cuts near walls · Drag to orbit/move · Arrows nudge 1" · R rotates
+      Select any piece to switch Plush vs Contemporary &amp; Leather / Soft / Firm Fabric
     </div>
   </footer>
 
@@ -572,9 +604,10 @@
     <button class="btn btn-sm" onclick="rotSel(-15)">⟲ -15°</button>
     <button class="btn btn-sm" onclick="rotSel(15)">⟳ +15°</button>
     <button class="btn btn-sm" onclick="rotSel(90)">90°</button>
+    <button id="mqb-style" class="btn btn-sm hidden" onclick="toggleSelStyle()">✨ Style</button>
     <button id="mqb-flip" class="btn btn-primary btn-sm hidden" onclick="flipChaise()">⇄ Flip</button>
     <button class="btn btn-sm" onclick="toggleNudgePad()">✥ Nudge</button>
-    <button class="btn btn-sm" onclick="openMobileSheet('selected')">✎ Props</button>
+    <button class="btn btn-sm" onclick="openMobileSheet('selected')">✎ Style/Tex</button>
     <button class="btn btn-red btn-sm" onclick="delSel()">🗑</button>
   </div>
 
@@ -630,7 +663,7 @@
         <div><label class="field-label">Front Entry Depth (in)</label><input id="rm-ed" type="number" step="1" class="field-input" /></div>
       </div>
       <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">
-        East TV Wall automatically calculates as <strong>Carpet Depth − Fireplace Depth</strong> (default: 162" − 54" = 108" / 9' 0"). Changes update 2D and 3D instantaneously.
+        East TV Wall automatically calculates as <strong>Carpet Depth − Fireplace Depth</strong> (default: 162" − 54" = 108" / 9' 0").
       </div>
     </div>
     <div class="modal-foot">
@@ -649,7 +682,7 @@
     </div>
     <div class="modal-body">
       <div style="display:flex;gap:6px;">
-        <input id="save-name" type="text" class="field-input" placeholder="e.g. Ashley Sectional Option A" />
+        <input id="save-name" type="text" class="field-input" placeholder="e.g. Finley vs Morrison Option" />
         <button class="btn btn-primary" onclick="saveNamedLayout()">Save</button>
       </div>
       <div id="saved-list" style="display:flex;flex-direction:column;gap:6px;"></div>
@@ -661,7 +694,6 @@
 </div>
 
 <div id="toast"></div>
-
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
 'use strict';
@@ -672,49 +704,56 @@
    +X = East (TV wall at X = 214.5), +Y (2D) / +Z (3D) = South
    ============================================================ */
 const DEFAULT_ROOM = {
-  w: 214.5,
-  d: 162.0,
-  fp: 54.0,
-  pen: 64.0,
-  walk: 48.0,
-  entryW: 74.0,
-  entryD: 82.0
+  w: 214.5, d: 162.0, fp: 54.0, pen: 64.0, walk: 48.0, entryW: 74.0, entryD: 82.0
 };
 
 const COLOR_GRADES = [
-  { id: 'warm-arch', label: 'Warm Arch',    exposure: 1.08, contrast: 1.08, saturation: 1.08, warmth: 0.06, tint: 0.01, vignette: 0.22, lift: [0.008, 0.004, -0.004], gain: [1.04, 1.01, 0.96] },
-  { id: 'natural',   label: 'Natural',      exposure: 1.05, contrast: 1.03, saturation: 1.02, warmth: 0.01, tint: 0.00, vignette: 0.14, lift: [0.000, 0.000,  0.000], gain: [1.00, 1.00, 1.00] },
-  { id: 'golden',    label: 'Golden Hour',  exposure: 1.12, contrast: 1.11, saturation: 1.15, warmth: 0.11, tint: 0.02, vignette: 0.28, lift: [0.014, 0.006, -0.010], gain: [1.09, 1.01, 0.90] },
-  { id: 'editorial', label: 'Crisp Studio', exposure: 1.06, contrast: 1.12, saturation: 0.95, warmth:-0.03, tint: 0.00, vignette: 0.16, lift: [-0.005, 0.000, 0.008], gain: [0.98, 1.00, 1.04] }
+  { id: 'warm-arch', label: 'Warm Arch',    exposure: 1.08, contrast: 1.08, saturation: 1.08, warmth: 0.06, tint: 0.01, vignette: 0.20, lift: [0.008, 0.004, -0.004], gain: [1.04, 1.01, 0.96] },
+  { id: 'natural',   label: 'Natural',      exposure: 1.05, contrast: 1.03, saturation: 1.02, warmth: 0.01, tint: 0.00, vignette: 0.12, lift: [0.000, 0.000,  0.000], gain: [1.00, 1.00, 1.00] },
+  { id: 'golden',    label: 'Golden Hour',  exposure: 1.12, contrast: 1.11, saturation: 1.15, warmth: 0.11, tint: 0.02, vignette: 0.26, lift: [0.014, 0.006, -0.010], gain: [1.09, 1.01, 0.90] },
+  { id: 'editorial', label: 'Crisp Studio', exposure: 1.06, contrast: 1.12, saturation: 0.95, warmth:-0.03, tint: 0.00, vignette: 0.15, lift: [-0.005, 0.000, 0.008], gain: [0.98, 1.00, 1.04] }
 ];
 
 const SWATCHES = [
-  { name: 'Dark Leather',    color: '#463228', mat: 'leather' },
-  { name: 'Warm Saddle',     color: '#7c4d32', mat: 'leather' },
-  { name: 'Tan Plush',       color: '#b79e82', mat: 'fabric' },
-  { name: 'Oatmeal',         color: '#cbc2b4', mat: 'fabric' },
-  { name: 'Slate Grey',      color: '#5b6675', mat: 'fabric' },
-  { name: 'Charcoal',        color: '#343b46', mat: 'fabric' },
-  { name: 'Navy Blue',       color: '#2c425e', mat: 'fabric' },
-  { name: 'Sage Green',      color: '#5b7261', mat: 'fabric' },
-  { name: 'Rust Terracotta', color: '#9c4c34', mat: 'fabric' },
-  { name: 'Walnut Wood',     color: '#593b27', mat: 'wood' },
-  { name: 'Honey Oak',       color: '#a87c4f', mat: 'wood' }
+  { name: 'Espresso Leather', color: '#463228' },
+  { name: 'Warm Saddle',      color: '#7c4d32' },
+  { name: 'Cognac Tan',       color: '#a3683e' },
+  { name: 'Warm Sand',        color: '#c2b6a6' },
+  { name: 'Oatmeal Greige',   color: '#cdc4b7' },
+  { name: 'Mushroom Taupe',   color: '#8f8377' },
+  { name: 'Warm Pewter',      color: '#6e6a65' },
+  { name: 'Slate Grey',       color: '#5b6675' },
+  { name: 'Charcoal',         color: '#343b46' },
+  { name: 'Navy Blue',        color: '#2c425e' },
+  { name: 'Sage Green',       color: '#5b7261' },
+  { name: 'Rust Terracotta',  color: '#9c4c34' },
+  { name: 'Walnut Wood',      color: '#593b27' },
+  { name: 'Honey Oak',        color: '#a87c4f' }
 ];
 
+const MAT_INFO = {
+  'leather':     'Pebbled grain + satin clearcoat specular sheen that catches window & fireplace highlights.',
+  'soft-fabric': 'Plush microfiber/chenille nap with grazing-angle velvet sheen & deeply diffused soft shadows.',
+  'firm-fabric': 'Crisp structured basketweave tweed/linen with matte light absorption & tailored seam definition.',
+  'wood':        'Cathedral wood grain with warm satin varnish reflection.',
+  'rug':         'Woven textile pile with ultra-matte diffuse light absorption.'
+};
+
+const UPHOLSTERED_TYPES = new Set(['sofa', 'loveseat', 'recliner', 'swivel', 'l-sectional-l', 'l-sectional-r', 'u-sectional', 'ottoman']);
+
 const CATALOG = {
-  'l-sectional-l': { label: 'L-Sectional (L)', w: 112, d: 84, h: 36, seats: 5, color: '#5b6675', mat: 'fabric', chaiseW: 38, bodyD: 38 },
-  'l-sectional-r': { label: 'L-Sectional (R)', w: 112, d: 84, h: 36, seats: 5, color: '#5b6675', mat: 'fabric', chaiseW: 38, bodyD: 38 },
-  'u-sectional':   { label: 'U-Sectional',     w: 124, d: 86, h: 36, seats: 6, color: '#5b6675', mat: 'fabric', chaiseW: 36, bodyD: 38 },
-  'sofa':          { label: '3-Seat Sofa',     w: 88,  d: 38, h: 36, seats: 3, color: '#463228', mat: 'leather' },
-  'loveseat':      { label: 'Loveseat',        w: 64,  d: 38, h: 36, seats: 2, color: '#463228', mat: 'leather' },
-  'recliner':      { label: 'Plush Recliner',  w: 38,  d: 40, h: 40, seats: 1, color: '#b79e82', mat: 'fabric' },
-  'swivel':        { label: 'Swivel Chair',    w: 34,  d: 35, h: 34, seats: 1, color: '#5b7261', mat: 'fabric' },
-  'ottoman':       { label: 'Storage Ottoman', w: 40,  d: 28, h: 18, seats: 1, color: '#cbc2b4', mat: 'fabric' },
-  'coffee-table':  { label: 'Coffee Table',    w: 48,  d: 28, h: 18, seats: 0, color: '#593b27', mat: 'wood' },
-  'end-table':     { label: 'End Table + Lamp',w: 22,  d: 22, h: 24, seats: 0, color: '#593b27', mat: 'wood', hasLamp: true },
-  'console':       { label: 'Media Console',   w: 56,  d: 18, h: 34, seats: 0, color: '#593b27', mat: 'wood' },
-  'rug':           { label: 'Area Rug',        w: 120, d: 96, h: 1,  seats: 0, color: '#4b6170', mat: 'rug' }
+  'sofa':          { label: 'Couch / Sofa',    w: 69,  d: 40, h: 36, seats: 3, color: '#463228', mat: 'leather',     style: 'plush' },
+  'recliner':      { label: 'Recliner',        w: 32,  d: 36, h: 40, seats: 1, color: '#c2b6a6', mat: 'firm-fabric', style: 'contemporary' },
+  'l-sectional-l': { label: 'L-Sectional (L)', w: 112, d: 84, h: 36, seats: 5, color: '#5b6675', mat: 'soft-fabric', style: 'plush', chaiseW: 38, bodyD: 38 },
+  'l-sectional-r': { label: 'L-Sectional (R)', w: 112, d: 84, h: 36, seats: 5, color: '#5b6675', mat: 'soft-fabric', style: 'plush', chaiseW: 38, bodyD: 38 },
+  'u-sectional':   { label: 'U-Sectional',     w: 124, d: 86, h: 36, seats: 6, color: '#5b6675', mat: 'soft-fabric', style: 'plush', chaiseW: 36, bodyD: 38 },
+  'loveseat':      { label: 'Loveseat',        w: 64,  d: 38, h: 36, seats: 2, color: '#463228', mat: 'leather',     style: 'plush' },
+  'swivel':        { label: 'Swivel Chair',    w: 32,  d: 36, h: 38, seats: 1, color: '#cdc4b7', mat: 'firm-fabric', style: 'contemporary' },
+  'ottoman':       { label: 'Storage Ottoman', w: 40,  d: 28, h: 18, seats: 1, color: '#cbc2b4', mat: 'soft-fabric', style: 'contemporary' },
+  'coffee-table':  { label: 'Coffee Table',    w: 48,  d: 28, h: 18, seats: 0, color: '#593b27', mat: 'wood',        style: 'contemporary' },
+  'end-table':     { label: 'End Table + Lamp',w: 22,  d: 22, h: 24, seats: 0, color: '#593b27', mat: 'wood',        style: 'contemporary', hasLamp: true },
+  'console':       { label: 'Media Console',   w: 56,  d: 18, h: 34, seats: 0, color: '#593b27', mat: 'wood',        style: 'contemporary' },
+  'rug':           { label: 'Area Rug',        w: 120, d: 96, h: 1,  seats: 0, color: '#4b6170', mat: 'rug',         style: 'contemporary' }
 };
 
 let nextId = 1;
@@ -725,54 +764,54 @@ function getPresetItems(key) {
   if (key === 'empty') return [];
   if (key === 'photos-default') {
     return [
-      { id: uid(), type: 'sofa', label: 'Dark Leather Sofa', x: 112, y: R.d - 22, w: 88, d: 38, h: 36, rot: 180, seats: 3, color: '#463228', mat: 'leather', hasThrow: true, pillows: ['#2b6b84', '#b8532c'] },
-      { id: uid(), type: 'loveseat', label: 'Dark Leather Loveseat', x: 28, y: 92, w: 64, d: 38, h: 36, rot: 90, seats: 2, color: '#463228', mat: 'leather', pillows: ['#e5dfd5', '#6e7e85'] },
-      { id: uid(), type: 'end-table', label: 'Corner Lamp Table', x: 30, y: R.d - 22, w: 22, d: 22, h: 24, rot: 0, seats: 0, color: '#593b27', mat: 'wood', hasLamp: true },
-      { id: uid(), type: 'recliner', label: 'Tan Plush Recliner', x: 76, y: 34, w: 38, d: 40, h: 40, rot: 15, seats: 1, color: '#b79e82', mat: 'fabric' },
-      { id: uid(), type: 'end-table', label: 'Window Lamp Table', x: 114, y: 20, w: 22, d: 20, h: 24, rot: 0, seats: 0, color: '#593b27', mat: 'wood', hasLamp: true },
-      { id: uid(), type: 'console', label: 'Walnut Media Console', x: R.w - 11, y: 108, w: 56, d: 18, h: 34, rot: 270, seats: 0, color: '#593b27', mat: 'wood' },
-      { id: uid(), type: 'rug', label: 'Entry Shag Rug', x: R.w - R.entryW / 2, y: R.d + R.walk + 42, w: 36, d: 54, h: 1, rot: 0, seats: 0, color: '#395e58', mat: 'rug' }
+      { id: uid(), type: 'sofa', label: 'Couch (69"×40")', x: 108, y: R.d - 22, w: 69, d: 40, h: 36, rot: 180, seats: 3, color: '#463228', mat: 'leather', style: 'plush', hasThrow: true, pillows: ['#2b6b84', '#b8532c'] },
+      { id: uid(), type: 'loveseat', label: 'Loveseat', x: 28, y: 90, w: 64, d: 38, h: 36, rot: 90, seats: 2, color: '#463228', mat: 'leather', style: 'plush', pillows: ['#e5dfd5', '#6e7e85'] },
+      { id: uid(), type: 'end-table', label: 'Corner Lamp Table', x: 30, y: R.d - 22, w: 22, d: 22, h: 24, rot: 0, seats: 0, color: '#593b27', mat: 'wood', style: 'contemporary', hasLamp: true },
+      { id: uid(), type: 'recliner', label: 'Recliner (32"×36")', x: 76, y: 34, w: 32, d: 36, h: 40, rot: 15, seats: 1, color: '#6e6a65', mat: 'soft-fabric', style: 'plush' },
+      { id: uid(), type: 'end-table', label: 'Window Lamp Table', x: 112, y: 20, w: 22, d: 20, h: 24, rot: 0, seats: 0, color: '#593b27', mat: 'wood', style: 'contemporary', hasLamp: true },
+      { id: uid(), type: 'console', label: 'Walnut Media Console', x: R.w - 11, y: 108, w: 56, d: 18, h: 34, rot: 270, seats: 0, color: '#593b27', mat: 'wood', style: 'contemporary' },
+      { id: uid(), type: 'rug', label: 'Entry Shag Rug', x: R.w - R.entryW / 2, y: R.d + R.walk + 42, w: 36, d: 54, h: 1, rot: 0, seats: 0, color: '#395e58', mat: 'rug', style: 'contemporary' }
     ];
   }
   if (key === 'l-112') {
     return [
-      { id: uid(), type: 'rug', label: 'Area Rug 8\'×10\'', x: 104, y: 98, w: 120, d: 96, h: 1, rot: 0, seats: 0, color: '#6b7885', mat: 'rug' },
-      { id: uid(), type: 'l-sectional-r', label: 'L-Sectional (112"×84")', x: 86, y: 112, w: 112, d: 84, h: 36, rot: 90, seats: 5, color: '#5b6675', mat: 'fabric', chaiseW: 38, bodyD: 38 },
-      { id: uid(), type: 'coffee-table', label: 'Coffee Table', x: 122, y: 100, w: 46, d: 28, h: 18, rot: 90, seats: 0, color: '#593b27', mat: 'wood' },
-      { id: uid(), type: 'swivel', label: 'Accent Swivel Chair', x: 108, y: 34, w: 34, d: 35, h: 34, rot: 30, seats: 1, color: '#7c4d32', mat: 'leather' },
-      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 62, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood' }
+      { id: uid(), type: 'rug', label: 'Area Rug 8\'×10\'', x: 104, y: 98, w: 120, d: 96, h: 1, rot: 0, seats: 0, color: '#6b7885', mat: 'rug', style: 'contemporary' },
+      { id: uid(), type: 'l-sectional-r', label: 'L-Sectional (112"×84")', x: 86, y: 112, w: 112, d: 84, h: 36, rot: 90, seats: 5, color: '#5b6675', mat: 'soft-fabric', style: 'plush', chaiseW: 38, bodyD: 38 },
+      { id: uid(), type: 'coffee-table', label: 'Coffee Table', x: 122, y: 100, w: 46, d: 28, h: 18, rot: 90, seats: 0, color: '#593b27', mat: 'wood', style: 'contemporary' },
+      { id: uid(), type: 'recliner', label: 'Recliner (32"×36")', x: 106, y: 34, w: 32, d: 36, h: 40, rot: 30, seats: 1, color: '#c2b6a6', mat: 'firm-fabric', style: 'contemporary' },
+      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 62, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood', style: 'contemporary' }
     ];
   }
   if (key === 'l-120') {
     return [
-      { id: uid(), type: 'l-sectional-r', label: 'Family L-Sectional', x: 84, y: 108, w: 120, d: 96, h: 36, rot: 90, seats: 6, color: '#343b46', mat: 'fabric', chaiseW: 38, bodyD: 38 },
-      { id: uid(), type: 'ottoman', label: 'Storage Ottoman', x: 126, y: 98, w: 40, d: 30, h: 18, rot: 90, seats: 1, color: '#cbc2b4', mat: 'fabric' },
-      { id: uid(), type: 'end-table', label: 'Window Lamp Table', x: 126, y: 20, w: 22, d: 22, h: 24, rot: 0, seats: 0, color: '#593b27', mat: 'wood', hasLamp: true },
-      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 64, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood' }
+      { id: uid(), type: 'l-sectional-r', label: 'Family L-Sectional', x: 84, y: 108, w: 120, d: 96, h: 36, rot: 90, seats: 6, color: '#343b46', mat: 'soft-fabric', style: 'plush', chaiseW: 38, bodyD: 38 },
+      { id: uid(), type: 'ottoman', label: 'Storage Ottoman', x: 126, y: 98, w: 40, d: 30, h: 18, rot: 90, seats: 1, color: '#cbc2b4', mat: 'firm-fabric', style: 'contemporary' },
+      { id: uid(), type: 'end-table', label: 'Window Lamp Table', x: 126, y: 20, w: 22, d: 22, h: 24, rot: 0, seats: 0, color: '#593b27', mat: 'wood', style: 'contemporary', hasLamp: true },
+      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 64, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood', style: 'contemporary' }
     ];
   }
   if (key === 'u-124') {
     return [
-      { id: uid(), type: 'u-sectional', label: 'Large U-Sectional', x: 86, y: 102, w: 124, d: 86, h: 36, rot: 90, seats: 6, color: '#5b6675', mat: 'fabric', chaiseW: 36, bodyD: 38 },
-      { id: uid(), type: 'coffee-table', label: 'Coffee Table', x: 112, y: 102, w: 42, d: 26, h: 18, rot: 90, seats: 0, color: '#a87c4f', mat: 'wood' },
-      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 60, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood' }
+      { id: uid(), type: 'u-sectional', label: 'Large U-Sectional', x: 86, y: 102, w: 124, d: 86, h: 36, rot: 90, seats: 6, color: '#5b6675', mat: 'soft-fabric', style: 'plush', chaiseW: 36, bodyD: 38 },
+      { id: uid(), type: 'coffee-table', label: 'Coffee Table', x: 112, y: 102, w: 42, d: 26, h: 18, rot: 90, seats: 0, color: '#a87c4f', mat: 'wood', style: 'contemporary' },
+      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 60, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood', style: 'contemporary' }
     ];
   }
   if (key === 'sofa-2chairs') {
     return [
-      { id: uid(), type: 'rug', label: 'Area Rug 8\'×10\'', x: 104, y: 98, w: 120, d: 96, h: 1, rot: 0, seats: 0, color: '#6b7885', mat: 'rug' },
-      { id: uid(), type: 'sofa', label: 'Main 3-Seat Sofa', x: 74, y: 104, w: 92, d: 38, h: 36, rot: 90, seats: 3, color: '#2c425e', mat: 'fabric' },
-      { id: uid(), type: 'swivel', label: 'Swivel Chair 1', x: 124, y: 140, w: 34, d: 35, h: 34, rot: 215, seats: 1, color: '#cbc2b4', mat: 'fabric' },
-      { id: uid(), type: 'swivel', label: 'Swivel Chair 2', x: 104, y: 34, w: 34, d: 35, h: 34, rot: 25, seats: 1, color: '#cbc2b4', mat: 'fabric' },
-      { id: uid(), type: 'coffee-table', label: 'Coffee Table', x: 118, y: 100, w: 48, d: 28, h: 18, rot: 90, seats: 0, color: '#593b27', mat: 'wood' },
-      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 60, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood' }
+      { id: uid(), type: 'rug', label: 'Area Rug 8\'×10\'', x: 104, y: 98, w: 120, d: 96, h: 1, rot: 0, seats: 0, color: '#6b7885', mat: 'rug', style: 'contemporary' },
+      { id: uid(), type: 'sofa', label: 'Couch (69"×40")', x: 74, y: 104, w: 69, d: 40, h: 36, rot: 90, seats: 3, color: '#463228', mat: 'leather', style: 'contemporary' },
+      { id: uid(), type: 'recliner', label: 'Contemporary Recliner', x: 122, y: 138, w: 32, d: 36, h: 40, rot: 215, seats: 1, color: '#c2b6a6', mat: 'firm-fabric', style: 'contemporary' },
+      { id: uid(), type: 'recliner', label: 'Plush Recliner', x: 104, y: 34, w: 32, d: 36, h: 40, rot: 25, seats: 1, color: '#6e6a65', mat: 'soft-fabric', style: 'plush' },
+      { id: uid(), type: 'coffee-table', label: 'Coffee Table', x: 118, y: 98, w: 46, d: 26, h: 18, rot: 90, seats: 0, color: '#593b27', mat: 'wood', style: 'contemporary' },
+      { id: uid(), type: 'console', label: 'Media Console', x: R.w - 11, y: 108, w: 60, d: 18, h: 30, rot: 270, seats: 0, color: '#593b27', mat: 'wood', style: 'contemporary' }
     ];
   }
   return [];
 }
 
-const STORAGE_KEY = 'upstairs_planner_state_v4';
-const SAVED_KEY = 'upstairs_planner_saved_v4';
+const STORAGE_KEY = 'upstairs_planner_state_v5';
+const SAVED_KEY   = 'upstairs_planner_saved_v5';
 
 let state = {
   room: { ...DEFAULT_ROOM },
@@ -782,22 +821,16 @@ let state = {
   snap: true,
   theme2D: 'blueprint',
   eveningMode: false,
-  showCeiling: false,  // Roof OFF by default for open Dollhouse view
+  showCeiling: false,
+  activeCam: 'dollhouse',
   colorGradeIdx: 0,
   drag3DMode: false,
   tapeMode: false,
   tape: null
 };
 
-let undoStack = [];
-let redoStack = [];
-
-function pushUndo() {
-  undoStack.push(JSON.stringify({ room: state.room, furniture: state.furniture }));
-  if (undoStack.length > 40) undoStack.shift();
-  redoStack = [];
-}
-
+let undoStack = [], redoStack = [];
+function pushUndo() { undoStack.push(JSON.stringify({ room: state.room, furniture: state.furniture })); if (undoStack.length > 40) undoStack.shift(); redoStack = []; }
 function undo() {
   if (!undoStack.length) return toast('Nothing to undo');
   redoStack.push(JSON.stringify({ room: state.room, furniture: state.furniture }));
@@ -806,7 +839,6 @@ function undo() {
   if (!getSelected()) state.selectedId = null;
   saveLocal(); rebuildAll(); toast('Undone');
 }
-
 function redo() {
   if (!redoStack.length) return toast('Nothing to redo');
   undoStack.push(JSON.stringify({ room: state.room, furniture: state.furniture }));
@@ -815,23 +847,20 @@ function redo() {
   if (!getSelected()) state.selectedId = null;
   saveLocal(); rebuildAll(); toast('Redone');
 }
-
-function saveLocal() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ room: state.room, furniture: state.furniture })); } catch (_) {}
-}
-
+function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ room: state.room, furniture: state.furniture })); } catch (_) {} }
 function loadLocal() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('upstairs_planner_state_v3');
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.room && Array.isArray(parsed.furniture)) {
         state.room = { ...DEFAULT_ROOM, ...parsed.room };
-        state.furniture = parsed.furniture;
-        state.furniture.forEach(f => {
-          const n = parseInt((f.id || '').replace('f_', ''), 10);
-          if (!isNaN(n) && n >= nextId) nextId = n + 1;
-        });
+        state.furniture = parsed.furniture.map(f => ({
+          ...f,
+          mat: f.mat === 'fabric' ? 'soft-fabric' : (f.mat || 'soft-fabric'),
+          style: f.style || 'plush'
+        }));
+        state.furniture.forEach(f => { const n = parseInt((f.id || '').replace('f_', ''), 10); if (!isNaN(n) && n >= nextId) nextId = n + 1; });
         return;
       }
     }
@@ -847,47 +876,33 @@ function fmtFtIn(inches) {
   const ft = Math.floor(abs / 12), rem = Math.round((abs - ft * 12) * 10) / 10;
   return `${neg ? '-' : ''}${ft}' ${rem}"`;
 }
-
 let toastTimer = null;
 function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
 }
 
 /* ============================================================
    GEOMETRY & CLEARANCE MATH
    ============================================================ */
 function getItemCorners(item) {
-  const hw = item.w / 2, hd = item.d / 2;
-  const rad = (item.rot || 0) * Math.PI / 180;
+  const hw = item.w / 2, hd = item.d / 2, rad = (item.rot || 0) * Math.PI / 180;
   const c = Math.cos(rad), s = Math.sin(rad);
-  return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([lx, ly]) => ({
-    x: item.x + lx * c - ly * s,
-    y: item.y + lx * s + ly * c
-  }));
+  return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([lx, ly]) => ({ x: item.x + lx * c - ly * s, y: item.y + lx * s + ly * c }));
 }
-
 function getItemBounds(item) {
   const pts = getItemCorners(item);
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  pts.forEach(p => {
-    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
-    if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
-  });
+  pts.forEach(p => { if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x; if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y; });
   return { minX, maxX, minY, maxY, pts };
 }
-
 function computeClearances(item) {
   const R = state.room, b = getItemBounds(item);
   const north = b.minY, south = R.d - b.maxY, east = R.w - b.maxX, west = b.minX;
   const hearthC = (R.w - R.fp) - 6 * Math.SQRT2;
   let minHearth = Infinity;
-  b.pts.forEach(p => {
-    const dist = (hearthC - (p.x - p.y)) / Math.SQRT2;
-    if (dist < minHearth) minHearth = dist;
-  });
+  b.pts.forEach(p => { const dist = (hearthC - (p.x - p.y)) / Math.SQRT2; if (dist < minHearth) minHearth = dist; });
   const tvY = R.fp + (R.d - R.fp) / 2;
   const tvDist = Math.hypot(R.w - item.x, tvY - item.y);
   return { north, south, east, west, hearth: minHearth, tvDist, bounds: b };
@@ -898,24 +913,19 @@ function computeClearances(item) {
    ============================================================ */
 const c2d = document.getElementById('canvas-2d');
 const ctx = c2d.getContext('2d');
-let view2D = { x: 0, y: 0, scale: 2.2 };
-let drag2D = null, spaceDown = false;
+let view2D = { x: 0, y: 0, scale: 2.2 }, drag2D = null, spaceDown = false;
 
 function resize2D() {
   const rect = c2d.parentElement.getBoundingClientRect();
   if (rect.width < 10 || rect.height < 10) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  c2d.width = Math.round(rect.width * dpr);
-  c2d.height = Math.round(rect.height * dpr);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  render2D();
+  c2d.width = Math.round(rect.width * dpr); c2d.height = Math.round(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); render2D();
 }
-
 function fit2D() {
   const rect = c2d.parentElement.getBoundingClientRect();
   if (rect.width < 10 || rect.height < 10) return;
-  const R = state.room;
-  const minX = -124, maxX = R.w + 38, minY = -28, maxY = R.d + R.walk + R.entryD + 26;
+  const R = state.room, minX = -124, maxX = R.w + 38, minY = -28, maxY = R.d + R.walk + R.entryD + 26;
   const pad = window.innerWidth < 1024 ? 20 : 34;
   const s = Math.min((rect.width - pad * 2) / (maxX - minX), (rect.height - pad * 2) / (maxY - minY));
   view2D.scale = Math.max(0.5, Math.min(6, s));
@@ -923,12 +933,10 @@ function fit2D() {
   view2D.y = rect.height / 2 - ((minY + maxY) / 2) * view2D.scale;
   render2D();
 }
-
 function screenToWorld2D(clientX, clientY) {
   const rect = c2d.getBoundingClientRect();
   return { x: (clientX - rect.left - view2D.x) / view2D.scale, y: (clientY - rect.top - view2D.y) / view2D.scale };
 }
-
 function zoom2D(factor, cx, cy) {
   const rect = c2d.getBoundingClientRect();
   const lx = cx - rect.left, ly = cy - rect.top;
@@ -939,11 +947,8 @@ function zoom2D(factor, cx, cy) {
 }
 
 function drawFurnitureShape2D(item, isSel, lightMode) {
-  ctx.save();
-  ctx.translate(item.x, item.y);
-  ctx.rotate((item.rot || 0) * Math.PI / 180);
-  const w = item.w, d = item.d, hw = w / 2, hd = d / 2;
-
+  ctx.save(); ctx.translate(item.x, item.y); ctx.rotate((item.rot || 0) * Math.PI / 180);
+  const w = item.w, d = item.d, hw = w / 2, hd = d / 2, isPlush = item.style !== 'contemporary';
   ctx.fillStyle = item.color || '#5b6675';
   ctx.strokeStyle = isSel ? '#38bdf8' : (lightMode ? '#1e293b' : '#cbd5e1');
   ctx.lineWidth = isSel ? 2.4 / view2D.scale : 1.1 / view2D.scale;
@@ -954,32 +959,25 @@ function drawFurnitureShape2D(item, isSel, lightMode) {
   } else if (item.type === 'l-sectional-l' || item.type === 'l-sectional-r') {
     const cw = Math.min(item.chaiseW || 38, w * 0.5), bd = Math.min(item.bodyD || 38, d * 0.65);
     ctx.beginPath();
-    if (item.type === 'l-sectional-l') {
-      ctx.moveTo(-hw, -hd); ctx.lineTo(hw, -hd); ctx.lineTo(hw, -hd + bd); ctx.lineTo(-hw + cw, -hd + bd); ctx.lineTo(-hw + cw, hd); ctx.lineTo(-hw, hd);
-    } else {
-      ctx.moveTo(-hw, -hd); ctx.lineTo(hw, -hd); ctx.lineTo(hw, hd); ctx.lineTo(hw - cw, hd); ctx.lineTo(hw - cw, -hd + bd); ctx.lineTo(-hw, -hd + bd);
-    }
+    if (item.type === 'l-sectional-l') { ctx.moveTo(-hw, -hd); ctx.lineTo(hw, -hd); ctx.lineTo(hw, -hd + bd); ctx.lineTo(-hw + cw, -hd + bd); ctx.lineTo(-hw + cw, hd); ctx.lineTo(-hw, hd); }
+    else { ctx.moveTo(-hw, -hd); ctx.lineTo(hw, -hd); ctx.lineTo(hw, hd); ctx.lineTo(hw - cw, hd); ctx.lineTo(hw - cw, -hd + bd); ctx.lineTo(-hw, -hd + bd); }
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(-hw, -hd, w, 7);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(-hw, -hd, w, isPlush ? 9 : 6);
   } else if (item.type === 'u-sectional') {
     const cw = Math.min(item.chaiseW || 36, w * 0.34), bd = Math.min(item.bodyD || 38, d * 0.6);
-    ctx.beginPath();
-    ctx.moveTo(-hw, -hd); ctx.lineTo(hw, -hd); ctx.lineTo(hw, hd); ctx.lineTo(hw - cw, hd); ctx.lineTo(hw - cw, -hd + bd); ctx.lineTo(-hw + cw, -hd + bd); ctx.lineTo(-hw + cw, hd); ctx.lineTo(-hw, hd);
+    ctx.beginPath(); ctx.moveTo(-hw, -hd); ctx.lineTo(hw, -hd); ctx.lineTo(hw, hd); ctx.lineTo(hw - cw, hd); ctx.lineTo(hw - cw, -hd + bd); ctx.lineTo(-hw + cw, -hd + bd); ctx.lineTo(-hw + cw, hd); ctx.lineTo(-hw, hd);
     ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(-hw, -hd, w, 7);
-  } else if (item.type === 'swivel') {
-    ctx.beginPath(); ctx.roundRect(-hw, -hd, w, d, 10); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(-hw + 3, -hd + 2, w - 6, 7);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(-hw, -hd, w, isPlush ? 9 : 6);
   } else {
-    ctx.beginPath(); ctx.roundRect(-hw, -hd, w, d, 4); ctx.fill(); ctx.stroke();
-    if (['sofa', 'loveseat', 'recliner'].includes(item.type)) {
-      ctx.fillStyle = 'rgba(0,0,0,0.3)';
-      ctx.fillRect(-hw + 2, -hd + 2, w - 4, 8); ctx.fillRect(-hw + 2, -hd + 2, 6, d - 4); ctx.fillRect(hw - 8, -hd + 2, 6, d - 4);
+    ctx.beginPath(); ctx.roundRect(-hw, -hd, w, d, isPlush ? 7 : 2.5); ctx.fill(); ctx.stroke();
+    if (['sofa', 'loveseat', 'recliner', 'swivel'].includes(item.type)) {
+      const armW = isPlush ? 7 : 4.5, bkD = isPlush ? 9.5 : 6.5;
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(-hw + 1.5, -hd + 1.5, w - 3, bkD);
+      ctx.fillRect(-hw + 1.5, -hd + 1.5, armW, d - 3);
+      ctx.fillRect(hw - armW - 1.5, -hd + 1.5, armW, d - 3);
     }
-    if (item.hasLamp) {
-      ctx.beginPath(); ctx.arc(0, 0, Math.min(w, d) * 0.28, 0, Math.PI * 2);
-      ctx.fillStyle = '#fef3c7'; ctx.fill(); ctx.strokeStyle = '#d97706'; ctx.stroke();
-    }
+    if (item.hasLamp) { ctx.beginPath(); ctx.arc(0, 0, Math.min(w, d) * 0.28, 0, Math.PI * 2); ctx.fillStyle = '#fef3c7'; ctx.fill(); ctx.strokeStyle = '#d97706'; ctx.stroke(); }
   }
 
   ctx.rotate(-(item.rot || 0) * Math.PI / 180);
@@ -996,8 +994,7 @@ function drawFurnitureShape2D(item, isSel, lightMode) {
     ctx.rotate((item.rot || 0) * Math.PI / 180);
     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5 / view2D.scale;
     ctx.beginPath(); ctx.moveTo(0, -hd); ctx.lineTo(0, -hd - 14); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, -hd - 14, 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#38bdf8'; ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -hd - 14, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#38bdf8'; ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.stroke();
   }
   ctx.restore();
 }
@@ -1009,13 +1006,10 @@ function render2D() {
   const tvWallLen = R.d - R.fp, entryX0 = R.w - R.entryW;
   const stairW = 84, stairX0 = entryX0 - stairW, walkY1 = R.d + R.walk, entryY1 = walkY1 + R.entryD;
 
-  ctx.fillStyle = light ? '#f8fafc' : '#0b172a';
-  ctx.fillRect(0, 0, rect.width, rect.height);
-
+  ctx.fillStyle = light ? '#f8fafc' : '#0b172a'; ctx.fillRect(0, 0, rect.width, rect.height);
   ctx.save(); ctx.translate(view2D.x, view2D.y); ctx.scale(view2D.scale, view2D.scale);
 
-  ctx.strokeStyle = light ? 'rgba(148,163,184,0.2)' : 'rgba(56,189,248,0.08)';
-  ctx.lineWidth = 1 / view2D.scale;
+  ctx.strokeStyle = light ? 'rgba(148,163,184,0.2)' : 'rgba(56,189,248,0.08)'; ctx.lineWidth = 1 / view2D.scale;
   for (let gx = -144; gx <= R.w + 96; gx += 12) { ctx.beginPath(); ctx.moveTo(gx, -48); ctx.lineTo(gx, entryY1 + 48); ctx.stroke(); }
   for (let gy = -48; gy <= entryY1 + 48; gy += 12) { ctx.beginPath(); ctx.moveTo(-144, gy); ctx.lineTo(R.w + 96, gy); ctx.stroke(); }
 
@@ -1037,8 +1031,7 @@ function render2D() {
   ctx.fillStyle = light ? '#d8ccb8' : '#142235'; ctx.fillRect(R.w, R.d, 44, 42);
 
   ctx.beginPath(); ctx.moveTo(R.w - R.fp, 0); ctx.lineTo(R.w, 0); ctx.lineTo(R.w, R.fp); ctx.closePath();
-  ctx.fillStyle = light ? '#a87c4f' : '#78350f'; ctx.fill();
-  ctx.strokeStyle = light ? '#451a03' : '#fbbf24'; ctx.lineWidth = 2 / view2D.scale; ctx.stroke();
+  ctx.fillStyle = light ? '#a87c4f' : '#78350f'; ctx.fill(); ctx.strokeStyle = light ? '#451a03' : '#fbbf24'; ctx.lineWidth = 2 / view2D.scale; ctx.stroke();
   const hs = 6 * Math.SQRT2;
   ctx.beginPath(); ctx.moveTo(R.w - R.fp - hs, 0); ctx.lineTo(R.w - R.fp, 0); ctx.lineTo(R.w, R.fp); ctx.lineTo(R.w, R.fp + hs); ctx.closePath();
   ctx.fillStyle = light ? '#c79b6b' : '#b45309'; ctx.fill();
@@ -1047,10 +1040,8 @@ function render2D() {
   const midX = stairX0 + stairW / 2, landY = walkY1 + R.entryD - 36;
   ctx.strokeStyle = light ? '#64748b' : '#475569'; ctx.lineWidth = 1 / view2D.scale;
   for (let i = 1; i <= 6; i++) {
-    const ty = walkY1 + (landY - walkY1) * (i / 6);
-    ctx.beginPath(); ctx.moveTo(midX, ty); ctx.lineTo(entryX0, ty); ctx.stroke();
-    const ty2 = landY - (landY - walkY1) * (i / 6);
-    ctx.beginPath(); ctx.moveTo(stairX0, ty2); ctx.lineTo(midX, ty2); ctx.stroke();
+    const ty = walkY1 + (landY - walkY1) * (i / 6); ctx.beginPath(); ctx.moveTo(midX, ty); ctx.lineTo(entryX0, ty); ctx.stroke();
+    const ty2 = landY - (landY - walkY1) * (i / 6); ctx.beginPath(); ctx.moveTo(stairX0, ty2); ctx.lineTo(midX, ty2); ctx.stroke();
   }
   ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6 / view2D.scale;
   ctx.beginPath(); ctx.moveTo(midX + 21, walkY1 + 6); ctx.lineTo(midX + 21, landY + 18); ctx.lineTo(stairX0 + 21, landY + 18); ctx.lineTo(stairX0 + 21, walkY1 + 10); ctx.stroke();
@@ -1061,8 +1052,7 @@ function render2D() {
   const penTop = R.d - R.pen;
   ctx.fillStyle = light ? '#94a3b8' : '#475569'; ctx.fillRect(-10, R.d - 34, 10, 34);
   ctx.fillStyle = light ? '#cbd5e1' : '#334155'; ctx.fillRect(-30, penTop, 30, (R.d - 34) - penTop);
-  ctx.strokeStyle = light ? '#475569' : '#64748b'; ctx.lineWidth = 1.2 / view2D.scale;
-  ctx.strokeRect(-30, penTop, 30, (R.d - 34) - penTop);
+  ctx.strokeStyle = light ? '#475569' : '#64748b'; ctx.lineWidth = 1.2 / view2D.scale; ctx.strokeRect(-30, penTop, 30, (R.d - 34) - penTop);
   ctx.fillRect(-114, 100, 24, 76); ctx.fillRect(-84, walkY1 - 26, 30, 26); ctx.fillRect(-44, walkY1 - 30, 34, 30);
   ctx.beginPath(); ctx.moveTo(-114, walkY1 - 34); ctx.lineTo(-86, walkY1); ctx.lineTo(-114, walkY1); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = light ? 'rgba(130,90,50,0.22)' : 'rgba(168,124,79,0.25)'; ctx.fillRect(-82, 34, 52, 38); ctx.strokeRect(-82, 34, 52, 38);
@@ -1091,8 +1081,7 @@ function render2D() {
   ctx.fillStyle = light ? 'rgba(30,41,59,0.55)' : 'rgba(148,163,184,0.65)';
   ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('LIVING ROOM (CARPET)', R.w / 2 - 12, R.d / 2);
-  ctx.font = '600 8.5px monospace';
-  ctx.fillText(`${R.w}" × ${R.d}"`, R.w / 2 - 12, R.d / 2 + 12);
+  ctx.font = '600 8.5px monospace'; ctx.fillText(`${R.w}" × ${R.d}"`, R.w / 2 - 12, R.d / 2 + 12);
   ctx.fillText('DINING', -56, 22); ctx.fillText('KITCHEN', -58, 152);
   ctx.fillText('TILED WALKWAY (48")', R.w / 2 - 10, R.d + R.walk / 2 + 3);
   ctx.fillText('FRONT ENTRY', entryX0 + R.entryW / 2 - 4, walkY1 + R.entryD / 2);
@@ -1103,8 +1092,7 @@ function render2D() {
   ctx.save(); ctx.translate(R.w + 9, tvMid); ctx.rotate(-Math.PI / 2); ctx.fillText(`TV WALL (${fmtFtIn(tvWallLen)})`, 0, 0); ctx.restore();
   ctx.strokeStyle = light ? '#0284c7' : '#38bdf8'; ctx.fillStyle = light ? '#0284c7' : '#38bdf8'; ctx.lineWidth = 1 / view2D.scale; ctx.font = '700 9px monospace';
   ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(R.w, -14); ctx.stroke();
-  ctx.fillText(`${R.w}" (${fmtFtIn(R.w)})`, R.w / 2, -18);
-  ctx.fillText(`${R.pen}"`, 14, (R.d + penTop) / 2);
+  ctx.fillText(`${R.w}" (${fmtFtIn(R.w)})`, R.w / 2, -18); ctx.fillText(`${R.pen}"`, 14, (R.d + penTop) / 2);
 
   const ordered = [...state.furniture].sort((a, b) => (a.type === 'rug' ? -1 : 1) - (b.type === 'rug' ? -1 : 1));
   ordered.forEach(item => drawFurnitureShape2D(item, item.id === state.selectedId, light));
@@ -1128,7 +1116,6 @@ function render2D() {
       if (b.minX > 0) drawDimLine(b.minX, sel.y, 0, sel.y, clr.west);
     }
   }
-
   if (state.tape) {
     const t = state.tape, dist = Math.hypot(t.x2 - t.x1, t.y2 - t.y1);
     ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.2 / view2D.scale;
@@ -1145,60 +1132,40 @@ function render2D() {
   ctx.restore();
 }
 
-// 2D Multi-Touch & Mouse Events
-const activePointers2D = new Map();
-let pinch2D = null;
-
+const activePointers2D = new Map(); let pinch2D = null;
 function hitTest2D(wx, wy, isTouch = false) {
-  const pad = isTouch ? 12 / view2D.scale : 0;
-  const sel = getSelected();
+  const pad = isTouch ? 12 / view2D.scale : 0, sel = getSelected();
   if (sel) {
     const rad = (sel.rot || 0) * Math.PI / 180;
-    const hx = sel.x + (sel.d / 2 + 14) * Math.sin(rad);
-    const hy = sel.y - (sel.d / 2 + 14) * Math.cos(rad);
-    if (Math.hypot(wx - hx, wy - hy) < (isTouch ? 18 : 10)) return { kind: 'rotate', item: sel };
+    if (Math.hypot(wx - (sel.x + (sel.d / 2 + 14) * Math.sin(rad)), wy - (sel.y - (sel.d / 2 + 14) * Math.cos(rad))) < (isTouch ? 18 : 10)) return { kind: 'rotate', item: sel };
   }
   const rev = [...state.furniture].sort((a, b) => (a.type === 'rug' ? -1 : 1) - (b.type === 'rug' ? -1 : 1)).reverse();
   for (const item of rev) {
-    const rad = -(item.rot || 0) * Math.PI / 180;
-    const dx = wx - item.x, dy = wy - item.y;
-    const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
-    const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+    const rad = -(item.rot || 0) * Math.PI / 180, dx = wx - item.x, dy = wy - item.y;
+    const lx = dx * Math.cos(rad) - dy * Math.sin(rad), ly = dx * Math.sin(rad) + dy * Math.cos(rad);
     if (Math.abs(lx) <= item.w / 2 + pad && Math.abs(ly) <= item.d / 2 + pad) return { kind: 'item', item };
   }
   return null;
 }
-
 c2d.addEventListener('pointerdown', e => {
-  activePointers2D.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  c2d.setPointerCapture(e.pointerId);
-  if (activePointers2D.size === 2) {
-    drag2D = null;
-    const pts = [...activePointers2D.values()];
-    pinch2D = { dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), midX: (pts[0].x + pts[1].x) / 2, midY: (pts[0].y + pts[1].y) / 2 };
-    return;
-  }
-  const isTouch = e.pointerType === 'touch';
-  const pt = screenToWorld2D(e.clientX, e.clientY + ((state.tapeMode && isTouch) ? -28 : 0));
+  activePointers2D.set(e.pointerId, { x: e.clientX, y: e.clientY }); c2d.setPointerCapture(e.pointerId);
+  if (activePointers2D.size === 2) { drag2D = null; const pts = [...activePointers2D.values()]; pinch2D = { dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), midX: (pts[0].x + pts[1].x) / 2, midY: (pts[0].y + pts[1].y) / 2 }; return; }
+  const isTouch = e.pointerType === 'touch', pt = screenToWorld2D(e.clientX, e.clientY + ((state.tapeMode && isTouch) ? -28 : 0));
   if (state.tapeMode) { state.tape = { x1: snapV(pt.x), y1: snapV(pt.y), x2: snapV(pt.x), y2: snapV(pt.y) }; drag2D = { type: 'tape', isTouch }; render2D(); return; }
   if (e.button === 1 || spaceDown) { drag2D = { type: 'pan', sx: e.clientX, sy: e.clientY, ox: view2D.x, oy: view2D.y }; return; }
   const hit = hitTest2D(pt.x, pt.y, isTouch);
   if (hit && hit.kind === 'rotate') { pushUndo(); drag2D = { type: 'rotate', item: hit.item }; return; }
   if (hit && hit.kind === 'item') { selectItem(hit.item.id); pushUndo(); drag2D = { type: 'move', item: hit.item, ox: hit.item.x - pt.x, oy: hit.item.y - pt.y }; return; }
-  selectItem(null);
-  drag2D = { type: 'pan', sx: e.clientX, sy: e.clientY, ox: view2D.x, oy: view2D.y };
+  selectItem(null); drag2D = { type: 'pan', sx: e.clientX, sy: e.clientY, ox: view2D.x, oy: view2D.y };
 });
-
 c2d.addEventListener('pointermove', e => {
   if (activePointers2D.has(e.pointerId)) activePointers2D.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (activePointers2D.size === 2 && pinch2D) {
-    const pts = [...activePointers2D.values()];
-    const newDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    const pts = [...activePointers2D.values()], newDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
     const newMidX = (pts[0].x + pts[1].x) / 2, newMidY = (pts[0].y + pts[1].y) / 2;
     view2D.x += newMidX - pinch2D.midX; view2D.y += newMidY - pinch2D.midY;
     if (pinch2D.dist > 10) zoom2D(newDist / pinch2D.dist, newMidX, newMidY);
-    pinch2D = { dist: newDist, midX: newMidX, midY: newMidY };
-    return;
+    pinch2D = { dist: newDist, midX: newMidX, midY: newMidY }; return;
   }
   const pt = screenToWorld2D(e.clientX, e.clientY + ((drag2D && drag2D.type === 'tape' && drag2D.isTouch) ? -28 : 0));
   document.getElementById('coords-2d').textContent = `X: ${Math.round(pt.x)}" Z: ${Math.round(pt.y)}"`;
@@ -1208,21 +1175,18 @@ c2d.addEventListener('pointermove', e => {
   else if (drag2D.type === 'rotate') { const ang = Math.atan2(pt.x - drag2D.item.x, -(pt.y - drag2D.item.y)) * 180 / Math.PI; drag2D.item.rot = (Math.round(ang / 5) * 5 + 360) % 360; sync3DSingle(drag2D.item); render2D(); renderInspector(); updateStatusBar(); }
   else if (drag2D.type === 'tape' && state.tape) { state.tape.x2 = snapV(pt.x); state.tape.y2 = snapV(pt.y); render2D(); }
 });
-
 function endPointer2D(e) {
-  activePointers2D.delete(e.pointerId);
-  if (activePointers2D.size < 2) pinch2D = null;
+  activePointers2D.delete(e.pointerId); if (activePointers2D.size < 2) pinch2D = null;
   if (drag2D && (drag2D.type === 'move' || drag2D.type === 'rotate')) saveLocal();
   if (activePointers2D.size === 0) drag2D = null;
   try { c2d.releasePointerCapture(e.pointerId); } catch (_) {}
 }
-c2d.addEventListener('pointerup', endPointer2D);
-c2d.addEventListener('pointercancel', endPointer2D);
+c2d.addEventListener('pointerup', endPointer2D); c2d.addEventListener('pointercancel', endPointer2D);
 c2d.addEventListener('wheel', e => { e.preventDefault(); zoom2D(e.deltaY < 0 ? 1.12 : 0.89, e.clientX, e.clientY); }, { passive: false });
 
 /* ============================================================
    3D ARCHITECTURAL PBR ENGINE + PROCEDURAL INSTANCING +
-   FILMIC COLOR GRADING SHADER PIPELINE
+   FILMIC COLOR GRADING + PHYSICALLY RESPONSIVE MATERIALS
    ============================================================ */
 const c3d = document.getElementById('canvas-3d');
 let renderer, scene, camera, roomGroup, furnGroup, ceilingGroup;
@@ -1234,10 +1198,19 @@ let pbrTex = {};
 let postTarget = null, postScene = null, postCam = null, postMat = null, usePostGrading = true, fboChecked = false;
 
 const camCtrl = {
-  theta: -0.64, phi: 0.86, radius: 345,
+  theta: -0.58, phi: 0.84, radius: 345,
   target: { x: 86, y: 26, z: 108 },
   anim: null
 };
+
+// Convert exact 3D eye position + lookAt target into spherical camCtrl params
+function eyeTargetToCtrl(eye, target) {
+  const dx = eye[0] - target[0], dy = eye[1] - target[1], dz = eye[2] - target[2];
+  const radius = Math.max(12, Math.hypot(dx, dy, dz));
+  const phi = Math.max(0.14, Math.min(2.2, Math.acos(Math.max(-0.99, Math.min(0.99, dy / radius)))));
+  const theta = Math.atan2(dx, dz);
+  return { theta, phi, radius, tx: target[0], ty: target[1], tz: target[2] };
+}
 
 /* ---------- 1. PROCEDURAL PBR TEXTURES (ALBEDO + BUMP + ROUGHNESS) ---------- */
 function createPBRTextureSets() {
@@ -1245,104 +1218,182 @@ function createPBRTextureSets() {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     return [c, c.getContext('2d')];
   };
-  const wrapTex = (canvas, isColor = true) => {
+  const wrapTex = (canvas, isColor = true, rep = 1) => {
     const t = new THREE.CanvasTexture(canvas);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (rep !== 1) t.repeat.set(rep, rep);
     if (isColor) t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;
     return t;
   };
 
-  // A. Frieze Carpet (Multi-tone Fiber Albedo + Micro Bump)
-  const [cCol, cx] = mkCanvas(256, 256);
-  const [cBmp, cb] = mkCanvas(256, 256);
+  // A. Frieze Carpet
+  const [cCol, cx] = mkCanvas(256, 256), [cBmp, cb] = mkCanvas(256, 256);
   cx.fillStyle = '#c5b7a2'; cx.fillRect(0, 0, 256, 256);
   cb.fillStyle = '#808080'; cb.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 24000; i++) {
+  for (let i = 0; i < 22000; i++) {
     const x = Math.random() * 256, y = Math.random() * 256, n = (Math.random() - 0.5) * 40;
-    cx.fillStyle = `rgb(${197 + n},${183 + n * 0.95},${162 + n * 0.9})`;
-    cx.fillRect(x, y, 2, 2);
-    const bv = Math.max(0, Math.min(255, 128 + n * 2.4));
-    cb.fillStyle = `rgb(${bv},${bv},${bv})`;
-    cb.fillRect(x, y, 2, 2);
+    cx.fillStyle = `rgb(${197 + n},${183 + n * 0.95},${162 + n * 0.9})`; cx.fillRect(x, y, 2, 2);
+    const bv = Math.max(0, Math.min(255, 128 + n * 2.4)); cb.fillStyle = `rgb(${bv},${bv},${bv})`; cb.fillRect(x, y, 2, 2);
   }
   const carpetMap = wrapTex(cCol, true), carpetBump = wrapTex(cBmp, false);
   carpetMap.repeat.set(9, 7); carpetBump.repeat.set(9, 7);
 
-  // B. 18" Travertine Ceramic Tile (Veined Stone + Grout Bump + Glossy/Matte Roughness)
-  const [tCol, tx] = mkCanvas(256, 256);
-  const [tBmp, tb] = mkCanvas(256, 256);
-  const [tRgh, tr] = mkCanvas(256, 256);
+  // B. 18" Travertine Ceramic Tile
+  const [tCol, tx] = mkCanvas(256, 256), [tBmp, tb] = mkCanvas(256, 256), [tRgh, tr] = mkCanvas(256, 256);
   tx.fillStyle = '#d4c5ae'; tx.fillRect(0, 0, 256, 256);
   tb.fillStyle = '#dcdcdc'; tb.fillRect(0, 0, 256, 256);
   tr.fillStyle = '#6c6c6c'; tr.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 3600; i++) {
-    const x = Math.random() * 256, y = Math.random() * 256, w = 4 + Math.random() * 14, h = 2 + Math.random() * 5;
-    const n = (Math.random() - 0.5) * 20;
+  for (let i = 0; i < 3200; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256, w = 4 + Math.random() * 14, h = 2 + Math.random() * 5, n = (Math.random() - 0.5) * 20;
     tx.fillStyle = `rgba(${208 + n},${192 + n},${168 + n},0.38)`; tx.fillRect(x, y, w, h);
-    const r = 95 + n;
-    tr.fillStyle = `rgba(${r},${r},${r},0.3)`; tr.fillRect(x, y, w, h);
+    const r = 95 + n; tr.fillStyle = `rgba(${r},${r},${r},0.3)`; tr.fillRect(x, y, w, h);
   }
   tx.strokeStyle = '#92836e'; tx.lineWidth = 6; tx.strokeRect(3, 3, 250, 250);
   tb.strokeStyle = '#202020'; tb.lineWidth = 7; tb.strokeRect(3, 3, 250, 250);
   tr.strokeStyle = '#f2f2f2'; tr.lineWidth = 7; tr.strokeRect(3, 3, 250, 250);
   const tileMap = wrapTex(tCol, true), tileBump = wrapTex(tBmp, false), tileRough = wrapTex(tRgh, false);
 
-  // C. Honey Oak Wood (Cathedral Grain + Grain Bump)
-  const [wCol, wx] = mkCanvas(256, 256);
-  const [wBmp, wb] = mkCanvas(256, 256);
+  // C. Honey Oak Wood
+  const [wCol, wx] = mkCanvas(256, 256), [wBmp, wb] = mkCanvas(256, 256);
   wx.fillStyle = '#b4824f'; wx.fillRect(0, 0, 256, 256);
   wb.fillStyle = '#808080'; wb.fillRect(0, 0, 256, 256);
   for (let y = 0; y < 256; y++) {
     const wave = Math.sin(y * 0.11) * 14 + Math.sin(y * 0.37) * 6, n = (Math.random() - 0.5) * 10;
     wx.fillStyle = `rgb(${178 + wave + n},${128 + wave * 0.78 + n},${76 + wave * 0.52 + n})`; wx.fillRect(0, y, 256, 1.5);
-    const bv = Math.max(0, Math.min(255, 128 + wave * 2.5 + n * 2));
-    wb.fillStyle = `rgb(${bv},${bv},${bv})`; wb.fillRect(0, y, 256, 1.5);
+    const bv = Math.max(0, Math.min(255, 128 + wave * 2.5 + n * 2)); wb.fillStyle = `rgb(${bv},${bv},${bv})`; wb.fillRect(0, y, 256, 1.5);
   }
   const oakMap = wrapTex(wCol, true), oakBump = wrapTex(wBmp, false);
 
-  // D. Pebbled Leather Bump
-  const [lBmp, lb] = mkCanvas(128, 128);
-  lb.fillStyle = '#808080'; lb.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 4500; i++) {
-    const v = 90 + Math.random() * 80;
-    lb.fillStyle = `rgb(${v},${v},${v})`;
-    lb.beginPath(); lb.arc(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 1.4, 0, Math.PI * 2); lb.fill();
+  // D. LEATHER (Organic Pebbled Grain Bump + Subtle Sheen Roughness Map)
+  const [lBmp, lb] = mkCanvas(128, 128), [lRgh, lr] = mkCanvas(128, 128);
+  lb.fillStyle = '#7c7c7c'; lb.fillRect(0, 0, 128, 128);
+  lr.fillStyle = '#5a5a5a'; lr.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 4200; i++) {
+    const x = Math.random() * 128, y = Math.random() * 128, rad = 0.8 + Math.random() * 1.6;
+    const v = 95 + Math.random() * 75;
+    lb.fillStyle = `rgb(${v},${v},${v})`; lb.beginPath(); lb.arc(x, y, rad, 0, Math.PI * 2); lb.fill();
+    const rv = 70 + Math.random() * 55;
+    lr.fillStyle = `rgb(${rv},${rv},${rv})`; lr.beginPath(); lr.arc(x, y, rad, 0, Math.PI * 2); lr.fill();
   }
-  const leatherBump = wrapTex(lBmp, false); leatherBump.repeat.set(4, 4);
+  const leatherBump = wrapTex(lBmp, false, 4), leatherRough = wrapTex(lRgh, false, 4);
 
-  // E. Woven Upholstery Fabric Bump
-  const [fBmp, fb] = mkCanvas(128, 128);
-  fb.fillStyle = '#757575'; fb.fillRect(0, 0, 128, 128);
+  // E. SOFT FABRIC (Microfiber / Chenille Nap Albedo Variation + Fuzzy Plush Bump)
+  const [sfCol, sfx] = mkCanvas(128, 128), [sfBmp, sfb] = mkCanvas(128, 128);
+  sfx.fillStyle = '#efefef'; sfx.fillRect(0, 0, 128, 128);
+  sfb.fillStyle = '#808080'; sfb.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 12000; i++) {
+    const x = Math.random() * 128, y = Math.random() * 128;
+    const c = 228 + (Math.random() - 0.5) * 30;
+    sfx.fillStyle = `rgb(${c},${c},${c})`; sfx.fillRect(x, y, 2, 1.5);
+    const b = 128 + (Math.random() - 0.5) * 95;
+    sfb.fillStyle = `rgb(${b},${b},${b})`; sfb.fillRect(x, y, 1.8, 1.8);
+  }
+  const softFabricMap = wrapTex(sfCol, true, 5), softFabricBump = wrapTex(sfBmp, false, 5);
+
+  // F. FIRM FABRIC (Structured Tailored Basketweave / Tweed Albedo + Crisp Weave Bump)
+  const [ffCol, ffx] = mkCanvas(128, 128), [ffBmp, ffb] = mkCanvas(128, 128);
+  ffx.fillStyle = '#ededed'; ffx.fillRect(0, 0, 128, 128);
+  ffb.fillStyle = '#707070'; ffb.fillRect(0, 0, 128, 128);
   for (let y = 0; y < 128; y += 4) {
     for (let x = 0; x < 128; x += 4) {
       const alt = ((x + y) / 4) % 2 === 0;
-      fb.fillStyle = alt ? '#b5b5b5' : '#585858'; fb.fillRect(x, y, 3, 2);
-      fb.fillStyle = alt ? '#5e5e5e' : '#a8a8a8'; fb.fillRect(x, y + 2, 2, 2);
+      ffx.fillStyle = alt ? '#ffffff' : '#d6d4d0'; ffx.fillRect(x, y, 3, 2);
+      ffx.fillStyle = alt ? '#d8d6d2' : '#f7f7f5'; ffx.fillRect(x, y + 2, 2, 2);
+      ffb.fillStyle = alt ? '#d2d2d2' : '#4a4a4a'; ffb.fillRect(x, y, 3, 2);
+      ffb.fillStyle = alt ? '#4e4e4e' : '#c6c6c6'; ffb.fillRect(x, y + 2, 2, 2);
     }
   }
-  const fabricBump = wrapTex(fBmp, false); fabricBump.repeat.set(6, 6);
+  const firmFabricMap = wrapTex(ffCol, true, 7), firmFabricBump = wrapTex(ffBmp, false, 7);
 
-  // F. Knockdown Drywall Texture Bump
+  // G. Knockdown Drywall Bump
   const [dBmp, db] = mkCanvas(128, 128);
   db.fillStyle = '#808080'; db.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 2400; i++) {
-    const v = 108 + Math.random() * 44;
-    db.fillStyle = `rgb(${v},${v},${v})`;
-    db.fillRect(Math.random() * 128, Math.random() * 128, 2.5, 2.5);
-  }
-  const wallBump = wrapTex(dBmp, false); wallBump.repeat.set(5, 5);
+  for (let i = 0; i < 2400; i++) { const v = 108 + Math.random() * 44; db.fillStyle = `rgb(${v},${v},${v})`; db.fillRect(Math.random() * 128, Math.random() * 128, 2.5, 2.5); }
+  const wallBump = wrapTex(dBmp, false, 5);
 
-  // G. Soft Contact Shadow Blob Texture
+  // H. Soft Contact Shadow Blob
   const [sCol, sx] = mkCanvas(128, 128);
   const grad = sx.createRadialGradient(64, 64, 14, 64, 64, 62);
-  grad.addColorStop(0, 'rgba(10, 8, 6, 0.42)');
-  grad.addColorStop(0.65, 'rgba(10, 8, 6, 0.16)');
-  grad.addColorStop(1, 'rgba(10, 8, 6, 0.0)');
+  grad.addColorStop(0, 'rgba(10, 8, 6, 0.44)'); grad.addColorStop(0.65, 'rgba(10, 8, 6, 0.16)'); grad.addColorStop(1, 'rgba(10, 8, 6, 0.0)');
   sx.fillStyle = grad; sx.fillRect(0, 0, 128, 128);
   const contactShadowTex = new THREE.CanvasTexture(sCol);
 
-  pbrTex = { carpetMap, carpetBump, tileMap, tileBump, tileRough, oakMap, oakBump, leatherBump, fabricBump, wallBump, contactShadowTex };
+  pbrTex = {
+    carpetMap, carpetBump, tileMap, tileBump, tileRough, oakMap, oakBump,
+    leatherBump, leatherRough, softFabricMap, softFabricBump, firmFabricMap, firmFabricBump,
+    wallBump, contactShadowTex
+  };
+}
+
+// Physically Accurate Material Builder responding to Lighting & Reflections!
+function makeFurniturePBRMaterial(colorHex, matType, lightOffset = 0) {
+  const baseCol = new THREE.Color(colorHex || '#5b6675');
+  if (lightOffset) baseCol.offsetHSL(0, 0.01, lightOffset);
+
+  if (matType === 'leather') {
+    return new THREE.MeshPhysicalMaterial({
+      color: baseCol,
+      bumpMap: pbrTex.leatherBump,
+      bumpScale: 0.24,
+      roughnessMap: pbrTex.leatherRough,
+      roughness: 0.36,
+      metalness: 0.04,
+      clearcoat: 0.34,
+      clearcoatRoughness: 0.30,
+      envMapIntensity: 1.25
+    });
+  }
+  if (matType === 'soft-fabric' || matType === 'fabric') {
+    const sheenCol = baseCol.clone().offsetHSL(0, -0.05, 0.24);
+    return new THREE.MeshPhysicalMaterial({
+      color: baseCol,
+      map: pbrTex.softFabricMap,
+      bumpMap: pbrTex.softFabricBump,
+      bumpScale: 0.34,
+      roughness: 0.93,
+      metalness: 0.0,
+      sheen: 0.90,
+      sheenRoughness: 0.52,
+      sheenColor: sheenCol,
+      envMapIntensity: 0.42
+    });
+  }
+  if (matType === 'firm-fabric') {
+    const sheenCol = baseCol.clone().offsetHSL(0, -0.08, 0.12);
+    return new THREE.MeshPhysicalMaterial({
+      color: baseCol,
+      map: pbrTex.firmFabricMap,
+      bumpMap: pbrTex.firmFabricBump,
+      bumpScale: 0.46,
+      roughness: 0.84,
+      metalness: 0.0,
+      sheen: 0.18,
+      sheenRoughness: 0.88,
+      sheenColor: sheenCol,
+      envMapIntensity: 0.52
+    });
+  }
+  if (matType === 'wood') {
+    return new THREE.MeshPhysicalMaterial({
+      color: baseCol,
+      bumpMap: pbrTex.oakBump,
+      bumpScale: 0.30,
+      roughness: 0.38,
+      metalness: 0.04,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.34,
+      envMapIntensity: 1.0
+    });
+  }
+  return new THREE.MeshStandardMaterial({
+    color: baseCol,
+    map: pbrTex.firmFabricMap,
+    bumpMap: pbrTex.softFabricBump,
+    bumpScale: 0.45,
+    roughness: 0.96,
+    metalness: 0.0
+  });
 }
 
 /* ---------- 2. PROCEDURAL STUDIO/INTERIOR PMREM ENVIRONMENT ---------- */
@@ -1350,11 +1401,11 @@ function buildProceduralEnvMap() {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   envScene.background = new THREE.Color(0x282d38);
-  const skyPanel = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshBasicMaterial({ color: 0xbadbff, side: THREE.DoubleSide }));
+  const skyPanel = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshBasicMaterial({ color: 0xc8e4ff, side: THREE.DoubleSide }));
   skyPanel.position.set(0, 10, -24); envScene.add(skyPanel);
-  const warmCeil = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0xfff0d6, side: THREE.DoubleSide }));
+  const warmCeil = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0xfff2dc, side: THREE.DoubleSide }));
   warmCeil.rotation.x = Math.PI / 2; warmCeil.position.set(0, 22, 0); envScene.add(warmCeil);
-  const firePanel = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), new THREE.MeshBasicMaterial({ color: 0xff9a44, side: THREE.DoubleSide }));
+  const firePanel = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), new THREE.MeshBasicMaterial({ color: 0xffa048, side: THREE.DoubleSide }));
   firePanel.position.set(22, 4, -14); firePanel.rotation.y = -Math.PI / 4; envScene.add(firePanel);
   const floorPanel = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.MeshBasicMaterial({ color: 0x6e6253, side: THREE.DoubleSide }));
   floorPanel.rotation.x = -Math.PI / 2; floorPanel.position.set(0, -14, 0); envScene.add(floorPanel);
@@ -1368,93 +1419,47 @@ function initColorGradingPipeline() {
   const isGL2 = renderer.capabilities.isWebGL2;
   const hasHalfFloat = isGL2 && (renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float'));
   postTarget = new THREE.WebGLRenderTarget(1024, 1024, {
-    minFilter: THREE.LinearFilter,
-    magFilter: THREE.LinearFilter,
-    format: THREE.RGBAFormat,
-    type: hasHalfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType,
-    samples: isGL2 ? 4 : 0
+    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat,
+    type: hasHalfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: isGL2 ? 4 : 0
   });
   postScene = new THREE.Scene();
   postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-
   postMat = new THREE.ShaderMaterial({
     uniforms: {
-      tDiffuse:    { value: postTarget.texture },
-      uExposure:   { value: 1.08 },
-      uContrast:   { value: 1.08 },
-      uSaturation: { value: 1.08 },
-      uWarmth:     { value: 0.06 },
-      uTint:       { value: 0.01 },
-      uVignette:   { value: 0.22 },
-      uLift:       { value: new THREE.Vector3(0.008, 0.004, -0.004) },
-      uGain:       { value: new THREE.Vector3(1.04, 1.01, 0.96) }
+      tDiffuse: { value: postTarget.texture },
+      uExposure: { value: 1.08 }, uContrast: { value: 1.08 }, uSaturation: { value: 1.08 },
+      uWarmth: { value: 0.06 }, uTint: { value: 0.01 }, uVignette: { value: 0.20 },
+      uLift: { value: new THREE.Vector3(0.008, 0.004, -0.004) },
+      uGain: { value: new THREE.Vector3(1.04, 1.01, 0.96) }
     },
-    vertexShader: `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = vec4(position.xy, 0.0, 1.0);
-      }
-    `,
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
     fragmentShader: `
       uniform sampler2D tDiffuse;
-      uniform float uExposure;
-      uniform float uContrast;
-      uniform float uSaturation;
-      uniform float uWarmth;
-      uniform float uTint;
-      uniform float uVignette;
-      uniform vec3 uLift;
-      uniform vec3 uGain;
+      uniform float uExposure, uContrast, uSaturation, uWarmth, uTint, uVignette;
+      uniform vec3 uLift, uGain;
       varying vec2 vUv;
-
-      vec3 acesFilm(vec3 x) {
-        float a = 2.51;
-        float b = 0.03;
-        float c = 2.43;
-        float d = 0.59;
-        float e = 0.14;
-        return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
-      }
-
-      void main() {
+      vec3 acesFilm(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
+      void main(){
         vec3 col = texture2D(tDiffuse, vUv).rgb;
-
-        // Soft 4-tap emissive highlight bloom halo for glowing lamps, embers & flames
         vec2 px = vec2(0.0024, 0.0024);
         vec3 glow = max(texture2D(tDiffuse, vUv + vec2( px.x,  px.y)).rgb - 0.88, 0.0)
                   + max(texture2D(tDiffuse, vUv + vec2(-px.x,  px.y)).rgb - 0.88, 0.0)
                   + max(texture2D(tDiffuse, vUv + vec2( px.x, -px.y)).rgb - 0.88, 0.0)
                   + max(texture2D(tDiffuse, vUv + vec2(-px.x, -px.y)).rgb - 0.88, 0.0);
         col += glow * 0.16;
-
-        // Exposure & ACES Filmic Tone Mapping
-        col *= uExposure;
-        col = acesFilm(col);
-
-        // White Balance (Warmth / Tint) + 3-Way Lift / Gain
-        col.r += uWarmth * 0.15;
-        col.b -= uWarmth * 0.15;
-        col.g += uTint * 0.08;
+        col = acesFilm(col * uExposure);
+        col.r += uWarmth * 0.15; col.b -= uWarmth * 0.15; col.g += uTint * 0.08;
         col = col * uGain + uLift;
-
-        // Filmic Contrast & Saturation
         col = (col - 0.5) * uContrast + 0.5;
         float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
         col = mix(vec3(luma), col, uSaturation);
-
-        // Subtle Architectural Vignette
         vec2 d = vUv - 0.5;
-        float vig = 1.0 - dot(d, d) * uVignette * 1.45;
-        col *= clamp(vig, 0.55, 1.0);
-
-        // Linear to sRGB Gamma
+        col *= clamp(1.0 - dot(d, d) * uVignette * 1.45, 0.55, 1.0);
         col = pow(max(col, 0.0), vec3(1.0 / 2.2));
         gl_FragColor = vec4(col, 1.0);
       }
     `,
-    depthWrite: false,
-    depthTest: false
+    depthWrite: false, depthTest: false
   });
   postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
   applyColorGrade();
@@ -1462,115 +1467,81 @@ function initColorGradingPipeline() {
 
 function applyColorGrade() {
   const g = COLOR_GRADES[state.colorGradeIdx % COLOR_GRADES.length];
-  const eveningBoost = state.eveningMode ? 0.05 : 0.0;
   if (postMat) {
     postMat.uniforms.uExposure.value = g.exposure + (state.eveningMode ? 0.12 : 0.0);
     postMat.uniforms.uContrast.value = g.contrast;
     postMat.uniforms.uSaturation.value = g.saturation;
-    postMat.uniforms.uWarmth.value = g.warmth + eveningBoost;
+    postMat.uniforms.uWarmth.value = g.warmth + (state.eveningMode ? 0.05 : 0.0);
     postMat.uniforms.uTint.value = g.tint;
-    postMat.uniforms.uVignette.value = g.vignette + (state.eveningMode ? 0.08 : 0.0);
+    postMat.uniforms.uVignette.value = g.vignette + (state.eveningMode ? 0.07 : 0.0);
     postMat.uniforms.uLift.value.set(g.lift[0], g.lift[1], g.lift[2]);
     postMat.uniforms.uGain.value.set(g.gain[0], g.gain[1], g.gain[2]);
   }
-  const btn = document.getElementById('btn-grade');
-  if (btn) btn.textContent = `🎨 ${g.label}`;
-  const mlbl = document.getElementById('m-grade-lbl');
-  if (mlbl) mlbl.textContent = g.label;
+  const btn = document.getElementById('btn-grade'); if (btn) btn.textContent = `🎨 ${g.label}`;
+  const mlbl = document.getElementById('m-grade-lbl'); if (mlbl) mlbl.textContent = g.label;
 }
-
-function cycleColorGrade() {
-  state.colorGradeIdx = (state.colorGradeIdx + 1) % COLOR_GRADES.length;
-  applyColorGrade();
-  toast(`Color Grade: ${COLOR_GRADES[state.colorGradeIdx].label}`);
-}
+function cycleColorGrade() { state.colorGradeIdx = (state.colorGradeIdx + 1) % COLOR_GRADES.length; applyColorGrade(); toast(`Color Grade: ${COLOR_GRADES[state.colorGradeIdx].label}`); }
 
 /* ---------- 4. SCULPTED PROCEDURAL GEOMETRY HELPERS ---------- */
 function makeRoundedBoxGeo(w, h, d, radius = 2.2, bevel = 1.0) {
-  const bev = Math.min(bevel, h * 0.34, w * 0.18, d * 0.18);
-  const r = Math.min(radius, Math.max(0.2, w / 2 - bev - 0.2), Math.max(0.2, d / 2 - bev - 0.2));
-  const hw = Math.max(0.1, w / 2 - r - bev);
-  const hd = Math.max(0.1, d / 2 - r - bev);
+  const bev = Math.min(bevel, h * 0.36, w * 0.22, d * 0.22);
+  const r = Math.min(radius, Math.max(0.2, w / 2 - bev - 0.15), Math.max(0.2, d / 2 - bev - 0.15));
+  const hw = Math.max(0.08, w / 2 - r - bev), hd = Math.max(0.08, d / 2 - r - bev);
   const shape = new THREE.Shape();
-  shape.moveTo(-hw, -hd - r);
-  shape.lineTo(hw, -hd - r);
-  shape.quadraticCurveTo(hw + r, -hd - r, hw + r, -hd);
-  shape.lineTo(hw + r, hd);
-  shape.quadraticCurveTo(hw + r, hd + r, hw, hd + r);
-  shape.lineTo(-hw, hd + r);
-  shape.quadraticCurveTo(-hw - r, hd + r, -hw - r, hd);
-  shape.lineTo(-hw - r, -hd);
-  shape.quadraticCurveTo(-hw - r, -hd - r, -hw, -hd - r);
-  const depth = Math.max(0.4, h - bev * 2);
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: bev, bevelThickness: bev
-  });
-  geo.rotateX(-Math.PI / 2);
-  geo.translate(0, -depth / 2, 0);
-  geo.computeVertexNormals();
+  shape.moveTo(-hw, -hd - r); shape.lineTo(hw, -hd - r); shape.quadraticCurveTo(hw + r, -hd - r, hw + r, -hd);
+  shape.lineTo(hw + r, hd); shape.quadraticCurveTo(hw + r, hd + r, hw, hd + r);
+  shape.lineTo(-hw, hd + r); shape.quadraticCurveTo(-hw - r, hd + r, -hw - r, hd);
+  shape.lineTo(-hw - r, -hd); shape.quadraticCurveTo(-hw - r, -hd - r, -hw, -hd - r);
+  const depth = Math.max(0.35, h - bev * 2);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: bev, bevelThickness: bev });
+  geo.rotateX(-Math.PI / 2); geo.translate(0, -depth / 2, 0); geo.computeVertexNormals();
   return geo;
 }
-
 function addRoundedMesh(parent, w, h, d, x, y, z, mat, radius = 2.2, bevel = 1.1, cast = true, recv = true) {
   const m = new THREE.Mesh(makeRoundedBoxGeo(w, h, d, radius, bevel), mat);
-  m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = recv;
-  parent.add(m); return m;
+  m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = recv; parent.add(m); return m;
 }
-
 function addBox3D(parent, w, h, d, x, y, z, mat, cast = true, recv = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = recv;
-  parent.add(m); return m;
+  m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = recv; parent.add(m); return m;
 }
 
 function init3D() {
-  if (typeof THREE === 'undefined') {
-    document.getElementById('three-fallback').classList.remove('hidden');
-    return;
-  }
+  if (typeof THREE === 'undefined') { document.getElementById('three-fallback').classList.remove('hidden'); return; }
   renderer = new THREE.WebGLRenderer({ canvas: c3d, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
 
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color('#131924');
-  camera = new THREE.PerspectiveCamera(46, 1, 2, 1800);
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#131924');
+  camera = new THREE.PerspectiveCamera(48, 1, 2, 1800);
 
   createPBRTextureSets();
   buildProceduralEnvMap();
   initColorGradingPipeline();
 
-  lightHemi = new THREE.HemisphereLight(0xfffaf2, 0x6b5d4e, 0.78);
-  scene.add(lightHemi);
-
-  lightSun = new THREE.DirectionalLight(0xfff2dc, 1.35);
-  lightSun.position.set(70, 230, -155);
-  lightSun.castShadow = true;
-  lightSun.shadow.mapSize.set(2048, 2048);
-  lightSun.shadow.radius = 4.5;
-  lightSun.shadow.bias = -0.0005;
-  lightSun.shadow.normalBias = 0.04;
-  lightSun.shadow.camera.near = 20;
-  lightSun.shadow.camera.far = 760;
+  lightHemi = new THREE.HemisphereLight(0xfffaf2, 0x6b5d4e, 0.80); scene.add(lightHemi);
+  lightSun = new THREE.DirectionalLight(0xfff2dc, 1.38);
+  lightSun.position.set(70, 230, -155); lightSun.castShadow = true;
+  lightSun.shadow.mapSize.set(2048, 2048); lightSun.shadow.radius = 4.5;
+  lightSun.shadow.bias = -0.0005; lightSun.shadow.normalBias = 0.04;
+  lightSun.shadow.camera.near = 20; lightSun.shadow.camera.far = 760;
   lightSun.shadow.camera.left = -240; lightSun.shadow.camera.right = 290;
   lightSun.shadow.camera.top = 270; lightSun.shadow.camera.bottom = -270;
   scene.add(lightSun);
 
-  lightRim = new THREE.DirectionalLight(0xbad6ff, 0.34);
-  lightRim.position.set(-160, 140, 240);
-  scene.add(lightRim);
+  lightRim = new THREE.DirectionalLight(0xbad6ff, 0.36); lightRim.position.set(-160, 140, 240); scene.add(lightRim);
 
-  roomGroup = new THREE.Group();
-  furnGroup = new THREE.Group();
-  ceilingGroup = new THREE.Group();
+  roomGroup = new THREE.Group(); furnGroup = new THREE.Group(); ceilingGroup = new THREE.Group();
   scene.add(roomGroup, furnGroup, ceilingGroup);
 
   setup3DControls();
   build3DRoom();
   sync3DFurniture();
+  // Start in clean unobstructed Dollhouse view
+  const dh = eyeTargetToCtrl([-115, 255, 345], [84, 24, 114]);
+  camCtrl.theta = dh.theta; camCtrl.phi = dh.phi; camCtrl.radius = dh.radius;
+  camCtrl.target = { x: dh.tx, y: dh.ty, z: dh.tz };
   updateCameraFromCtrl();
   updateCeilingBtn();
   resize3D();
@@ -1582,15 +1553,9 @@ function build3DRoom() {
   if (!scene) return;
   while (roomGroup.children.length) roomGroup.remove(roomGroup.children[0]);
   while (ceilingGroup.children.length) ceilingGroup.remove(ceilingGroup.children[0]);
-  flameMeshes = [];
-  emberInst = null;
+  flameMeshes = []; emberInst = null;
 
-  wallCutaways = {
-    north: new THREE.Group(),
-    south: new THREE.Group(),
-    east:  new THREE.Group(),
-    west:  new THREE.Group()
-  };
+  wallCutaways = { north: new THREE.Group(), south: new THREE.Group(), east: new THREE.Group(), west: new THREE.Group() };
   roomGroup.add(wallCutaways.north, wallCutaways.south, wallCutaways.east, wallCutaways.west);
 
   const R = state.room;
@@ -1598,62 +1563,52 @@ function build3DRoom() {
   const stairW = 84, stairX0 = entryX0 - stairW, walkY1 = R.d + R.walk, entryY1 = walkY1 + R.entryD;
   const H = 96, PEAK = 124, CURB = 14;
 
-  // PBR Materials
-  const matWall = new THREE.MeshStandardMaterial({ color: 0xcbc1b2, bumpMap: pbrTex.wallBump, bumpScale: 0.28, roughness: 0.88, metalness: 0.0 });
-  const matAccent = new THREE.MeshStandardMaterial({ color: 0x7b634e, bumpMap: pbrTex.wallBump, bumpScale: 0.3, roughness: 0.86 });
+  const matWall = new THREE.MeshStandardMaterial({ color: 0xcbc1b2, bumpMap: pbrTex.wallBump, bumpScale: 0.28, roughness: 0.88 });
+  const matAccent = new THREE.MeshStandardMaterial({ color: 0x7b634e, bumpMap: pbrTex.wallBump, bumpScale: 0.30, roughness: 0.86 });
   const matCutCap = new THREE.MeshStandardMaterial({ color: 0x333c4a, roughness: 0.72 });
-  const matCeiling = new THREE.MeshStandardMaterial({ color: 0xf4f1ec, bumpMap: pbrTex.wallBump, bumpScale: 0.2, roughness: 0.92, side: THREE.DoubleSide });
+  // One-sided downward-facing ceiling material: NEVER blocks view from above!
+  const matCeiling = new THREE.MeshStandardMaterial({ color: 0xf4f1ec, bumpMap: pbrTex.wallBump, bumpScale: 0.20, roughness: 0.92, side: THREE.FrontSide });
   const matOak = new THREE.MeshStandardMaterial({ map: pbrTex.oakMap, bumpMap: pbrTex.oakBump, bumpScale: 0.35, roughness: 0.42, metalness: 0.04 });
   const matCarpet = new THREE.MeshStandardMaterial({ map: pbrTex.carpetMap, bumpMap: pbrTex.carpetBump, bumpScale: 0.55, roughness: 0.96, side: THREE.DoubleSide });
   const matGranite = new THREE.MeshStandardMaterial({ color: 0x1d2026, roughness: 0.16, metalness: 0.28 });
   const matBrushedMetal = new THREE.MeshStandardMaterial({ color: 0xbac2cc, roughness: 0.28, metalness: 0.85 });
   const matGlass = new THREE.MeshPhysicalMaterial({ color: 0xcce8ff, roughness: 0.06, metalness: 0.05, transparent: true, opacity: 0.34, reflectivity: 0.9 });
   const matWhite = new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.55 });
-  const matDrape = new THREE.MeshStandardMaterial({ color: 0x2f6482, bumpMap: pbrTex.fabricBump, bumpScale: 0.35, roughness: 0.9 });
+  const matDrape = new THREE.MeshStandardMaterial({ color: 0x2f6482, bumpMap: pbrTex.softFabricBump, bumpScale: 0.35, roughness: 0.90 });
 
-  // 1. Living Room Carpet Floor (CCW winding + rotateX(-PI/2) => upward normal (0,+1,0)!)
+  // 1. Living Room Carpet Floor (upward normal +Y)
   const carpetShape = new THREE.Shape();
-  carpetShape.moveTo(0, 0);
-  carpetShape.lineTo(0, -R.d);
-  carpetShape.lineTo(R.w, -R.d);
-  carpetShape.lineTo(R.w, -R.fp);
-  carpetShape.lineTo(R.w - R.fp, 0);
-  carpetShape.closePath();
+  carpetShape.moveTo(0, 0); carpetShape.lineTo(0, -R.d); carpetShape.lineTo(R.w, -R.d);
+  carpetShape.lineTo(R.w, -R.fp); carpetShape.lineTo(R.w - R.fp, 0); carpetShape.closePath();
   const carpetGeo = new THREE.ShapeGeometry(carpetShape);
-  carpetGeo.rotateX(-Math.PI / 2);
-  carpetGeo.computeVertexNormals();
+  carpetGeo.rotateX(-Math.PI / 2); carpetGeo.computeVertexNormals();
   const posAttr = carpetGeo.attributes.position, uvArr = [];
   for (let i = 0; i < posAttr.count; i++) uvArr.push(posAttr.getX(i) / 48, posAttr.getZ(i) / 48);
   carpetGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvArr, 2));
   const carpetMesh = new THREE.Mesh(carpetGeo, matCarpet);
-  carpetMesh.receiveShadow = true;
-  roomGroup.add(carpetMesh);
+  carpetMesh.receiveShadow = true; roomGroup.add(carpetMesh);
 
-  // 2. 18" Travertine Ceramic Tile Slabs (Albedo + Grout Bump + Roughness)
+  // 2. 18" Travertine Ceramic Tile Slabs
   function addTileSlab(w, d, cx, cz) {
     const tMap = pbrTex.tileMap.clone(), tBmp = pbrTex.tileBump.clone(), tRgh = pbrTex.tileRough.clone();
     [tMap, tBmp, tRgh].forEach(t => { t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w / 18, d / 18); });
-    const mat = new THREE.MeshStandardMaterial({ map: tMap, bumpMap: tBmp, bumpScale: 0.55, roughnessMap: tRgh, roughness: 0.85, metalness: 0.04 });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
-    m.rotation.x = -Math.PI / 2; m.position.set(cx, 0.16, cz); m.receiveShadow = true;
-    roomGroup.add(m);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: tMap, bumpMap: tBmp, bumpScale: 0.55, roughnessMap: tRgh, roughness: 0.85, metalness: 0.04 }));
+    m.rotation.x = -Math.PI / 2; m.position.set(cx, 0.16, cz); m.receiveShadow = true; roomGroup.add(m);
   }
   addTileSlab(R.w, R.walk, R.w / 2, R.d + R.walk / 2);
   addTileSlab(R.entryW, R.entryD, entryX0 + R.entryW / 2, walkY1 + R.entryD / 2);
   addTileSlab(114, walkY1, -57, walkY1 / 2);
 
-  // Architectural sub-floor plinth & oak carpet-to-tile transition strip
   addBox3D(roomGroup, R.w + 124, 6, walkY1 + 8, (R.w - 114) / 2, -3.2, walkY1 / 2, matCutCap, false, false);
   addBox3D(roomGroup, R.w, 0.4, 2, R.w / 2, 0.25, R.d, matOak, false, true);
 
-  // Hallway Floor
   const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(54, 44), matCarpet);
   hallFloor.rotation.x = -Math.PI / 2; hallFloor.position.set(R.w + 27, 0.1, R.d + 21); hallFloor.receiveShadow = true;
   roomGroup.add(hallFloor);
 
   // 3. NORTH WALL (Picture Window + Instanced Blinds + Pleated Curtains + Patio Slider)
   addBox3D(roomGroup, R.w - R.fp + 114, CURB, 5.5, (R.w - R.fp - 114) / 2, CURB / 2, -2.5, matWall);
-  addBox3D(roomGroup, R.w - R.fp + 114, 3.8, 0.8, (R.w - R.fp - 114) / 2, 1.9, 0.5, matOak, false, true); // Baseboard
+  addBox3D(roomGroup, R.w - R.fp + 114, 3.8, 0.8, (R.w - R.fp - 114) / 2, 1.9, 0.5, matOak, false, true);
   const nw = wallCutaways.north;
   addBox3D(nw, 38, H - CURB, 5, -95, CURB + (H - CURB) / 2, -2.5, matWall);
   addBox3D(nw, 58, H - CURB, 5, 25, CURB + (H - CURB) / 2, -2.5, matWall);
@@ -1671,36 +1626,19 @@ function build3DRoom() {
   addBox3D(nw, 2.2, 54, 3, 76, 54, -1.5, matOak);
   addBox3D(nw, 2.2, 54, 3, 116, 54, -1.5, matOak);
 
-  // Procedural Instanced Horizontal Window Blinds (24 slats via InstancedMesh)
-  const slatCount = 24;
-  const slatGeo = new THREE.BoxGeometry(82, 0.35, 1.8);
-  const slatMat = new THREE.MeshStandardMaterial({ color: 0xe9e1d3, roughness: 0.65 });
-  const blindsInst = new THREE.InstancedMesh(slatGeo, slatMat, slatCount);
+  const slatCount = 24, blindsInst = new THREE.InstancedMesh(new THREE.BoxGeometry(82, 0.35, 1.8), new THREE.MeshStandardMaterial({ color: 0xe9e1d3, roughness: 0.65 }), slatCount);
   const dummy = new THREE.Object3D();
-  for (let i = 0; i < slatCount; i++) {
-    dummy.position.set(96, 28 + i * 2.2, -0.4); dummy.rotation.set(0.32, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
-    blindsInst.setMatrixAt(i, dummy.matrix);
-  }
-  blindsInst.instanceMatrix.needsUpdate = true;
-  nw.add(blindsInst);
+  for (let i = 0; i < slatCount; i++) { dummy.position.set(96, 28 + i * 2.2, -0.4); dummy.rotation.set(0.32, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); blindsInst.setMatrixAt(i, dummy.matrix); }
+  blindsInst.instanceMatrix.needsUpdate = true; nw.add(blindsInst);
 
-  // Curtain Rod & Pleated Drapes
   const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 112, 12), matGranite);
   rod.rotation.z = Math.PI / 2; rod.position.set(96, 88, 3.2); nw.add(rod);
-  [44, 47.5, 51, 141, 144.5, 148].forEach(dx => {
-    const fold = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.4, 86, 10), matDrape);
-    fold.position.set(dx, 44.5, 3.2); fold.castShadow = true; nw.add(fold);
-  });
-  if (R.w - R.fp > 138) {
-    const rw = (R.w - R.fp) - 138;
-    addBox3D(nw, rw, H - CURB, 5, 138 + rw / 2, CURB + (H - CURB) / 2, -2.5, matWall);
-  }
+  [44, 47.5, 51, 141, 144.5, 148].forEach(dx => { const fold = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.4, 86, 10), matDrape); fold.position.set(dx, 44.5, 3.2); fold.castShadow = true; nw.add(fold); });
+  if (R.w - R.fp > 138) { const rw = (R.w - R.fp) - 138; addBox3D(nw, rw, H - CURB, 5, 138 + rw / 2, CURB + (H - CURB) / 2, -2.5, matWall); }
 
-  // 4. NE 45° CORNER FIREPLACE (Sculpted Oak Mantel, Emissive Embers & Flickering Flames)
-  const fpGroup = new THREE.Group();
-  const diagLen = R.fp * Math.SQRT2;
-  fpGroup.position.set(R.w - R.fp / 2, 0, R.fp / 2);
-  fpGroup.rotation.y = -Math.PI / 4;
+  // 4. NE 45° CORNER FIREPLACE
+  const fpGroup = new THREE.Group(), diagLen = R.fp * Math.SQRT2;
+  fpGroup.position.set(R.w - R.fp / 2, 0, R.fp / 2); fpGroup.rotation.y = -Math.PI / 4;
   addBox3D(fpGroup, diagLen + 2, H + 12, 6, 0, (H + 12) / 2, -3, matAccent);
   addRoundedMesh(fpGroup, diagLen + 2, 4.5, 13, 0, 2.25, 4.5, matOak, 1.5, 0.6);
   addBox3D(fpGroup, 48, 38, 2.2, 0, 23, 1.2, matGranite);
@@ -1713,51 +1651,35 @@ function build3DRoom() {
     addRoundedMesh(fpGroup, 14, 28, 1.8, ox, 68, 1.6, matWhite, 1.2, 0.4);
     addBox3D(fpGroup, 10, 22, 2.2, ox, 68, 1.7, new THREE.MeshStandardMaterial({ color: 0x453b34, roughness: 0.7 }), false, false);
   });
-  // Emissive Mantel Pillar Candles
-  const candleMat = new THREE.MeshStandardMaterial({ color: 0xa54032, roughness: 0.5 });
-  const wickEmMat = new THREE.MeshBasicMaterial({ color: 0xffd27a });
+  const candleMat = new THREE.MeshStandardMaterial({ color: 0xa54032, roughness: 0.5 }), wickEmMat = new THREE.MeshBasicMaterial({ color: 0xffd27a });
   [[-22, 8], [-18, 11], [21, 7]].forEach(([cx, ch]) => {
-    const cd = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, ch, 12), candleMat);
-    cd.position.set(cx, 53.2 + ch / 2, 6); fpGroup.add(cd);
-    const wk = new THREE.Mesh(new THREE.SphereGeometry(0.65, 8, 8), wickEmMat);
-    wk.position.set(cx, 53.6 + ch, 6); fpGroup.add(wk);
+    const cd = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, ch, 12), candleMat); cd.position.set(cx, 53.2 + ch / 2, 6); fpGroup.add(cd);
+    const wk = new THREE.Mesh(new THREE.SphereGeometry(0.65, 8, 8), wickEmMat); wk.position.set(cx, 53.6 + ch, 6); fpGroup.add(wk);
   });
-
-  // Charred Oak Logs + Procedural Instanced Emissive Embers
   const logMat = new THREE.MeshStandardMaterial({ color: 0x261a14, roughness: 0.95 });
-  const log1 = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.4, 20, 10), logMat);
-  log1.rotation.z = Math.PI / 2 - 0.14; log1.position.set(0, 11.5, 3.8); fpGroup.add(log1);
-  const log2 = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 2.0, 16, 10), logMat);
-  log2.rotation.z = Math.PI / 2 + 0.24; log2.position.set(-2, 13.5, 4.2); fpGroup.add(log2);
+  const log1 = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.4, 20, 10), logMat); log1.rotation.z = Math.PI / 2 - 0.14; log1.position.set(0, 11.5, 3.8); fpGroup.add(log1);
+  const log2 = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 2.0, 16, 10), logMat); log2.rotation.z = Math.PI / 2 + 0.24; log2.position.set(-2, 13.5, 4.2); fpGroup.add(log2);
 
   const emberCount = 18;
-  const emberGeo = new THREE.DodecahedronGeometry(1.1, 0);
-  const emberMat = new THREE.MeshStandardMaterial({ color: 0xff5500, emissive: 0xff6200, emissiveIntensity: 3.2, roughness: 0.8 });
-  emberInst = new THREE.InstancedMesh(emberGeo, emberMat, emberCount);
+  emberInst = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.1, 0), new THREE.MeshStandardMaterial({ color: 0xff5500, emissive: 0xff6200, emissiveIntensity: 3.2, roughness: 0.8 }), emberCount);
   for (let i = 0; i < emberCount; i++) {
     dummy.position.set((Math.random() - 0.5) * 22, 9.2 + Math.random() * 2.2, 3.4 + Math.random() * 2.2);
     dummy.rotation.set(Math.random() * 3, Math.random() * 3, 0);
-    const sc = 0.6 + Math.random() * 0.9; dummy.scale.set(sc, sc * 0.7, sc); dummy.updateMatrix();
-    emberInst.setMatrixAt(i, dummy.matrix);
+    const sc = 0.6 + Math.random() * 0.9; dummy.scale.set(sc, sc * 0.7, sc); dummy.updateMatrix(); emberInst.setMatrixAt(i, dummy.matrix);
   }
-  emberInst.instanceMatrix.needsUpdate = true;
-  fpGroup.add(emberInst);
+  emberInst.instanceMatrix.needsUpdate = true; fpGroup.add(emberInst);
 
   const flameOuterMat = new THREE.MeshBasicMaterial({ color: 0xff7b14, transparent: true, opacity: 0.88 });
   const flameInnerMat = new THREE.MeshBasicMaterial({ color: 0xffe484, transparent: true, opacity: 0.95 });
   for (let i = -2; i <= 2; i++) {
     const hF = 8 + (2 - Math.abs(i)) * 2.4;
-    const f1 = new THREE.Mesh(new THREE.ConeGeometry(2.6, hF, 8), flameOuterMat);
-    f1.position.set(i * 4.5, 13 + hF * 0.25, 4.1); fpGroup.add(f1); flameMeshes.push(f1);
-    const f2 = new THREE.Mesh(new THREE.ConeGeometry(1.3, hF * 0.65, 7), flameInnerMat);
-    f2.position.set(i * 4.5, 12.2 + hF * 0.18, 4.5); fpGroup.add(f2); flameMeshes.push(f2);
+    const f1 = new THREE.Mesh(new THREE.ConeGeometry(2.6, hF, 8), flameOuterMat); f1.position.set(i * 4.5, 13 + hF * 0.25, 4.1); fpGroup.add(f1); flameMeshes.push(f1);
+    const f2 = new THREE.Mesh(new THREE.ConeGeometry(1.3, hF * 0.65, 7), flameInnerMat); f2.position.set(i * 4.5, 12.2 + hF * 0.18, 4.5); fpGroup.add(f2); flameMeshes.push(f2);
   }
-  lightFire = new THREE.PointLight(0xff8433, 1.4, 210, 1.6);
-  lightFire.position.set(0, 22, 16);
-  fpGroup.add(lightFire);
+  lightFire = new THREE.PointLight(0xff8433, 1.45, 220, 1.6); lightFire.position.set(0, 22, 16); fpGroup.add(lightFire);
   roomGroup.add(fpGroup);
 
-  // 5. EAST TV WALL (Base curb always visible; upper gable cuts away if camera orbits East)
+  // 5. EAST TV WALL
   addBox3D(roomGroup, 5.5, CURB, tvWallLen, R.w + 2.5, CURB / 2, R.fp + tvWallLen / 2, matWall);
   addBox3D(roomGroup, 0.8, 3.8, tvWallLen, R.w - 0.5, 1.9, R.fp + tvWallLen / 2, matOak, false, true);
   const ew = wallCutaways.east;
@@ -1766,19 +1688,14 @@ function build3DRoom() {
   gableShape.lineTo(R.d * 0.65, PEAK); gableShape.lineTo(0, H); gableShape.closePath();
   const eastGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 5, bevelEnabled: false });
   eastGeo.rotateY(-Math.PI / 2);
-  const eastWall = new THREE.Mesh(eastGeo, matWall);
-  eastWall.position.set(R.w + 5, 0, 0); eastWall.receiveShadow = true; eastWall.castShadow = true;
-  ew.add(eastWall);
+  const eastWall = new THREE.Mesh(eastGeo, matWall); eastWall.position.set(R.w + 5, 0, 0); eastWall.receiveShadow = true; eastWall.castShadow = true; ew.add(eastWall);
 
   const tvMid = R.fp + tvWallLen / 2;
   addBox3D(ew, 2.0, 33, 57, R.w - 1.2, 62, tvMid, matGranite);
-  const tvScreenMat = new THREE.MeshStandardMaterial({ color: 0x0b101b, emissive: 0x16243d, emissiveIntensity: 0.45, roughness: 0.12, metalness: 0.4 });
-  addBox3D(ew, 0.5, 30.5, 54.5, R.w - 2.3, 62, tvMid, tvScreenMat, false, false);
-  for (let r = 0; r < 2; r++) {
-    for (let c = 0; c < 2; c++) {
-      addBox3D(ew, 1.0, 9.5, 7.5, R.w - 0.8, 56 + r * 11.5, tvMid + 38 + c * 9.5, matOak, false, false);
-      addBox3D(ew, 1.2, 7.2, 5.2, R.w - 1.0, 56 + r * 11.5, tvMid + 38 + c * 9.5, matWhite, false, false);
-    }
+  addBox3D(ew, 0.5, 30.5, 54.5, R.w - 2.3, 62, tvMid, new THREE.MeshStandardMaterial({ color: 0x0b101b, emissive: 0x16243d, emissiveIntensity: 0.45, roughness: 0.12, metalness: 0.4 }), false, false);
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
+    addBox3D(ew, 1.0, 9.5, 7.5, R.w - 0.8, 56 + r * 11.5, tvMid + 38 + c * 9.5, matOak, false, false);
+    addBox3D(ew, 1.2, 7.2, 5.2, R.w - 1.0, 56 + r * 11.5, tvMid + 38 + c * 9.5, matWhite, false, false);
   }
   addBox3D(ew, 5, H - 82, 42, R.w + 2.5, 82 + (H - 82) / 2, R.d + 21, matWall);
   addBox3D(ew, 54, H, 4, R.w + 27, H / 2, R.d - 2, matWall);
@@ -1787,13 +1704,11 @@ function build3DRoom() {
 
   // 6. FRONT ENTRY FOYER
   addBox3D(ew, 5, H, 20, R.w + 2.5, H / 2, R.d + 52, matWall);
-  const closetGrp = new THREE.Group();
-  closetGrp.position.set(R.w - 6, 0, walkY1 + 32); closetGrp.rotation.y = -0.26;
+  const closetGrp = new THREE.Group(); closetGrp.position.set(R.w - 6, 0, walkY1 + 32); closetGrp.rotation.y = -0.26;
   addBox3D(closetGrp, 4, H, 44, 0, H / 2, 0, matAccent);
   addBox3D(closetGrp, 2.2, 80, 30, -2.5, 40, 0, matOak);
   addBox3D(closetGrp, 2.5, 4, 34, -2.2, 81, 0, matOak);
-  const cKnob = new THREE.Mesh(new THREE.SphereGeometry(1.3, 10, 10), matGranite);
-  cKnob.position.set(-4.5, 36, 11); closetGrp.add(cKnob);
+  const cKnob = new THREE.Mesh(new THREE.SphereGeometry(1.3, 10, 10), matGranite); cKnob.position.set(-4.5, 36, 11); closetGrp.add(cKnob);
   ew.add(closetGrp);
 
   addBox3D(roomGroup, 6, 40, R.entryD, entryX0, 20, walkY1 + R.entryD / 2, matWall);
@@ -1804,28 +1719,19 @@ function build3DRoom() {
   const sw = wallCutaways.south;
   addBox3D(sw, R.entryW + 8, H - CURB, 5, entryX0 + R.entryW / 2, CURB + (H - CURB) / 2, entryY1 + 2.5, matAccent);
   addBox3D(sw, 36, 80, 2.5, entryX0 + 44, 40, entryY1 - 0.5, matWhite);
-  for (let pr = 0; pr < 3; pr++) {
-    for (let pc = 0; pc < 2; pc++) {
-      addBox3D(sw, 11, 18, 0.8, entryX0 + 36.5 + pc * 15, 18 + pr * 22, entryY1 - 1.9, new THREE.MeshStandardMaterial({ color: 0xe4e2dc, roughness: 0.6 }), false, false);
-    }
+  for (let pr = 0; pr < 3; pr++) for (let pc = 0; pc < 2; pc++) {
+    addBox3D(sw, 11, 18, 0.8, entryX0 + 36.5 + pc * 15, 18 + pr * 22, entryY1 - 1.9, new THREE.MeshStandardMaterial({ color: 0xe4e2dc, roughness: 0.6 }), false, false);
   }
   addBox3D(sw, 1.8, 5, 1.8, entryX0 + 29, 39, entryY1 - 2.6, matGranite);
   addBox3D(sw, 12, 80, 2, entryX0 + 18, 40, entryY1 - 0.5, matGlass, false, false);
   addBox3D(sw, 54, 3, 4, entryX0 + 37, 81.5, entryY1 - 0.2, matOak);
 
   // 7. CORRECTED U-TURN STAIRWELL + PROCEDURAL INSTANCED TURNED BALUSTERS
-  const midX = stairX0 + stairW / 2, landY = walkY1 + R.entryD - 36;
-  const stepCount = 6, rise = 7.5, run = (landY - walkY1) / stepCount;
-  for (let i = 0; i < stepCount; i++) {
-    const sy = -(i + 1) * rise, sz = walkY1 + i * run + run / 2;
-    addRoundedMesh(roomGroup, stairW / 2 - 2, rise + 1.5, run + 1, midX + stairW / 4, sy + rise / 2 - 0.75, sz, matCarpet, 0.8, 0.4);
-  }
+  const midX = stairX0 + stairW / 2, landY = walkY1 + R.entryD - 36, stepCount = 6, rise = 7.5, run = (landY - walkY1) / stepCount;
+  for (let i = 0; i < stepCount; i++) addRoundedMesh(roomGroup, stairW / 2 - 2, rise + 1.5, run + 1, midX + stairW / 4, -(i + 1) * rise + rise / 2 - 0.75, walkY1 + i * run + run / 2, matCarpet, 0.8, 0.4);
   const landElev = -stepCount * rise;
   addBox3D(roomGroup, stairW, 4, 38, stairX0 + stairW / 2, landElev - 2, landY + 19, matCarpet);
-  for (let i = 0; i < stepCount; i++) {
-    const sy = landElev - (i + 1) * rise, sz = landY - i * run - run / 2;
-    addRoundedMesh(roomGroup, stairW / 2 - 2, rise + 1.5, run + 1, stairX0 + stairW / 4, sy + rise / 2 - 0.75, sz, matCarpet, 0.8, 0.4);
-  }
+  for (let i = 0; i < stepCount; i++) addRoundedMesh(roomGroup, stairW / 2 - 2, rise + 1.5, run + 1, stairX0 + stairW / 4, landElev - (i + 1) * rise + rise / 2 - 0.75, landY - i * run - run / 2, matCarpet, 0.8, 0.4);
 
   addBox3D(roomGroup, stairW + 4, 70, 5, stairX0 + stairW / 2, -35, entryY1 + 2.5, matWall);
   addBox3D(roomGroup, stairW - 4, 2.2, 7.5, stairX0 + stairW / 2, landElev + 40, entryY1 - 3.5, matOak);
@@ -1838,47 +1744,29 @@ function build3DRoom() {
   addBox3D(sw, 5, H - CURB, R.entryD + 6, stairX0 - 2.5, CURB + (H - CURB) / 2, walkY1 + R.entryD / 2, matAccent);
   addBox3D(sw, 1.5, 28, 36, stairX0 + 1, 58, walkY1 + 36, new THREE.MeshStandardMaterial({ color: 0xb7a77e, roughness: 0.7 }), false, false);
 
-  // Procedural Lathe-Turned Honey Oak Balusters via THREE.InstancedMesh
-  const lathePts = [
-    new THREE.Vector2(0.85, 0), new THREE.Vector2(0.85, 5), new THREE.Vector2(0.55, 8),
-    new THREE.Vector2(1.05, 14), new THREE.Vector2(0.65, 21), new THREE.Vector2(0.95, 26),
-    new THREE.Vector2(0.6, 30), new THREE.Vector2(0.85, 34)
-  ];
-  const balusterGeo = new THREE.LatheGeometry(lathePts, 10);
+  const lathePts = [new THREE.Vector2(0.85,0),new THREE.Vector2(0.85,5),new THREE.Vector2(0.55,8),new THREE.Vector2(1.05,14),new THREE.Vector2(0.65,21),new THREE.Vector2(0.95,26),new THREE.Vector2(0.6,30),new THREE.Vector2(0.85,34)];
   const balPositions = [];
   for (let bx = stairX0 + 4.5; bx < midX - 2; bx += 4.8) balPositions.push([bx, 1, walkY1]);
-  const slopeCount = 8;
-  for (let i = 1; i <= slopeCount; i++) {
-    const t = i / (slopeCount + 1);
-    balPositions.push([midX, landElev * t + 1, walkY1 + (landY - walkY1) * t]);
-  }
-  const balInst = new THREE.InstancedMesh(balusterGeo, matOak, balPositions.length);
+  for (let i = 1; i <= 8; i++) { const t = i / 9; balPositions.push([midX, landElev * t + 1, walkY1 + (landY - walkY1) * t]); }
+  const balInst = new THREE.InstancedMesh(new THREE.LatheGeometry(lathePts, 10), matOak, balPositions.length);
   balInst.castShadow = true; balInst.receiveShadow = true;
-  balPositions.forEach(([x, y, z], idx) => {
-    dummy.position.set(x, y, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
-    balInst.setMatrixAt(idx, dummy.matrix);
-  });
-  balInst.instanceMatrix.needsUpdate = true;
-  roomGroup.add(balInst);
+  balPositions.forEach(([x, y, z], idx) => { dummy.position.set(x, y, z); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); balInst.setMatrixAt(idx, dummy.matrix); });
+  balInst.instanceMatrix.needsUpdate = true; roomGroup.add(balInst);
 
   addRoundedMesh(roomGroup, stairW / 2, 2.5, 4.2, stairX0 + stairW / 4, 36, walkY1, matOak, 0.8, 0.4);
   addBox3D(roomGroup, stairW / 2, 2.2, 5, stairX0 + stairW / 4, 1.2, walkY1, matOak);
-  const slopeLen = Math.hypot(landY - walkY1, Math.abs(landElev));
-  const slopeAng = Math.atan2(Math.abs(landElev), landY - walkY1);
+  const slopeLen = Math.hypot(landY - walkY1, Math.abs(landElev)), slopeAng = Math.atan2(Math.abs(landElev), landY - walkY1);
   const railBar = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.5, slopeLen), matOak);
-  railBar.position.set(midX, 36 + landElev / 2, (walkY1 + landY) / 2);
-  railBar.rotation.x = slopeAng; railBar.castShadow = true; roomGroup.add(railBar);
+  railBar.position.set(midX, 36 + landElev / 2, (walkY1 + landY) / 2); railBar.rotation.x = slopeAng; railBar.castShadow = true; roomGroup.add(railBar);
   [[midX, 20, walkY1, 41.5], [midX, landElev + 20, landY, landElev + 41.5]].forEach(([nx, ny, nz, by]) => {
     addRoundedMesh(roomGroup, 4.5, 40, 4.5, nx, ny, nz, matOak, 0.6, 0.3);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(2.6, 14, 14), matOak);
-    ball.position.set(nx, by, nz); ball.castShadow = true; roomGroup.add(ball);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(2.6, 14, 14), matOak); ball.position.set(nx, by, nz); ball.castShadow = true; roomGroup.add(ball);
   });
 
-  // 8. WEST SIDE: PILLAR, PENINSULA (64"), SCULPTED KITCHEN & DINING CONTEXT
-  const penTop = R.d - R.pen;
+  // 8. WEST SIDE: PILLAR, PENINSULA (64"), KITCHEN & DINING
+  const penTop = R.d - R.pen, penLen = Math.max(8, (R.d - 34) - penTop);
   addBox3D(roomGroup, 10, 94, 34, -5, 47, R.d - 17, matWall);
   addRoundedMesh(roomGroup, 12.5, 2.2, 36.5, -5, 95, R.d - 17, matOak, 0.6, 0.3);
-  const penLen = Math.max(8, (R.d - 34) - penTop);
   addBox3D(roomGroup, 6, 42, penLen, -3, 21, penTop + penLen / 2, matWall);
   addRoundedMesh(roomGroup, 29, 2, penLen + 4, -18, 36, penTop + penLen / 2, new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.28, metalness: 0.08 }), 1.2, 0.4);
   addBox3D(roomGroup, 24, 35, penLen, -18, 17.5, penTop + penLen / 2, matOak);
@@ -1896,10 +1784,7 @@ function build3DRoom() {
 
   const matDarkWood = new THREE.MeshStandardMaterial({ color: 0x4b3323, bumpMap: pbrTex.oakBump, bumpScale: 0.25, roughness: 0.38 });
   addRoundedMesh(roomGroup, 54, 2.2, 38, -56, 30, 53, matDarkWood, 2.5, 0.6);
-  [[-78,38],[-34,38],[-78,68],[-34,68]].forEach(([lx,lz]) => {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.1, 29, 10), matDarkWood);
-    leg.position.set(lx, 14.5, lz); leg.castShadow = true; roomGroup.add(leg);
-  });
+  [[-78,38],[-34,38],[-78,68],[-34,68]].forEach(([lx,lz]) => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.1, 29, 10), matDarkWood); leg.position.set(lx, 14.5, lz); leg.castShadow = true; roomGroup.add(leg); });
   [[-70, 28, 0], [-42, 28, 0], [-70, 78, Math.PI], [-42, 78, Math.PI]].forEach(([cx, cz, cr]) => {
     const ch = new THREE.Group(); ch.position.set(cx, 0, cz); ch.rotation.y = cr;
     addRoundedMesh(ch, 17, 2.5, 17, 0, 18, 0, matDarkWood, 1.5, 0.4);
@@ -1908,249 +1793,282 @@ function build3DRoom() {
     roomGroup.add(ch);
   });
 
-  // 9. VAULTED CEILING + PROCEDURAL INSTANCED EMISSIVE RECESSED CANS + STAIR CHANDELIER
+  // 9. ONE-SIDED DOWNWARD-FACING VAULTED CEILING (Invisible from above, visible from inside!)
   const ridgeZ = R.d * 0.65;
   const nSlopeLen = Math.hypot(ridgeZ, PEAK - H), nSlopeAng = Math.atan2(PEAK - H, ridgeZ);
   const nCeil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 114, nSlopeLen), matCeiling);
-  nCeil.position.set((R.w - 114) / 2, (H + PEAK) / 2, ridgeZ / 2);
-  nCeil.rotation.x = Math.PI / 2 - nSlopeAng;
-  ceilingGroup.add(nCeil);
+  nCeil.position.set((R.w - 114) / 2, (H + PEAK) / 2, ridgeZ / 2); nCeil.rotation.x = Math.PI / 2 - nSlopeAng; ceilingGroup.add(nCeil);
 
-  const sSpan = R.d - ridgeZ;
-  const sSlopeLen = Math.hypot(sSpan, PEAK - H), sSlopeAng = Math.atan2(PEAK - H, sSpan);
+  const sSpan = R.d - ridgeZ, sSlopeLen = Math.hypot(sSpan, PEAK - H), sSlopeAng = Math.atan2(PEAK - H, sSpan);
   const sCeil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 114, sSlopeLen), matCeiling);
-  sCeil.position.set((R.w - 114) / 2, (H + PEAK) / 2, ridgeZ + sSpan / 2);
-  sCeil.rotation.x = Math.PI / 2 + sSlopeAng;
-  ceilingGroup.add(sCeil);
+  sCeil.position.set((R.w - 114) / 2, (H + PEAK) / 2, ridgeZ + sSpan / 2); sCeil.rotation.x = Math.PI / 2 + sSlopeAng; ceilingGroup.add(sCeil);
 
   const flatCeil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 114, R.walk + R.entryD), matCeiling);
-  flatCeil.rotation.x = Math.PI / 2;
-  flatCeil.position.set((R.w - 114) / 2, H, R.d + (R.walk + R.entryD) / 2);
-  ceilingGroup.add(flatCeil);
+  flatCeil.rotation.x = Math.PI / 2; flatCeil.position.set((R.w - 114) / 2, H, R.d + (R.walk + R.entryD) / 2); ceilingGroup.add(flatCeil);
 
-  const canGeo = new THREE.CylinderGeometry(3.5, 3.5, 0.8, 16);
   const canMat = new THREE.MeshStandardMaterial({ color: 0xfff8eb, emissive: 0xffefd0, emissiveIntensity: 2.2, roughness: 0.2 });
-  const canCoords = [
-    [40, 38], [104, 38], [160, 48], [40, 124], [104, 124], [165, 124],
-    [-40, 42], [-80, 130], [-25, 145], [entryX0 + 36, walkY1 + 40]
-  ];
-  const canInst = new THREE.InstancedMesh(canGeo, canMat, canCoords.length);
+  const canCoords = [[40,38],[104,38],[160,48],[40,124],[104,124],[165,124],[-40,42],[-80,130],[-25,145],[entryX0+36,walkY1+40]];
+  const canInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(3.5, 3.5, 0.8, 16), canMat, canCoords.length);
   canCoords.forEach(([cx, cz], idx) => {
     let cy = H - 0.5, rx = 0;
     if (cz < R.d) {
       if (cz <= ridgeZ) { cy = H + (PEAK - H) * (cz / ridgeZ) - 0.6; rx = -nSlopeAng; }
       else { cy = H + (PEAK - H) * ((R.d - cz) / sSpan) - 0.6; rx = sSlopeAng; }
     }
-    dummy.position.set(cx, cy, cz); dummy.rotation.set(rx, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
-    canInst.setMatrixAt(idx, dummy.matrix);
+    dummy.position.set(cx, cy, cz); dummy.rotation.set(rx, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); canInst.setMatrixAt(idx, dummy.matrix);
   });
-  canInst.instanceMatrix.needsUpdate = true;
-  ceilingGroup.add(canInst);
+  canInst.instanceMatrix.needsUpdate = true; ceilingGroup.add(canInst);
 
-  const chandGrp = new THREE.Group();
-  chandGrp.position.set(stairX0 + stairW / 2, H - 22, walkY1 + 46);
+  const chandGrp = new THREE.Group(); chandGrp.position.set(stairX0 + stairW / 2, H - 22, walkY1 + 46);
   addBox3D(chandGrp, 1, 22, 1, 0, 11, 0, matBrushedMetal, false, false);
   const shadeEmMat = new THREE.MeshStandardMaterial({ color: 0xfff4df, emissive: 0xffd79a, emissiveIntensity: 1.8, roughness: 0.3 });
-  for (let a = 0; a < 5; a++) {
-    const ang = (a / 5) * Math.PI * 2;
-    const sh = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 1.6, 4.5, 12), shadeEmMat);
-    sh.position.set(Math.cos(ang) * 9, 0, Math.sin(ang) * 9);
-    chandGrp.add(sh);
-  }
-  lightChandelier = new THREE.PointLight(0xffdfb0, 0.85, 180, 1.8);
-  chandGrp.add(lightChandelier);
-  ceilingGroup.add(chandGrp);
+  for (let a = 0; a < 5; a++) { const ang = (a / 5) * Math.PI * 2; const sh = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 1.6, 4.5, 12), shadeEmMat); sh.position.set(Math.cos(ang) * 9, 0, Math.sin(ang) * 9); chandGrp.add(sh); }
+  lightChandelier = new THREE.PointLight(0xffdfb0, 0.85, 180, 1.8); chandGrp.add(lightChandelier); ceilingGroup.add(chandGrp);
 
   ceilingGroup.visible = state.showCeiling;
   applyLightingMode();
   updateWallCutaways();
 }
 
+// Smart Cutaway: hides any outer wall sitting between an outside camera and the room!
 function updateWallCutaways() {
   if (!camera || !wallCutaways.north) return;
-  if (state.showCeiling) {
-    wallCutaways.north.visible = true; wallCutaways.south.visible = true;
-    wallCutaways.east.visible = true;  wallCutaways.west.visible = true;
+  const R = state.room, cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+  const walkY1 = R.d + R.walk, entryY1 = walkY1 + R.entryD;
+  // Determine if camera is strictly inside the interior envelope (below roof)
+  const isInside = cy < 92 && cx > -110 && cx < R.w - 4 && cz > 4 && cz < entryY1 - 6;
+  if (isInside) {
+    wallCutaways.north.visible = true;
+    wallCutaways.south.visible = true;
+    wallCutaways.east.visible  = true;
+    wallCutaways.west.visible  = true;
     return;
   }
-  const R = state.room;
-  const cx = camera.position.x, cz = camera.position.z;
-  wallCutaways.south.visible = cz < R.d + 40;
-  wallCutaways.north.visible = cz > 10;
-  wallCutaways.west.visible  = cx > 10;
-  wallCutaways.east.visible  = cx < R.w - 10;
+  // Outside / Dollhouse / High orbit: hide near walls that would block line of sight!
+  wallCutaways.south.visible = cz < walkY1 - 10;
+  wallCutaways.north.visible = cz > 25;
+  wallCutaways.west.visible  = cx > 15;
+  wallCutaways.east.visible  = cx < R.w - 15;
 }
 
-/* ---------- 6. SCULPTED REALISTIC FURNITURE BUILDER ---------- */
+/* ---------- 6. SCULPTED FURNITURE BUILDER: PADDED/PLUSH vs CONTEMPORARY ---------- */
 function buildFurnitureMesh3D(item) {
   const g = new THREE.Group();
   g.userData.furnId = item.id;
   const w = item.w, d = item.d, h = item.h || 34;
   const isSel = item.id === state.selectedId;
+  const isPlush = item.style !== 'contemporary';
+  const matType = item.mat === 'fabric' ? 'soft-fabric' : (item.mat || 'soft-fabric');
+  const isRug = item.type === 'rug';
 
-  const isLeather = item.mat === 'leather', isWood = item.mat === 'wood', isRug = item.mat === 'rug';
-  const baseMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(item.color || '#5b6675'),
-    bumpMap: isLeather ? pbrTex.leatherBump : isWood ? pbrTex.oakBump : pbrTex.fabricBump,
-    bumpScale: isLeather ? 0.22 : isWood ? 0.28 : 0.32,
-    roughness: isLeather ? 0.36 : isWood ? 0.42 : 0.88,
-    metalness: isLeather ? 0.08 : isWood ? 0.04 : 0.01
-  });
-  const cushionMat = baseMat.clone();
-  cushionMat.color = new THREE.Color(item.color || '#5b6675').offsetHSL(0, 0.01, 0.03);
-  const darkLegMat = new THREE.MeshStandardMaterial({ color: 0x261a12, roughness: 0.45, metalness: 0.08 });
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xc5a25d, roughness: 0.25, metalness: 0.85 });
+  const baseMat    = makeFurniturePBRMaterial(item.color, matType, 0);
+  const cushionMat = makeFurniturePBRMaterial(item.color, matType, 0.025);
+  const seamMat    = makeFurniturePBRMaterial(item.color, matType, -0.055);
+  const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x3a2416, bumpMap: pbrTex.oakBump, bumpScale: 0.22, roughness: 0.42 });
+  const brassMat   = new THREE.MeshStandardMaterial({ color: 0xc5a25d, roughness: 0.25, metalness: 0.85 });
 
   if (!isRug) {
-    const sh = new THREE.Mesh(
-      new THREE.PlaneGeometry(w * 1.16, d * 1.16),
-      new THREE.MeshBasicMaterial({ map: pbrTex.contactShadowTex, transparent: true, depthWrite: false })
-    );
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.15, d * 1.15), new THREE.MeshBasicMaterial({ map: pbrTex.contactShadowTex, transparent: true, depthWrite: false }));
     sh.rotation.x = -Math.PI / 2; sh.position.y = 0.28; g.add(sh);
   }
 
   const addFeet = (fx, fz, legH = 4) => {
+    const topR = isPlush ? 1.6 : 1.1, botR = isPlush ? 1.2 : 0.75;
     [[-fx,-fz],[fx,-fz],[-fx,fz],[fx,fz]].forEach(([px, pz]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.0, legH, 10), darkLegMat);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(topR, botR, legH, 10), darkWoodMat);
       leg.position.set(px, legH / 2, pz); leg.castShadow = true; g.add(leg);
     });
   };
 
+  // Sculpted segmented cushion builder supporting BOTH Padded/Plush & Contemporary!
   const addCushionRow = (cx, cz, spanW, seatD, seatTopY, backH, count) => {
-    const cw = (spanW - (count - 1) * 0.8) / count;
+    const gap = isPlush ? 0.5 : 1.1;
+    const cw = (spanW - (count - 1) * gap) / count;
     for (let i = 0; i < count; i++) {
-      const ox = cx - spanW / 2 + cw / 2 + i * (cw + 0.8);
-      addRoundedMesh(g, cw - 0.6, 7.2, seatD, ox, seatTopY - 3.2, cz, cushionMat, 2.6, 1.6);
-      const bk = addRoundedMesh(g, cw - 0.8, backH, 9.5, ox, seatTopY + backH / 2 - 2.2, cz - seatD / 2 + 4.5, cushionMat, 2.8, 1.8);
-      bk.rotation.x = -0.15;
+      const ox = cx - spanW / 2 + cw / 2 + i * (cw + gap);
+      if (isPlush) {
+        // Deep overstuffed pub-style seat + split lumbar/headrest lobes
+        addRoundedMesh(g, cw - 0.3, 8.4, seatD + 1.2, ox, seatTopY - 3.6, cz + 0.5, cushionMat, 3.6, 2.4);
+        const lowBk = addRoundedMesh(g, cw - 0.5, backH * 0.54, 11.2, ox, seatTopY + backH * 0.24, cz - seatD / 2 + 5.2, cushionMat, 4.0, 2.6);
+        lowBk.rotation.x = -0.17;
+        const hiBk = addRoundedMesh(g, cw - 0.8, backH * 0.56, 11.5, ox, seatTopY + backH * 0.72, cz - seatD / 2 + 3.6, cushionMat, 4.2, 2.8);
+        hiBk.rotation.x = -0.12;
+      } else {
+        // Tailored contemporary taut seat + crisp clean single-seam back
+        addRoundedMesh(g, cw - 0.7, 6.2, seatD - 0.5, ox, seatTopY - 3.0, cz, cushionMat, 1.4, 0.7);
+        const bk = addRoundedMesh(g, cw - 0.9, backH, 7.6, ox, seatTopY + backH / 2 - 2.0, cz - seatD / 2 + 4.0, cushionMat, 1.6, 0.8);
+        bk.rotation.x = -0.12;
+      }
     }
   };
 
   if (isRug) {
-    addRoundedMesh(g, w, 0.8, d, 0, 0.4, 0, baseMat, 1.5, 0.2, false, true);
-    const borderCol = new THREE.Color(item.color).offsetHSL(0, 0, 0.14);
-    const bLine = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w - 8, 0.2, d - 8)), new THREE.LineBasicMaterial({ color: borderCol }));
+    addRoundedMesh(g, w, 0.8, d, 0, 0.4, 0, baseMat, 1.2, 0.2, false, true);
+    const bLine = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w - 8, 0.2, d - 8)), new THREE.LineBasicMaterial({ color: new THREE.Color(item.color).offsetHSL(0, 0, 0.14) }));
     bLine.position.y = 0.85; g.add(bLine);
   } else if (item.type === 'coffee-table' || item.type === 'end-table') {
-    addRoundedMesh(g, w, 2.2, d, 0, h - 1.1, 0, baseMat, 1.8, 0.6);
-    addRoundedMesh(g, w - 5, 1.4, d - 5, 0, 5.5, 0, baseMat, 1.2, 0.4);
+    addRoundedMesh(g, w, 2.2, d, 0, h - 1.1, 0, baseMat, 1.6, 0.5);
+    addRoundedMesh(g, w - 5, 1.4, d - 5, 0, 5.5, 0, baseMat, 1.0, 0.35);
     const lx = w / 2 - 2.8, lz = d / 2 - 2.8;
-    [[-lx,-lz],[lx,-lz],[-lx,lz],[lx,lz]].forEach(([px, pz]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 0.95, h - 2, 12), baseMat);
-      leg.position.set(px, (h - 2) / 2, pz); leg.castShadow = true; g.add(leg);
-    });
+    [[-lx,-lz],[lx,-lz],[-lx,lz],[lx,lz]].forEach(([px, pz]) => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 0.95, h - 2, 12), baseMat); leg.position.set(px, (h - 2) / 2, pz); leg.castShadow = true; g.add(leg); });
     if (item.hasLamp) {
-      const gourdPts = [
-        new THREE.Vector2(0, 0), new THREE.Vector2(3.6, 0), new THREE.Vector2(4.6, 3),
-        new THREE.Vector2(3.2, 6.5), new THREE.Vector2(4.0, 9.5), new THREE.Vector2(1.8, 12.5), new THREE.Vector2(1.2, 14)
-      ];
+      const gourdPts = [new THREE.Vector2(0,0),new THREE.Vector2(3.6,0),new THREE.Vector2(4.6,3),new THREE.Vector2(3.2,6.5),new THREE.Vector2(4.0,9.5),new THREE.Vector2(1.8,12.5),new THREE.Vector2(1.2,14)];
       const lampBase = new THREE.Mesh(new THREE.LatheGeometry(gourdPts, 18), new THREE.MeshStandardMaterial({ color: 0xa28f78, roughness: 0.22, metalness: 0.15 }));
       lampBase.position.set(0, h, 0); lampBase.castShadow = true; g.add(lampBase);
-      const shadeMat = new THREE.MeshStandardMaterial({
-        color: 0xfff7e8, emissive: 0xffcf82, emissiveIntensity: state.eveningMode ? 2.4 : 0.75, roughness: 0.75, side: THREE.DoubleSide
-      });
-      const shade = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 7.6, 10.5, 20, 1, true), shadeMat);
+      const shade = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 7.6, 10.5, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xfff7e8, emissive: 0xffcf82, emissiveIntensity: state.eveningMode ? 2.4 : 0.75, roughness: 0.75, side: THREE.DoubleSide }));
       shade.position.set(0, h + 17, 0); g.add(shade);
-      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 10), brassMat);
-      finial.position.set(0, h + 23, 0); g.add(finial);
-      const lLight = new THREE.PointLight(0xffd28e, state.eveningMode ? 1.25 : 0.45, 130, 1.8);
-      lLight.position.set(0, h + 16, 0); g.add(lLight);
-      lampPointLights.push(lLight);
+      const finial = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 10), brassMat); finial.position.set(0, h + 23, 0); g.add(finial);
+      const lLight = new THREE.PointLight(0xffd28e, state.eveningMode ? 1.25 : 0.45, 130, 1.8); lLight.position.set(0, h + 16, 0); g.add(lLight); lampPointLights.push(lLight);
     }
   } else if (item.type === 'console') {
-    addRoundedMesh(g, w, h - 3.5, d, 0, (h - 3.5) / 2 + 2.5, 0, baseMat, 1.2, 0.5);
-    addRoundedMesh(g, w + 2, 1.8, d + 1.5, 0, h - 0.8, 0, baseMat, 1.0, 0.4);
+    addRoundedMesh(g, w, h - 3.5, d, 0, (h - 3.5) / 2 + 2.5, 0, baseMat, 1.0, 0.4);
+    addRoundedMesh(g, w + 2, 1.8, d + 1.5, 0, h - 0.8, 0, baseMat, 0.9, 0.35);
     addFeet(w / 2 - 4, d / 2 - 3, 2.8);
     const doorGlass = new THREE.MeshPhysicalMaterial({ color: 0x162030, roughness: 0.12, metalness: 0.2, transparent: true, opacity: 0.72 });
     const doors = w > 52 ? 3 : 2, dw = (w - 6) / doors;
     for (let i = 0; i < doors; i++) {
       const dx = -w / 2 + 3 + dw / 2 + i * dw;
       addBox3D(g, dw - 2, h * 0.68, 0.8, dx, h * 0.5, d / 2 + 0.1, doorGlass, false, false);
-      const pull = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.2, 8), brassMat);
-      pull.position.set(dx + (i % 2 === 0 ? dw * 0.34 : -dw * 0.34), h * 0.54, d / 2 + 0.9);
-      g.add(pull);
+      const pull = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.2, 8), brassMat); pull.position.set(dx + (i % 2 === 0 ? dw * 0.34 : -dw * 0.34), h * 0.54, d / 2 + 0.9); g.add(pull);
     }
   } else if (item.type === 'ottoman') {
-    addRoundedMesh(g, w, h - 8.5, d, 0, (h - 8.5) / 2 + 3.5, 0, baseMat, 2.2, 0.8);
-    addRoundedMesh(g, w + 0.8, 5.5, d + 0.8, 0, h - 2.6, 0, cushionMat, 2.8, 1.5);
+    addRoundedMesh(g, w, h - 8, d, 0, (h - 8) / 2 + 3.5, 0, baseMat, isPlush ? 2.8 : 1.0, isPlush ? 1.1 : 0.4);
+    addRoundedMesh(g, w + (isPlush ? 1.2 : 0), isPlush ? 6.2 : 4.6, d + (isPlush ? 1.2 : 0), 0, h - 2.6, 0, cushionMat, isPlush ? 3.5 : 1.2, isPlush ? 2.0 : 0.5);
     addFeet(w / 2 - 4, d / 2 - 4, 3.5);
-    const btnInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.65, 8, 8), darkLegMat, 6);
-    const bdum = new THREE.Object3D(); let bi = 0;
-    for (let r = -1; r <= 1; r += 2) {
-      for (let c = -1; c <= 1; c++) {
-        bdum.position.set(c * w * 0.24, h + 0.15, r * d * 0.2); bdum.updateMatrix(); btnInst.setMatrixAt(bi++, bdum.matrix);
-      }
+    if (isPlush) {
+      const btnInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.7, 8, 8), seamMat, 6);
+      const bdum = new THREE.Object3D(); let bi = 0;
+      for (let r = -1; r <= 1; r += 2) for (let c = -1; c <= 1; c++) { bdum.position.set(c * w * 0.24, h + 0.15, r * d * 0.2); bdum.updateMatrix(); btnInst.setMatrixAt(bi++, bdum.matrix); }
+      btnInst.instanceMatrix.needsUpdate = true; g.add(btnInst);
     }
-    btnInst.instanceMatrix.needsUpdate = true; g.add(btnInst);
+  } else if (item.type === 'recliner') {
+    // DIRECTLY MODELED FROM USER SCREENSHOT:
+    // Contemporary = La-Z-Boy Finley (sleek sloped track arms, smooth taut cushion, single horizontal seam, wood handle)
+    // Padded/Plush = La-Z-Boy Morrison (pillow-top arms, deep triple-channeled chaise seat, tufted pub back + headrest)
+    if (isPlush) {
+      // Rocker wooden rail base peeking at bottom
+      addBox3D(g, 2.2, 2.2, d - 6, -w / 2 + 3.5, 1.1, 0, darkWoodMat);
+      addBox3D(g, 2.2, 2.2, d - 6,  w / 2 - 3.5, 1.1, 0, darkWoodMat);
+      // Lower chassis
+      addRoundedMesh(g, w - 3, 10, d - 4, 0, 7.5, -1, baseMat, 3.0, 1.5);
+      // Triple-channeled sculpted chaise seat & waterfall footrest
+      const seatW = w - 13.5, chW = (seatW - 1.2) / 3;
+      for (let i = -1; i <= 1; i++) {
+        addRoundedMesh(g, chW, 7.8, d * 0.56, i * (chW + 0.6), 16.2, 3.0, cushionMat, 2.8, 1.9);
+        // Sculpted padded footrest apron channels
+        addRoundedMesh(g, chW, 10.5, 5.2, i * (chW + 0.6), 9.0, d / 2 - 2.6, cushionMat, 2.2, 1.5);
+      }
+      // Deeply Tufted Pub-Style Backrest (3 vertical lobes lower + plush pillow headrest upper)
+      for (let i = -1; i <= 1; i++) {
+        const lobe = addRoundedMesh(g, chW + 0.4, 12.5, 9.5, i * (chW + 0.4), 24.5, -d / 2 + 8.5, cushionMat, 3.2, 2.2);
+        lobe.rotation.x = -0.19;
+      }
+      const headRest = addRoundedMesh(g, seatW + 2.5, 13.0, 11.2, 0, 35.0, -d / 2 + 6.2, cushionMat, 4.4, 3.0);
+      headRest.rotation.x = -0.14;
+      // Thick Pillow-Top Arms (base + overstuffed pillow bolster curving outward)
+      [-1, 1].forEach(side => {
+        const ax = side * (w / 2 - 4.4);
+        addRoundedMesh(g, 7.2, 14.5, d - 5, ax, 11.5, 0, baseMat, 2.2, 1.0);
+        const pad = addRoundedMesh(g, 9.4, 6.2, d - 3.5, ax + side * 0.8, 20.5, 0.5, cushionMat, 3.4, 2.2);
+        pad.rotation.z = -side * 0.14;
+      });
+      // Power recline chrome/black switch plate on right arm
+      addBox3D(g, 0.8, 3.2, 2.0, w / 2 + 0.2, 15.5, 4, new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.2 }), false, false);
+    } else {
+      // CONTEMPORARY (Finley Swivel Gliding Recliner style)
+      // Clean tailored base & footrest apron
+      addRoundedMesh(g, w - 3, 12, d - 3, 0, 7.2, 0, baseMat, 1.4, 0.6);
+      // Taut, clean boxed seat cushion
+      addRoundedMesh(g, w - 10.5, 6.8, d * 0.58, 0, 16.4, 2.5, cushionMat, 1.8, 0.9);
+      // Clean tailored footrest panel with single horizontal welt seam
+      addRoundedMesh(g, w - 10.5, 9.5, 4.0, 0, 8.2, d / 2 - 2.0, cushionMat, 1.2, 0.6);
+      addBox3D(g, w - 11.5, 0.45, 0.5, 0, 11.5, d / 2 + 0.1, seamMat, false, false);
+      // Crisp Smooth 2-Tier Contemporary Backrest with clean horizontal seam (no puffy vertical channels!)
+      const bkLow = addRoundedMesh(g, w - 9.5, 13.5, 7.4, 0, 24.5, -d / 2 + 7.2, cushionMat, 1.6, 0.85);
+      bkLow.rotation.x = -0.15;
+      const bkTop = addRoundedMesh(g, w - 9.5, 11.5, 7.2, 0, 35.8, -d / 2 + 5.4, cushionMat, 1.8, 0.95);
+      bkTop.rotation.x = -0.13;
+      // Sleek Slim Sloped Track Arms (no pillow overhang!)
+      [-1, 1].forEach(side => {
+        const ax = side * (w / 2 - 2.8);
+        addRoundedMesh(g, 5.4, 19.5, d - 3.5, ax, 12.2, 0.4, baseMat, 1.4, 0.75);
+      });
+      // Classic La-Z-Boy sculpted wood recline handle on right side
+      const hdl = addRoundedMesh(g, 1.0, 1.8, 6.5, w / 2 + 0.6, 11.5, 4.0, darkWoodMat, 0.4, 0.2, false, false);
+      hdl.rotation.x = 0.22;
+    }
   } else if (item.type === 'l-sectional-l' || item.type === 'l-sectional-r') {
     const cw = Math.min(item.chaiseW || 38, w * 0.5), bd = Math.min(item.bodyD || 38, d * 0.65);
     const seatH = 18.5, backH = Math.max(12, h - seatH + 2), isL = item.type === 'l-sectional-l';
-    addRoundedMesh(g, w, 9, bd, 0, 7.5, -d / 2 + bd / 2, baseMat, 2.0, 0.8);
-    addRoundedMesh(g, w, h - 9, 7.5, 0, 9 + (h - 9) / 2, -d / 2 + 3.8, baseMat, 2.0, 0.9);
+    const armW = isPlush ? 8.2 : 5.4;
+    addRoundedMesh(g, w, 9, bd, 0, 7.5, -d / 2 + bd / 2, baseMat, isPlush ? 2.2 : 1.0, isPlush ? 0.9 : 0.4);
+    addRoundedMesh(g, w, h - 9, 7.2, 0, 9 + (h - 9) / 2, -d / 2 + 3.6, baseMat, isPlush ? 2.2 : 1.0, isPlush ? 0.9 : 0.4);
     const cx = isL ? (-w / 2 + cw / 2) : (w / 2 - cw / 2), cLen = d - bd;
-    addRoundedMesh(g, cw, 9, cLen + 2, cx, 7.5, -d / 2 + bd + cLen / 2 - 1, baseMat, 2.0, 0.8);
-    addRoundedMesh(g, cw - 5, 7.2, cLen + bd - 9, cx + (isL ? 2 : -2), seatH - 3.2, 3.5, cushionMat, 2.8, 1.6);
-    const mainSpan = w - cw - 8, mainCx = isL ? (cw / 2 - 2) : (-cw / 2 + 2);
+    addRoundedMesh(g, cw, 9, cLen + 2, cx, 7.5, -d / 2 + bd + cLen / 2 - 1, baseMat, isPlush ? 2.2 : 1.0, isPlush ? 0.9 : 0.4);
+    addRoundedMesh(g, cw - armW * 0.65, isPlush ? 8.0 : 6.2, cLen + bd - 9, cx + (isL ? 1.8 : -1.8), seatH - 3.2, 3.5, cushionMat, isPlush ? 3.2 : 1.4, isPlush ? 2.0 : 0.7);
+    const mainSpan = w - cw - armW, mainCx = isL ? (cw / 2 - 1.5) : (-cw / 2 + 1.5);
     addCushionRow(mainCx, -d / 2 + bd / 2 + 2.5, mainSpan, bd - 9, seatH, backH, Math.max(2, Math.round(mainSpan / 28)));
-    const cbk = addRoundedMesh(g, cw - 6, backH, 9.5, cx + (isL ? 2 : -2), seatH + backH / 2 - 2.2, -d / 2 + 9.5, cushionMat, 2.8, 1.8);
-    cbk.rotation.x = -0.15;
-    addRoundedMesh(g, 7.5, 13, bd - 2, isL ? (w / 2 - 4) : (-w / 2 + 4), 18.5, -d / 2 + bd / 2, baseMat, 2.4, 1.2);
-    addRoundedMesh(g, 7.5, 13, d * 0.62, isL ? (-w / 2 + 4) : (w / 2 - 4), 18.5, -d / 2 + d * 0.31, baseMat, 2.4, 1.2);
+    const cbk = addRoundedMesh(g, cw - armW * 0.75, backH, isPlush ? 10.5 : 7.6, cx + (isL ? 1.8 : -1.8), seatH + backH / 2 - 2.2, -d / 2 + 9.2, cushionMat, isPlush ? 3.6 : 1.5, isPlush ? 2.2 : 0.8);
+    cbk.rotation.x = -0.14;
+    // Arms: pillow-top vs slim track
+    addRoundedMesh(g, armW, isPlush ? 14 : 16, bd - 2, isL ? (w / 2 - armW / 2) : (-w / 2 + armW / 2), isPlush ? 18 : 16.5, -d / 2 + bd / 2, baseMat, isPlush ? 2.8 : 1.1, isPlush ? 1.4 : 0.5);
+    addRoundedMesh(g, armW, isPlush ? 14 : 16, d * 0.62, isL ? (-w / 2 + armW / 2) : (w / 2 - armW / 2), isPlush ? 18 : 16.5, -d / 2 + d * 0.31, baseMat, isPlush ? 2.8 : 1.1, isPlush ? 1.4 : 0.5);
     addFeet(w / 2 - 5, d / 2 - 5, 3.2);
   } else if (item.type === 'u-sectional') {
     const cw = Math.min(item.chaiseW || 36, w * 0.34), bd = Math.min(item.bodyD || 38, d * 0.6);
-    const seatH = 18.5, backH = Math.max(12, h - seatH + 2), cLen = d - bd;
-    addRoundedMesh(g, w, 9, bd, 0, 7.5, -d / 2 + bd / 2, baseMat, 2.0, 0.8);
-    addRoundedMesh(g, w, h - 9, 7.5, 0, 9 + (h - 9) / 2, -d / 2 + 3.8, baseMat, 2.0, 0.9);
+    const seatH = 18.5, backH = Math.max(12, h - seatH + 2), cLen = d - bd, armW = isPlush ? 7.6 : 5.2;
+    addRoundedMesh(g, w, 9, bd, 0, 7.5, -d / 2 + bd / 2, baseMat, isPlush ? 2.2 : 1.0, isPlush ? 0.9 : 0.4);
+    addRoundedMesh(g, w, h - 9, 7.2, 0, 9 + (h - 9) / 2, -d / 2 + 3.6, baseMat, isPlush ? 2.2 : 1.0, isPlush ? 0.9 : 0.4);
     [-w / 2 + cw / 2, w / 2 - cw / 2].forEach((cx, sideIdx) => {
-      addRoundedMesh(g, cw, 9, cLen + 2, cx, 7.5, -d / 2 + bd + cLen / 2 - 1, baseMat, 2.0, 0.8);
-      addRoundedMesh(g, cw - 5, 7.2, d - 10, cx + (sideIdx === 0 ? 2 : -2), seatH - 3.2, 3.5, cushionMat, 2.8, 1.6);
-      const cbk = addRoundedMesh(g, cw - 6, backH, 9.5, cx + (sideIdx === 0 ? 2 : -2), seatH + backH / 2 - 2.2, -d / 2 + 9.5, cushionMat, 2.8, 1.8);
-      cbk.rotation.x = -0.15;
+      addRoundedMesh(g, cw, 9, cLen + 2, cx, 7.5, -d / 2 + bd + cLen / 2 - 1, baseMat, isPlush ? 2.2 : 1.0, isPlush ? 0.9 : 0.4);
+      addRoundedMesh(g, cw - armW * 0.65, isPlush ? 8.0 : 6.2, d - 10, cx + (sideIdx === 0 ? 1.8 : -1.8), seatH - 3.2, 3.5, cushionMat, isPlush ? 3.2 : 1.4, isPlush ? 2.0 : 0.7);
+      const cbk = addRoundedMesh(g, cw - armW * 0.75, backH, isPlush ? 10.5 : 7.6, cx + (sideIdx === 0 ? 1.8 : -1.8), seatH + backH / 2 - 2.2, -d / 2 + 9.2, cushionMat, isPlush ? 3.6 : 1.5, isPlush ? 2.2 : 0.8);
+      cbk.rotation.x = -0.14;
     });
     addCushionRow(0, -d / 2 + bd / 2 + 2.5, w - cw * 2 - 2, bd - 9, seatH, backH, 2);
-    addRoundedMesh(g, 7, 13, d * 0.62, -w / 2 + 3.5, 18.5, -d / 2 + d * 0.31, baseMat, 2.2, 1.1);
-    addRoundedMesh(g, 7, 13, d * 0.62,  w / 2 - 3.5, 18.5, -d / 2 + d * 0.31, baseMat, 2.2, 1.1);
+    addRoundedMesh(g, armW, isPlush ? 14 : 16, d * 0.62, -w / 2 + armW / 2, isPlush ? 18 : 16.5, -d / 2 + d * 0.31, baseMat, isPlush ? 2.6 : 1.1, isPlush ? 1.3 : 0.5);
+    addRoundedMesh(g, armW, isPlush ? 14 : 16, d * 0.62,  w / 2 - armW / 2, isPlush ? 18 : 16.5, -d / 2 + d * 0.31, baseMat, isPlush ? 2.6 : 1.1, isPlush ? 1.3 : 0.5);
     addFeet(w / 2 - 5, d / 2 - 5, 3.2);
   } else if (item.type === 'swivel') {
-    const baseCyl = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.38, w * 0.42, 3.5, 24), darkLegMat);
-    baseCyl.position.y = 1.75; g.add(baseCyl);
-    const seatCyl = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.46, w * 0.44, 14, 24), baseMat);
-    seatCyl.position.y = 10.5; seatCyl.castShadow = true; seatCyl.receiveShadow = true; g.add(seatCyl);
-    const barrelGeo = new THREE.CylinderGeometry(w * 0.48, w * 0.45, h - 14, 24, 1, true, Math.PI * 0.62, Math.PI * 1.76);
+    const baseCyl = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.36, w * 0.40, 3.0, 24), darkWoodMat); baseCyl.position.y = 1.5; g.add(baseCyl);
+    const seatCyl = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.46, w * 0.44, 14, 24), baseMat); seatCyl.position.y = 10.0; seatCyl.castShadow = true; seatCyl.receiveShadow = true; g.add(seatCyl);
     const barrelMat = baseMat.clone(); barrelMat.side = THREE.DoubleSide;
-    const barrel = new THREE.Mesh(barrelGeo, barrelMat);
-    barrel.position.y = 14 + (h - 14) / 2; barrel.castShadow = true; g.add(barrel);
-    addRoundedMesh(g, w * 0.68, 6, d * 0.64, 0, 18.5, 2, cushionMat, 6, 1.8);
-  } else if (item.type === 'recliner') {
-    addRoundedMesh(g, w - 4, 11, d - 3, 0, 7.5, 1, baseMat, 3.2, 1.4);
-    addRoundedMesh(g, w - 13, 7.5, d - 12, 0, 16.5, 3, cushionMat, 3.8, 2.0);
-    const bkLow = addRoundedMesh(g, w - 12, 12, 10, 0, 24, -d / 2 + 8, cushionMat, 3.5, 2.2); bkLow.rotation.x = -0.18;
-    const bkTop = addRoundedMesh(g, w - 11, 12, 11, 0, 34, -d / 2 + 6, cushionMat, 4.0, 2.4); bkTop.rotation.x = -0.14;
-    [-w / 2 + 4.8, w / 2 - 4.8].forEach(ax => addRoundedMesh(g, 9.5, 15, d - 4, ax, 16, 0.5, baseMat, 3.6, 1.8));
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.48, w * 0.45, h - 13, 24, 1, true, Math.PI * 0.62, Math.PI * 1.76), barrelMat);
+    barrel.position.y = 13.5 + (h - 13) / 2; barrel.castShadow = true; g.add(barrel);
+    addRoundedMesh(g, w * 0.68, isPlush ? 7.5 : 5.5, d * 0.64, 0, 18.2, 2, cushionMat, isPlush ? 7 : 4, isPlush ? 2.4 : 0.9);
   } else {
-    const seatH = 18.5, backH = Math.max(13, h - seatH + 2), seats = item.type === 'loveseat' ? 2 : 3;
-    addRoundedMesh(g, w - 4, 9.5, d - 3, 0, 7.8, 0.5, baseMat, 2.4, 1.0);
-    addRoundedMesh(g, w - 8, h - 10, 7.5, 0, 10 + (h - 10) / 2, -d / 2 + 4, baseMat, 2.2, 1.0);
-    addCushionRow(0, 2.5, w - 17, d - 11, seatH, backH, seats);
-    [-w / 2 + 4.5, w / 2 - 4.5].forEach(ax => {
-      addRoundedMesh(g, 8.5, 14, d - 4, ax, 14.5, 0.5, baseMat, 2.2, 1.0);
-      const roll = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, d - 5, 16), cushionMat);
-      roll.rotation.x = Math.PI / 2; roll.position.set(ax, 22.5, 0.5); roll.castShadow = true; g.add(roll);
-    });
-    addFeet(w / 2 - 6, d / 2 - 5, 3.2);
+    // COUCH / SOFA / LOVESEAT: Padded/Plush (rolled pillow arms + tufted pub backs) vs Contemporary (slim track arms + taut clean cushions)
+    const seatH = 18.5, backH = Math.max(13, h - seatH + 2);
+    const seats = item.type === 'loveseat' || w < 74 ? 2 : 3;
+    const armW = isPlush ? 8.8 : 5.2;
+    addRoundedMesh(g, w - 3, isPlush ? 9.5 : 7.8, d - 3, 0, isPlush ? 7.8 : 8.2, 0.5, baseMat, isPlush ? 2.4 : 1.0, isPlush ? 1.1 : 0.4);
+    addRoundedMesh(g, w - armW * 1.4, h - 10, 7.2, 0, 10 + (h - 10) / 2, -d / 2 + 3.8, baseMat, isPlush ? 2.2 : 1.0, isPlush ? 1.0 : 0.4);
+    addCushionRow(0, 2.5, w - armW * 2 - 1.0, d - 10.5, seatH, backH, seats);
+
+    if (isPlush) {
+      [-w / 2 + armW / 2, w / 2 - armW / 2].forEach(ax => {
+        addRoundedMesh(g, armW - 0.5, 13.5, d - 4, ax, 14.0, 0.5, baseMat, 2.2, 1.0);
+        const roll = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, d - 4.5, 16), cushionMat);
+        roll.rotation.x = Math.PI / 2; roll.position.set(ax, 22.0, 0.5); roll.castShadow = true; g.add(roll);
+      });
+    } else {
+      [-w / 2 + armW / 2, w / 2 - armW / 2].forEach(ax => {
+        addRoundedMesh(g, armW, 19.0, d - 2.5, ax, 14.5, 0.3, baseMat, 1.0, 0.45);
+      });
+    }
+    addFeet(w / 2 - 5.5, d / 2 - 5, isPlush ? 3.2 : 4.8);
+
     if (item.pillows) {
       item.pillows.forEach((pcol, idx) => {
-        const pm = new THREE.MeshStandardMaterial({ color: pcol, bumpMap: pbrTex.fabricBump, bumpScale: 0.35, roughness: 0.92 });
-        const px = idx === 0 ? -w * 0.31 : w * 0.31;
-        const pil = addRoundedMesh(g, 13.5, 12.5, 4.5, px, seatH + 5.5, -d / 2 + 13.5, pm, 3.2, 1.8);
-        pil.rotation.y = idx === 0 ? 0.38 : -0.38; pil.rotation.z = idx === 0 ? 0.08 : -0.08;
+        const pm = makeFurniturePBRMaterial(pcol, 'soft-fabric', 0);
+        const px = idx === 0 ? -w * 0.29 : w * 0.29;
+        const pil = addRoundedMesh(g, 13, 12, 4.5, px, seatH + 5.5, -d / 2 + 13.5, pm, 3.0, 1.7);
+        pil.rotation.y = idx === 0 ? 0.36 : -0.36; pil.rotation.z = idx === 0 ? 0.08 : -0.08;
       });
     }
     if (item.hasThrow) {
-      const tMat = new THREE.MeshStandardMaterial({ color: 0xb84c27, bumpMap: pbrTex.fabricBump, bumpScale: 0.45, roughness: 0.95 });
-      const th = addRoundedMesh(g, 11, 16, 17, -w / 2 + 4.8, 17.5, 3, tMat, 2.8, 1.2);
-      th.rotation.z = 0.06;
+      const tMat = makeFurniturePBRMaterial('#b84c27', 'soft-fabric', 0);
+      const th = addRoundedMesh(g, 10.5, 15.5, 17, -w / 2 + armW / 2, 17.5, 3, tMat, 2.8, 1.2); th.rotation.z = 0.06;
     }
   }
 
@@ -2158,9 +2076,7 @@ function buildFurnitureMesh3D(item) {
     const ring = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 3, 1.4, d + 3)), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
     ring.position.y = 1.2; g.add(ring);
   }
-
-  g.position.set(item.x, 0, item.y);
-  g.rotation.y = -(item.rot || 0) * Math.PI / 180;
+  g.position.set(item.x, 0, item.y); g.rotation.y = -(item.rot || 0) * Math.PI / 180;
   return g;
 }
 
@@ -2170,7 +2086,6 @@ function sync3DFurniture() {
   furnMeshes.clear(); lampPointLights = [];
   state.furniture.forEach(item => { const mesh = buildFurnitureMesh3D(item); furnGroup.add(mesh); furnMeshes.set(item.id, mesh); });
 }
-
 function sync3DSingle(item) {
   const m = furnMeshes.get(item.id);
   if (!m) return sync3DFurniture();
@@ -2182,27 +2097,22 @@ function applyLightingMode() {
   if (state.eveningMode) {
     scene.background = new THREE.Color('#090d16');
     lightHemi.intensity = 0.28; lightSun.intensity = 0.18; lightRim.intensity = 0.14;
-    if (lightFire) lightFire.intensity = 2.4;
-    if (lightChandelier) lightChandelier.intensity = 1.4;
+    if (lightFire) lightFire.intensity = 2.45; if (lightChandelier) lightChandelier.intensity = 1.4;
     lampPointLights.forEach(l => l.intensity = 1.35);
   } else {
     scene.background = new THREE.Color('#131a26');
-    lightHemi.intensity = 0.80; lightSun.intensity = 1.35; lightRim.intensity = 0.34;
-    if (lightFire) lightFire.intensity = 1.1;
-    if (lightChandelier) lightChandelier.intensity = 0.65;
+    lightHemi.intensity = 0.80; lightSun.intensity = 1.38; lightRim.intensity = 0.36;
+    if (lightFire) lightFire.intensity = 1.15; if (lightChandelier) lightChandelier.intensity = 0.65;
     lampPointLights.forEach(l => l.intensity = 0.45);
   }
   document.getElementById('btn-light').textContent = state.eveningMode ? '🌙 Evening' : '☀ Daylight';
   applyColorGrade();
 }
-
 function updateCeilingBtn() {
-  const btn = document.getElementById('btn-ceil');
-  if (!btn) return;
+  const btn = document.getElementById('btn-ceil'); if (!btn) return;
   btn.textContent = state.showCeiling ? '⌂ Roof: ON' : '⌂ Roof: OFF';
   btn.classList.toggle('btn-active', !state.showCeiling);
 }
-
 function updateCameraFromCtrl() {
   if (!camera) return;
   const x = camCtrl.target.x + camCtrl.radius * Math.sin(camCtrl.phi) * Math.sin(camCtrl.theta);
@@ -2213,27 +2123,37 @@ function updateCameraFromCtrl() {
   updateWallCutaways();
 }
 
+// MATHEMATICALLY VERIFIED UNOBSTRUCTED CAMERA PRESETS (Exact Eye -> Target inside room!)
 function setCameraPreset(name) {
+  state.activeCam = name;
   const R = state.room, entryX0 = R.w - R.entryW, walkY1 = R.d + R.walk;
   document.querySelectorAll('.hud-bc .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.cam === name));
 
-  const presets = {
-    dollhouse: { theta: -0.64, phi: 0.86, radius: 345, tx: 86, ty: 26, tz: 108, ceil: false },
-    fireplace: { theta:  1.05, phi: 1.48, radius: 132, tx: 70, ty: 44, tz: 118, ceil: true },
-    entry:     { theta:  0.55, phi: 1.47, radius: 145, tx: 78, ty: 46, tz:  84, ceil: true },
-    tv:        { theta: -1.48, phi: 1.48, radius: 140, tx: R.w - 15, ty: 50, tz: 100, ceil: true },
-    dining:    { theta: -1.28, phi: 1.46, radius: 165, tx: 88, ty: 48, tz: 104, ceil: true },
-    foyer:     { theta:  0.04, phi: 1.46, radius: 105, tx: entryX0 + R.entryW / 2, ty: 46, tz: walkY1 + R.entryD - 10, ceil: true },
-    stairs:    { theta:  0.14, phi: 1.15, radius:  95, tx: entryX0 - 42, ty: 12, tz: walkY1 + 52, ceil: true }
+  const viewDefs = {
+    // High SW cutaway overview — Roof OFF, South & West walls auto-cutaway
+    dollhouse: { eye: [-115, 255, 345],               target: [84, 24, 114],                   ceil: false },
+    // Standing right in front of the NE fireplace looking SW across sofas & dining
+    fireplace: { eye: [R.w - 46, 56, 48],             target: [56, 36, 118],                   ceil: true  },
+    // Standing inside tiled Front Entry foyer looking NW across the whole Living Room
+    entry:     { eye: [entryX0 + R.entryW * 0.5, 56, walkY1 + 26], target: [76, 36, 76],       ceil: true  },
+    // Standing near West edge of carpet looking East at the 9' TV wall & NE fireplace
+    tv:        { eye: [24, 54, 96],                   target: [R.w - 4, 46, 98],               ceil: true  },
+    // Standing in the open Dining room north of the peninsula looking SE into Living Room
+    dining:    { eye: [-74, 56, 38],                  target: [128, 42, 92],                   ceil: true  },
+    // Standing at North edge of walkway looking straight South into Front Entry foyer & front door
+    foyer:     { eye: [entryX0 + R.entryW * 0.5, 56, R.d - 8], target: [entryX0 + R.entryW * 0.48, 42, walkY1 + R.entryD - 6], ceil: true },
+    // Standing at top of stairs on tiled walkway looking South down the carpeted U-turn stairwell
+    stairs:    { eye: [entryX0 - 22, 62, R.d + 36],   target: [entryX0 - 34, -14, walkY1 + 58], ceil: true }
   };
-  const p = presets[name] || presets.dollhouse;
-  state.showCeiling = p.ceil;
+  const def = viewDefs[name] || viewDefs.dollhouse;
+  const to = eyeTargetToCtrl(def.eye, def.target);
+  state.showCeiling = def.ceil;
   if (ceilingGroup) ceilingGroup.visible = state.showCeiling;
-  updateCeilingBtn(); updateWallCutaways();
+  updateCeilingBtn();
   camCtrl.anim = {
     t: 0,
     from: { theta: camCtrl.theta, phi: camCtrl.phi, radius: camCtrl.radius, tx: camCtrl.target.x, ty: camCtrl.target.y, tz: camCtrl.target.z },
-    to: p
+    to
   };
 }
 
@@ -2242,11 +2162,9 @@ function resize3D() {
   const rect = c3d.parentElement.getBoundingClientRect();
   if (rect.width < 10 || rect.height < 10) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(rect.width, rect.height, false);
+  renderer.setPixelRatio(dpr); renderer.setSize(rect.width, rect.height, false);
   if (postTarget) postTarget.setSize(Math.round(rect.width * dpr), Math.round(rect.height * dpr));
-  camera.aspect = rect.width / rect.height;
-  camera.updateProjectionMatrix();
+  camera.aspect = rect.width / rect.height; camera.updateProjectionMatrix();
 }
 
 function animate3D() {
@@ -2254,10 +2172,14 @@ function animate3D() {
   if (!renderer || !scene || !camera) return;
 
   if (camCtrl.anim) {
-    camCtrl.anim.t = Math.min(1, camCtrl.anim.t + 0.075);
+    camCtrl.anim.t = Math.min(1, camCtrl.anim.t + 0.085);
     const e = 1 - Math.pow(1 - camCtrl.anim.t, 3);
     const f = camCtrl.anim.from, to = camCtrl.anim.to;
-    camCtrl.theta = f.theta + (to.theta - f.theta) * e;
+    // Shortest-angle interpolation for theta so camera never spins the long way around!
+    let dTh = to.theta - f.theta;
+    while (dTh > Math.PI) dTh -= Math.PI * 2;
+    while (dTh < -Math.PI) dTh += Math.PI * 2;
+    camCtrl.theta = f.theta + dTh * e;
     camCtrl.phi = f.phi + (to.phi - f.phi) * e;
     camCtrl.radius = f.radius + (to.radius - f.radius) * e;
     camCtrl.target.x = f.tx + (to.tx - f.tx) * e;
@@ -2270,11 +2192,9 @@ function animate3D() {
   const now = performance.now() * 0.009;
   flameMeshes.forEach((fm, idx) => {
     fm.scale.y = 0.84 + Math.sin(now + idx * 1.9) * 0.22 + Math.cos(now * 1.7 + idx) * 0.08;
-    fm.scale.x = 0.92 + Math.cos(now * 1.3 + idx) * 0.1;
+    fm.scale.x = 0.92 + Math.cos(now * 1.3 + idx) * 0.10;
   });
-  if (lightFire) {
-    lightFire.intensity = (state.eveningMode ? 2.4 : 1.1) + Math.sin(now * 1.5) * 0.22;
-  }
+  if (lightFire) lightFire.intensity = (state.eveningMode ? 2.45 : 1.15) + Math.sin(now * 1.5) * 0.22;
 
   if (usePostGrading && postTarget && postScene && postCam) {
     try {
@@ -2282,9 +2202,7 @@ function animate3D() {
       if (!fboChecked) {
         fboChecked = true;
         const gl = renderer.getContext();
-        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-          throw new Error('FBO incomplete');
-        }
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('FBO incomplete');
       }
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
@@ -2303,38 +2221,31 @@ function animate3D() {
 // 3D Controls
 function setup3DControls() {
   let drag = null, downPos = { x: 0, y: 0 }, pinch3D = null;
-  const activePointers3D = new Map();
-  const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+  const activePointers3D = new Map(), raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
   const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitPt = new THREE.Vector3();
 
   c3d.addEventListener('contextmenu', e => e.preventDefault());
   c3d.addEventListener('pointerdown', e => {
     camCtrl.anim = null;
-    activePointers3D.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    c3d.setPointerCapture(e.pointerId);
+    activePointers3D.set(e.pointerId, { x: e.clientX, y: e.clientY }); c3d.setPointerCapture(e.pointerId);
     if (activePointers3D.size === 2) {
-      drag = null;
-      const pts = [...activePointers3D.values()];
+      drag = null; const pts = [...activePointers3D.values()];
       pinch3D = { dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), midX: (pts[0].x + pts[1].x) / 2, midY: (pts[0].y + pts[1].y) / 2 };
       return;
     }
     downPos = { x: e.clientX, y: e.clientY };
     const r = c3d.getBoundingClientRect();
-    mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-    mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1; mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
 
     if (state.drag3DMode && e.button === 0) {
       const hits = raycaster.intersectObjects(furnGroup.children, true);
       if (hits.length) {
-        let obj = hits[0].object;
-        while (obj && !obj.userData.furnId) obj = obj.parent;
+        let obj = hits[0].object; while (obj && !obj.userData.furnId) obj = obj.parent;
         if (obj && obj.userData.furnId) {
           selectItem(obj.userData.furnId);
           const item = getSelected();
-          if (item && raycaster.ray.intersectPlane(floorPlane, hitPt)) {
-            pushUndo(); drag = { mode: 'furn', item, ox: item.x - hitPt.x, oz: item.y - hitPt.z }; return;
-          }
+          if (item && raycaster.ray.intersectPlane(floorPlane, hitPt)) { pushUndo(); drag = { mode: 'furn', item, ox: item.x - hitPt.x, oz: item.y - hitPt.z }; return; }
         }
       }
     }
@@ -2344,23 +2255,20 @@ function setup3DControls() {
   c3d.addEventListener('pointermove', e => {
     if (activePointers3D.has(e.pointerId)) activePointers3D.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (activePointers3D.size === 2 && pinch3D) {
-      const pts = [...activePointers3D.values()];
-      const newDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const pts = [...activePointers3D.values()], newDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
       const newMidX = (pts[0].x + pts[1].x) / 2, newMidY = (pts[0].y + pts[1].y) / 2;
-      if (pinch3D.dist > 10) camCtrl.radius = Math.max(45, Math.min(680, camCtrl.radius * (pinch3D.dist / newDist)));
+      if (pinch3D.dist > 10) camCtrl.radius = Math.max(30, Math.min(680, camCtrl.radius * (pinch3D.dist / newDist)));
       const dx = newMidX - pinch3D.midX, dy = newMidY - pinch3D.midY, panScale = camCtrl.radius * 0.002;
-      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
-      const fwd = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 2); fwd.y = 0; fwd.normalize();
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0), fwd = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 2);
+      fwd.y = 0; fwd.normalize();
       camCtrl.target.x -= right.x * dx * panScale + fwd.x * dy * panScale;
       camCtrl.target.z -= right.z * dx * panScale + fwd.z * dy * panScale;
-      pinch3D = { dist: newDist, midX: newMidX, midY: newMidY };
-      updateCameraFromCtrl(); return;
+      pinch3D = { dist: newDist, midX: newMidX, midY: newMidY }; updateCameraFromCtrl(); return;
     }
     if (!drag) return;
     if (drag.mode === 'furn') {
       const r = c3d.getBoundingClientRect();
-      mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-      mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1; mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
       raycaster.setFromCamera(mouse, camera);
       if (raycaster.ray.intersectPlane(floorPlane, hitPt)) {
         drag.item.x = snapV(hitPt.x + drag.ox); drag.item.y = snapV(hitPt.z + drag.oz);
@@ -2371,49 +2279,40 @@ function setup3DControls() {
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (drag.btn === 2 || e.shiftKey) {
       const panScale = camCtrl.radius * 0.0018;
-      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
-      const fwd = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 2); fwd.y = 0; fwd.normalize();
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0), fwd = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 2);
+      fwd.y = 0; fwd.normalize();
       camCtrl.target.x = drag.tx - right.x * dx * panScale - fwd.x * dy * panScale;
       camCtrl.target.z = drag.tz - right.z * dx * panScale - fwd.z * dy * panScale;
     } else {
       camCtrl.theta = drag.th - dx * 0.007;
-      camCtrl.phi = Math.max(0.18, Math.min(1.56, drag.ph - dy * 0.007));
+      camCtrl.phi = Math.max(0.16, Math.min(2.1, drag.ph - dy * 0.007));
     }
     updateCameraFromCtrl();
   });
 
   function endPointer3D(e) {
-    activePointers3D.delete(e.pointerId);
-    if (activePointers3D.size < 2) pinch3D = null;
-    const wasFurn = drag && drag.mode === 'furn';
-    const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+    activePointers3D.delete(e.pointerId); if (activePointers3D.size < 2) pinch3D = null;
+    const wasFurn = drag && drag.mode === 'furn', moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
     if (activePointers3D.size === 0) drag = null;
     try { c3d.releasePointerCapture(e.pointerId); } catch (_) {}
     if (wasFurn) { saveLocal(); return; }
     if (moved < 6 && e.button === 0 && activePointers3D.size === 0) {
       const r = c3d.getBoundingClientRect();
-      mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-      mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1; mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
       raycaster.setFromCamera(mouse, camera);
       const hits = raycaster.intersectObjects(furnGroup.children, true);
       if (hits.length) {
-        let obj = hits[0].object;
-        while (obj && !obj.userData.furnId) obj = obj.parent;
+        let obj = hits[0].object; while (obj && !obj.userData.furnId) obj = obj.parent;
         if (obj && obj.userData.furnId) selectItem(obj.userData.furnId);
       } else { selectItem(null); }
     }
   }
-  c3d.addEventListener('pointerup', endPointer3D);
-  c3d.addEventListener('pointercancel', endPointer3D);
-  c3d.addEventListener('wheel', e => {
-    e.preventDefault(); camCtrl.anim = null;
-    camCtrl.radius = Math.max(45, Math.min(680, camCtrl.radius * (e.deltaY > 0 ? 1.1 : 0.9)));
-    updateCameraFromCtrl();
-  }, { passive: false });
+  c3d.addEventListener('pointerup', endPointer3D); c3d.addEventListener('pointercancel', endPointer3D);
+  c3d.addEventListener('wheel', e => { e.preventDefault(); camCtrl.anim = null; camCtrl.radius = Math.max(30, Math.min(680, camCtrl.radius * (e.deltaY > 0 ? 1.1 : 0.9))); updateCameraFromCtrl(); }, { passive: false });
 }
 
 /* ============================================================
-   FURNITURE CRUD & INSPECTOR UI
+   FURNITURE CRUD & INSPECTOR UI (STYLE + TEXTURE + COLOR)
    ============================================================ */
 function addCatalogItem(type) {
   const tpl = CATALOG[type]; if (!tpl) return;
@@ -2426,13 +2325,15 @@ function addCatalogItem(type) {
 
 function addCustomItem() {
   const label = document.getElementById('cust-name').value.trim() || 'Custom Piece';
-  const w = Math.max(12, parseFloat(document.getElementById('cust-w').value) || 84);
-  const d = Math.max(12, parseFloat(document.getElementById('cust-d').value) || 38);
-  const h = Math.max(1, parseFloat(document.getElementById('cust-h').value) || 34);
+  const w = Math.max(12, parseFloat(document.getElementById('cust-w').value) || 69);
+  const d = Math.max(12, parseFloat(document.getElementById('cust-d').value) || 40);
+  const h = Math.max(1, parseFloat(document.getElementById('cust-h').value) || 38);
   const type = document.getElementById('cust-type').value;
+  const style = document.getElementById('cust-style').value;
+  const mat = UPHOLSTERED_TYPES.has(type) ? document.getElementById('cust-mat').value : (CATALOG[type] ? CATALOG[type].mat : 'wood');
   const tpl = CATALOG[type] || CATALOG.sofa;
   pushUndo();
-  const item = { id: uid(), type, label, w, d, h, x: Math.round(state.room.w * 0.45), y: Math.round(state.room.d * 0.55), rot: 0, seats: tpl.seats, color: tpl.color, mat: tpl.mat, chaiseW: tpl.chaiseW, bodyD: tpl.bodyD };
+  const item = { id: uid(), type, label, w, d, h, x: Math.round(state.room.w * 0.45), y: Math.round(state.room.d * 0.55), rot: 0, seats: tpl.seats, color: tpl.color, mat, style, chaiseW: tpl.chaiseW, bodyD: tpl.bodyD };
   state.furniture.push(item); saveLocal(); selectItem(item.id);
   if (window.innerWidth < 1024) closeMobileSheet();
   toast(`Added ${label}`);
@@ -2447,7 +2348,33 @@ function selectItem(id) {
 function updateSelectedProp(prop, val) {
   const item = getSelected(); if (!item) return;
   pushUndo(); item[prop] = val;
-  saveLocal(); sync3DFurniture(); render2D(); renderInspector(); updateStatusBar();
+  saveLocal(); updateMobileSelectionUI(); sync3DFurniture(); render2D(); renderInspector(); updateStatusBar();
+}
+
+function setSelStyle(styleVal) {
+  const item = getSelected(); if (!item) return;
+  pushUndo(); item.style = styleVal;
+  saveLocal(); updateMobileSelectionUI(); sync3DFurniture(); render2D(); renderInspector();
+  toast(styleVal === 'plush' ? 'Style: Padded / Plush' : 'Style: Contemporary');
+}
+
+function toggleSelStyle() {
+  const item = getSelected(); if (!item) return;
+  setSelStyle(item.style === 'contemporary' ? 'plush' : 'contemporary');
+}
+
+function setSelMat(matVal) {
+  const item = getSelected(); if (!item) return;
+  pushUndo(); item.mat = matVal;
+  saveLocal(); sync3DFurniture(); renderInspector();
+  const names = { 'leather': 'Leather', 'soft-fabric': 'Soft Fabric', 'firm-fabric': 'Firm Fabric', 'wood': 'Wood', 'rug': 'Rug' };
+  toast(`Texture: ${names[matVal] || matVal}`);
+}
+
+function setSelColor(color) {
+  const item = getSelected(); if (!item) return;
+  pushUndo(); item.color = color;
+  saveLocal(); sync3DFurniture(); render2D(); renderInspector();
 }
 
 function swapFurnitureType(newType) {
@@ -2456,6 +2383,8 @@ function swapFurnitureType(newType) {
   pushUndo();
   item.type = newType; item.w = tpl.w; item.d = tpl.d; item.h = tpl.h;
   item.seats = tpl.seats; item.chaiseW = tpl.chaiseW; item.bodyD = tpl.bodyD; item.hasLamp = tpl.hasLamp;
+  if (!UPHOLSTERED_TYPES.has(newType)) item.mat = tpl.mat;
+  else if (!['leather', 'soft-fabric', 'firm-fabric'].includes(item.mat)) item.mat = tpl.mat;
   if (!item.label.toLowerCase().includes('custom')) item.label = tpl.label;
   saveLocal(); updateMobileSelectionUI(); sync3DFurniture(); render2D(); renderInspector(); updateStatusBar();
   toast(`Swapped to ${tpl.label}`);
@@ -2467,47 +2396,22 @@ function flipChaise() {
   else if (item.type === 'l-sectional-r') updateSelectedProp('type', 'l-sectional-l');
   toast('Flipped chaise side');
 }
-
-function rotSel(deg) {
-  const item = getSelected(); if (!item) return;
-  pushUndo(); item.rot = ((item.rot || 0) + deg + 360) % 360;
-  saveLocal(); sync3DSingle(item); render2D(); renderInspector(); updateStatusBar();
-}
-
-function nudgeSel(dx, dy) {
-  const item = getSelected(); if (!item) return;
-  pushUndo(); item.x += dx; item.y += dy;
-  saveLocal(); sync3DSingle(item); render2D(); renderInspector(); updateStatusBar();
-}
-
-function dupSel() {
-  const item = getSelected(); if (!item) return;
-  pushUndo();
-  const copy = { ...JSON.parse(JSON.stringify(item)), id: uid(), x: item.x + 14, y: item.y + 14 };
-  state.furniture.push(copy); saveLocal(); selectItem(copy.id); toast('Duplicated item');
-}
-
-function delSel() {
-  const item = getSelected(); if (!item) return;
-  pushUndo();
-  state.furniture = state.furniture.filter(f => f.id !== item.id);
-  state.selectedId = null;
-  saveLocal(); updateMobileSelectionUI(); sync3DFurniture(); render2D(); renderInspector(); updateStatusBar();
-  toast('Deleted item');
-}
+function rotSel(deg) { const item = getSelected(); if (!item) return; pushUndo(); item.rot = ((item.rot || 0) + deg + 360) % 360; saveLocal(); sync3DSingle(item); render2D(); renderInspector(); updateStatusBar(); }
+function nudgeSel(dx, dy) { const item = getSelected(); if (!item) return; pushUndo(); item.x += dx; item.y += dy; saveLocal(); sync3DSingle(item); render2D(); renderInspector(); updateStatusBar(); }
+function dupSel() { const item = getSelected(); if (!item) return; pushUndo(); const copy = { ...JSON.parse(JSON.stringify(item)), id: uid(), x: item.x + 14, y: item.y + 14 }; state.furniture.push(copy); saveLocal(); selectItem(copy.id); toast('Duplicated item'); }
+function delSel() { const item = getSelected(); if (!item) return; pushUndo(); state.furniture = state.furniture.filter(f => f.id !== item.id); state.selectedId = null; saveLocal(); updateMobileSelectionUI(); sync3DFurniture(); render2D(); renderInspector(); updateStatusBar(); toast('Deleted item'); }
 
 function renderInspector() {
-  const item = getSelected();
-  const emptyEl = document.getElementById('sel-empty'), ctrlEl = document.getElementById('sel-controls');
+  const item = getSelected(), emptyEl = document.getElementById('sel-empty'), ctrlEl = document.getElementById('sel-controls');
   if (!item) { emptyEl.classList.remove('hidden'); ctrlEl.classList.add('hidden'); return; }
   emptyEl.classList.add('hidden'); ctrlEl.classList.remove('hidden');
 
+  const isUph = UPHOLSTERED_TYPES.has(item.type);
+  const curStyle = item.style === 'contemporary' ? 'contemporary' : 'plush';
+  const curMat = item.mat === 'fabric' ? 'soft-fabric' : (item.mat || 'soft-fabric');
   const clr = computeClearances(item);
-  const clrBadge = v => v < 0 ? `<span class="badge-err">OVERHANG ${fmtIn(Math.abs(v))}</span>` :
-    v < 24 ? `<span class="badge-err">${fmtIn(v)}</span>` :
-    v < 36 ? `<span class="badge-warn">${fmtIn(v)}</span>` : `<span class="badge-ok">${fmtIn(v)}</span>`;
-
-  const swatchesHTML = SWATCHES.map(s => `<button class="swatch ${item.color === s.color ? 'active' : ''}" style="background:${s.color};" title="${s.name}" onclick="setSelColor('${s.color}','${s.mat}')"></button>`).join('');
+  const clrBadge = v => v < 0 ? `<span class="badge-err">OVERHANG ${fmtIn(Math.abs(v))}</span>` : v < 24 ? `<span class="badge-err">${fmtIn(v)}</span>` : v < 36 ? `<span class="badge-warn">${fmtIn(v)}</span>` : `<span class="badge-ok">${fmtIn(v)}</span>`;
+  const swatchesHTML = SWATCHES.map(s => `<button class="swatch ${item.color.toLowerCase() === s.color.toLowerCase() ? 'active' : ''}" style="background:${s.color};" title="${s.name}" onclick="setSelColor('${s.color}')"></button>`).join('');
   const typeOptions = Object.keys(CATALOG).map(k => `<option value="${k}" ${item.type === k ? 'selected' : ''}>${CATALOG[k].label}</option>`).join('');
 
   ctrlEl.innerHTML = `
@@ -2528,7 +2432,37 @@ function renderInspector() {
       </div>
       ${item.type.startsWith('l-sectional') ? `<button class="btn btn-primary btn-sm btn-full" onclick="flipChaise()">⇄ Flip Left / Right Chaise</button>` : ''}
     </div>
-    <div class="card-box"><div class="section-title" style="margin-bottom:0;">Color &amp; Material</div><div class="swatch-row">${swatchesHTML}</div></div>
+
+    ${isUph ? `
+    <div class="card-box">
+      <div>
+        <div class="section-title">Cushion &amp; Arm Silhouette</div>
+        <div class="segmented full cols-2">
+          <button class="seg-btn ${curStyle === 'contemporary' ? 'active' : ''}" onclick="setSelStyle('contemporary')">Contemporary</button>
+          <button class="seg-btn ${curStyle === 'plush' ? 'active' : ''}" onclick="setSelStyle('plush')">Padded / Plush</button>
+        </div>
+      </div>
+      <div>
+        <div class="section-title" style="margin-top:4px;">Material Texture (PBR Lighting)</div>
+        <div class="segmented full cols-3">
+          <button class="seg-btn ${curMat === 'leather' ? 'active' : ''}" onclick="setSelMat('leather')">Leather</button>
+          <button class="seg-btn ${curMat === 'soft-fabric' ? 'active' : ''}" onclick="setSelMat('soft-fabric')">Soft Fabric</button>
+          <button class="seg-btn ${curMat === 'firm-fabric' ? 'active' : ''}" onclick="setSelMat('firm-fabric')">Firm Fabric</button>
+        </div>
+        <div class="mat-note" style="margin-top:5px;">${MAT_INFO[curMat] || ''}</div>
+      </div>
+    </div>
+    ` : ''}
+
+    <div class="card-box">
+      <div class="section-title" style="margin-bottom:0;">Color Swatches &amp; Custom Tint</div>
+      <div class="swatch-row">${swatchesHTML}</div>
+      <div class="color-picker-wrap">
+        <input type="color" class="color-picker-input" value="${item.color}" onchange="setSelColor(this.value)" />
+        <span>Custom Color (<strong style="font-family:var(--font-mono);color:#fff;">${item.color.toUpperCase()}</strong>)</span>
+      </div>
+    </div>
+
     <div class="card-box">
       <div class="section-title" style="margin-bottom:0;">Live Clearances</div>
       <div class="clr-row"><span>South Walkway Edge</span><span class="clr-val">${clrBadge(clr.south)}</span></div>
@@ -2537,17 +2471,12 @@ function renderInspector() {
       <div class="clr-row"><span>North Window Wall</span><span class="clr-val">${fmtIn(clr.north)}</span></div>
       <div class="clr-row"><span>West Peninsula Line</span><span class="clr-val">${fmtIn(clr.west)}</span></div>
     </div>
+
     <div class="form-grid-2">
       <button class="btn btn-sm" onclick="dupSel()">⧉ Duplicate</button>
       <button class="btn btn-red btn-sm" onclick="delSel()">🗑 Delete</button>
     </div>
   `;
-}
-
-function setSelColor(color, mat) {
-  const item = getSelected(); if (!item) return;
-  pushUndo(); item.color = color; item.mat = mat;
-  saveLocal(); sync3DFurniture(); render2D(); renderInspector();
 }
 
 function updateStatusBar() {
@@ -2562,27 +2491,16 @@ function updateStatusBar() {
     if ((f.seats || 0) >= 2 && (primaryTV === null || c.tvDist < primaryTV)) primaryTV = c.tvDist;
   });
   document.getElementById('stat-tv').textContent = primaryTV ? fmtFtIn(primaryTV) : '—';
-  const warn = document.getElementById('stat-warn');
-  const mSum = document.getElementById('m-clr-summary'), mDet = document.getElementById('m-clr-details');
-
-  if (overhang) {
-    warn.className = 'badge-err'; warn.textContent = '⚠ Furniture Overhangs Tiled Walkway!';
-    if (mSum) mSum.innerHTML = `<span class="badge-err">⚠ Overhangs Tile</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'}`;
-  } else if (tightHearth) {
-    warn.className = 'badge-warn'; warn.textContent = '⚠ Within 36" of Fireplace Hearth';
-    if (mSum) mSum.innerHTML = `<span class="badge-warn">⚠ Close to Hearth</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'}`;
-  } else {
-    warn.className = 'badge-ok'; warn.textContent = '✓ Clearances & Walkway Look Good';
-    if (mSum) mSum.innerHTML = `<span class="badge-ok">✓ Walkway OK</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'} · ~${seats} seats`;
-  }
+  const warn = document.getElementById('stat-warn'), mSum = document.getElementById('m-clr-summary'), mDet = document.getElementById('m-clr-details');
+  if (overhang) { warn.className = 'badge-err'; warn.textContent = '⚠ Furniture Overhangs Tiled Walkway!'; if (mSum) mSum.innerHTML = `<span class="badge-err">⚠ Overhangs Tile</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'}`; }
+  else if (tightHearth) { warn.className = 'badge-warn'; warn.textContent = '⚠ Within 36" of Fireplace Hearth'; if (mSum) mSum.innerHTML = `<span class="badge-warn">⚠ Close to Hearth</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'}`; }
+  else { warn.className = 'badge-ok'; warn.textContent = '✓ Clearances & Walkway Look Good'; if (mSum) mSum.innerHTML = `<span class="badge-ok">✓ Walkway OK</span> · TV: ${primaryTV ? fmtFtIn(primaryTV) : '—'} · ~${seats} seats`; }
   if (mDet) {
     const sel = getSelected();
     if (sel && sel.type !== 'rug') {
       const c = computeClearances(sel);
       mDet.innerHTML = `<div><strong>${sel.label}</strong> (${fmtIn(sel.w)}×${fmtIn(sel.d)})</div><div>TV Dist: ${fmtFtIn(c.tvDist)} | Hearth: ${fmtIn(c.hearth)}</div><div>Walkway: ${c.south < 0 ? 'OVERHANG ' + fmtIn(Math.abs(c.south)) : fmtIn(c.south)} | N: ${fmtIn(c.north)}</div>`;
-    } else {
-      mDet.innerHTML = `<div>Tap any furniture piece to inspect wall-by-wall clearances.</div>`;
-    }
+    } else { mDet.innerHTML = `<div>Tap any furniture piece to edit style, texture &amp; clearances.</div>`; }
   }
 }
 
@@ -2596,7 +2514,6 @@ function setViewMode(mode) {
   document.getElementById('pane-3d').classList.toggle('hidden', mode === '2d');
   setTimeout(() => { resize2D(); fit2D(); resize3D(); }, 30);
 }
-
 function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); setTimeout(() => { resize2D(); resize3D(); }, 220); }
 function setSidebarTab(t) {
   document.getElementById('tab-add').classList.toggle('active', t === 'add');
@@ -2605,43 +2522,36 @@ function setSidebarTab(t) {
   document.getElementById('panel-selected').classList.toggle('hidden', t !== 'selected');
   document.getElementById('panel-presets').classList.add('hidden');
 }
-
 function updateMobileSelectionUI() {
   const item = getSelected();
-  const badge = document.getElementById('mnav-edit-badge'), qb = document.getElementById('mobile-quick-bar'), flipBtn = document.getElementById('mqb-flip');
+  const badge = document.getElementById('mnav-edit-badge'), qb = document.getElementById('mobile-quick-bar');
+  const flipBtn = document.getElementById('mqb-flip'), styleBtn = document.getElementById('mqb-style');
   if (badge) badge.classList.toggle('show', !!item);
   if (qb) qb.classList.toggle('show', !!item);
   if (flipBtn) flipBtn.classList.toggle('hidden', !(item && item.type.startsWith('l-sectional')));
+  if (styleBtn) {
+    const isUph = item && UPHOLSTERED_TYPES.has(item.type);
+    styleBtn.classList.toggle('hidden', !isUph);
+    if (isUph) styleBtn.textContent = item.style === 'contemporary' ? '✨ Contemp' : '✨ Plush';
+  }
   if (!item) toggleNudgePad(false);
 }
-
 function openMobileSheet(tab) {
   toggleMobileOverflow(false);
-  const titleMap = { add: 'Add Furniture', selected: 'Edit Selected Item', presets: 'Layout Presets' };
+  const titleMap = { add: 'Add Furniture', selected: 'Style, Texture & Clearances', presets: 'Layout Presets' };
   document.getElementById('sheet-title').textContent = titleMap[tab] || 'Planner';
   ['add', 'selected', 'presets'].forEach(t => {
     document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
-    const nb = document.getElementById('mnav-' + t);
-    if (nb) nb.classList.toggle('active', t === tab);
+    const nb = document.getElementById('mnav-' + t); if (nb) nb.classList.toggle('active', t === tab);
   });
-  document.getElementById('sidebar').classList.add('sheet-open');
-  document.getElementById('sheet-backdrop').classList.add('show');
+  document.getElementById('sidebar').classList.add('sheet-open'); document.getElementById('sheet-backdrop').classList.add('show');
 }
-
 function closeMobileSheet() {
-  document.getElementById('sidebar').classList.remove('sheet-open');
-  document.getElementById('sheet-backdrop').classList.remove('show');
+  document.getElementById('sidebar').classList.remove('sheet-open'); document.getElementById('sheet-backdrop').classList.remove('show');
   ['add', 'selected', 'presets'].forEach(t => { const nb = document.getElementById('mnav-' + t); if (nb) nb.classList.remove('active'); });
 }
-
-function toggleMobileOverflow(force = null) {
-  const el = document.getElementById('mobile-overflow');
-  el.classList.toggle('hidden', !(force !== null ? force : el.classList.contains('hidden')));
-}
-function toggleNudgePad(force = null) {
-  const el = document.getElementById('nudge-pad');
-  el.classList.toggle('hidden', !(force !== null ? force : el.classList.contains('hidden')));
-}
+function toggleMobileOverflow(force = null) { const el = document.getElementById('mobile-overflow'); el.classList.toggle('hidden', !(force !== null ? force : el.classList.contains('hidden'))); }
+function toggleNudgePad(force = null) { const el = document.getElementById('nudge-pad'); el.classList.toggle('hidden', !(force !== null ? force : el.classList.contains('hidden'))); }
 function toggleMobileClearanceExpand() { document.getElementById('m-clr-details').classList.toggle('hidden'); }
 
 function applyPreset(key) {
@@ -2650,7 +2560,6 @@ function applyPreset(key) {
   saveLocal(); updateMobileSelectionUI(); sync3DFurniture(); render2D(); renderInspector(); updateStatusBar();
   toast('Loaded layout preset');
 }
-
 function toggleSnap() { state.snap = !state.snap; document.getElementById('btn-snap').classList.toggle('btn-active', state.snap); toast(state.snap ? '1" Grid Snap ON' : 'Free Drag ON'); }
 function toggle2DTheme() { state.theme2D = state.theme2D === 'blueprint' ? 'light' : 'blueprint'; document.getElementById('btn-theme2d').textContent = state.theme2D === 'blueprint' ? 'Blueprint' : 'Light'; render2D(); }
 function toggleLightingMode() { state.eveningMode = !state.eveningMode; applyLightingMode(); sync3DFurniture(); }
@@ -2658,7 +2567,7 @@ function toggleCeiling() {
   state.showCeiling = !state.showCeiling;
   if (ceilingGroup) ceilingGroup.visible = state.showCeiling;
   updateCeilingBtn(); updateWallCutaways();
-  toast(state.showCeiling ? 'Roof & Full Walls ON' : 'Roof OFF (Dollhouse Cutaway)');
+  toast(state.showCeiling ? 'Ceiling ON (One-sided from inside)' : 'Roof / Ceiling OFF');
 }
 function toggle3DDrag() { state.drag3DMode = !state.drag3DMode; document.getElementById('btn-drag3d').classList.toggle('btn-active', state.drag3DMode); toast(state.drag3DMode ? '3D Floor Drag ON' : '3D Orbit Mode ON'); }
 function toggleTapeMode() {
@@ -2679,10 +2588,7 @@ function openModal(id) {
   document.getElementById('modal-' + id).classList.remove('hidden');
 }
 function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden')); }
-function updateRoomBadge() {
-  const R = state.room;
-  document.getElementById('room-badge').textContent = `Carpet: ${R.w}"×${R.d}" | East TV Wall: ${fmtFtIn(R.d - R.fp)} | Entry: ${R.entryW}"×${R.entryD}"`;
-}
+function updateRoomBadge() { const R = state.room; document.getElementById('room-badge').textContent = `Carpet: ${R.w}"×${R.d}" | East TV Wall: ${fmtFtIn(R.d - R.fp)} | Entry: ${R.entryW}"×${R.entryD}"`; }
 function applyRoomDims() {
   pushUndo();
   state.room = {
@@ -2701,10 +2607,8 @@ function resetRoomDims() { pushUndo(); state.room = { ...DEFAULT_ROOM }; saveLoc
 function getSavedLayouts() { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch (_) { return []; } }
 function saveNamedLayout() {
   const name = document.getElementById('save-name').value.trim() || `Layout ${new Date().toLocaleDateString()}`;
-  const list = getSavedLayouts();
-  list.unshift({ id: Date.now(), name, room: state.room, furniture: state.furniture });
-  localStorage.setItem(SAVED_KEY, JSON.stringify(list));
-  document.getElementById('save-name').value = ''; renderSavedList(); toast(`Saved "${name}"`);
+  const list = getSavedLayouts(); list.unshift({ id: Date.now(), name, room: state.room, furniture: state.furniture });
+  localStorage.setItem(SAVED_KEY, JSON.stringify(list)); document.getElementById('save-name').value = ''; renderSavedList(); toast(`Saved "${name}"`);
 }
 function loadNamedLayout(id) {
   const found = getSavedLayouts().find(x => x.id === id); if (!found) return;
@@ -2728,7 +2632,7 @@ function export2DPNG() {
   octx.font = '13px monospace'; octx.fillStyle = '#cbd5e1';
   state.furniture.slice(0, 8).forEach((f, idx) => {
     const col = idx % 2, row = Math.floor(idx / 2);
-    octx.fillText(`• ${f.label}: ${fmtIn(f.w)} W × ${fmtIn(f.d)} D × ${fmtIn(f.h||34)} H`, 20 + col * Math.max(360, out.width / 2), c2d.height + 62 + row * 22);
+    octx.fillText(`• ${f.label}: ${fmtIn(f.w)}×${fmtIn(f.d)} [${f.style || 'plush'} · ${f.mat}]`, 20 + col * Math.max(380, out.width / 2), c2d.height + 62 + row * 22);
   });
   const a = document.createElement('a'); a.download = 'upstairs-living-room-blueprint.png'; a.href = out.toDataURL('image/png'); a.click();
   state.selectedId = prevSel; render2D(); toast('Exported PNG Blueprint');
