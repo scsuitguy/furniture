@@ -580,6 +580,7 @@
           <button class="seg-btn" data-cam="entry" onclick="setCameraPreset('entry')">From Entry</button>
           <button class="seg-btn" data-cam="tv" onclick="setCameraPreset('tv')">At TV Wall</button>
           <button class="seg-btn" data-cam="dining" onclick="setCameraPreset('dining')">From Dining</button>
+          <button class="seg-btn" data-cam="kitchen" onclick="setCameraPreset('kitchen')">From Kitchen</button>
           <button class="seg-btn" data-cam="foyer" onclick="setCameraPreset('foyer')">Front Door</button>
           <button class="seg-btn" data-cam="stairs" onclick="setCameraPreset('stairs')">Down Stairs</button>
         </div>
@@ -925,7 +926,7 @@ function resize2D() {
 function fit2D() {
   const rect = c2d.parentElement.getBoundingClientRect();
   if (rect.width < 10 || rect.height < 10) return;
-  const R = state.room, minX = -124, maxX = R.w + 38, minY = -28, maxY = R.d + R.walk + R.entryD + 26;
+  const R = state.room, minX = -150, maxX = R.w + 38, minY = -28, maxY = R.d + R.walk + R.entryD + 26;
   const pad = window.innerWidth < 1024 ? 20 : 34;
   const s = Math.min((rect.width - pad * 2) / (maxX - minX), (rect.height - pad * 2) / (maxY - minY));
   view2D.scale = Math.max(0.5, Math.min(6, s));
@@ -1009,17 +1010,29 @@ function render2D() {
   ctx.fillStyle = light ? '#f8fafc' : '#0b172a'; ctx.fillRect(0, 0, rect.width, rect.height);
   ctx.save(); ctx.translate(view2D.x, view2D.y); ctx.scale(view2D.scale, view2D.scale);
 
+  const westExt = -138, kitchTileW = -114, penTop = R.d - R.pen, southApp = walkY1 + 28;
   ctx.strokeStyle = light ? 'rgba(148,163,184,0.2)' : 'rgba(56,189,248,0.08)'; ctx.lineWidth = 1 / view2D.scale;
-  for (let gx = -144; gx <= R.w + 96; gx += 12) { ctx.beginPath(); ctx.moveTo(gx, -48); ctx.lineTo(gx, entryY1 + 48); ctx.stroke(); }
-  for (let gy = -48; gy <= entryY1 + 48; gy += 12) { ctx.beginPath(); ctx.moveTo(-144, gy); ctx.lineTo(R.w + 96, gy); ctx.stroke(); }
+  for (let gx = -168; gx <= R.w + 96; gx += 12) { ctx.beginPath(); ctx.moveTo(gx, -48); ctx.lineTo(gx, entryY1 + 48); ctx.stroke(); }
+  for (let gy = -48; gy <= entryY1 + 48; gy += 12) { ctx.beginPath(); ctx.moveTo(-168, gy); ctx.lineTo(R.w + 96, gy); ctx.stroke(); }
 
-  ctx.fillStyle = light ? '#ece6da' : '#1b2638'; ctx.fillRect(-114, 0, 114, walkY1);
-  ctx.fillStyle = light ? '#e7dfd0' : '#1f2d42'; ctx.fillRect(0, R.d, R.w, R.walk); ctx.fillRect(entryX0, walkY1, R.entryW, R.entryD);
+  // Open Tiled Floor: Dining (-138..0, 0..penTop), Kitchen Aisle (-114..0, penTop..walkY1), Walkway & Front Entry
+  ctx.fillStyle = light ? '#ece6da' : '#1b2638';
+  ctx.fillRect(westExt, 0, -westExt, penTop);
+  ctx.fillRect(kitchTileW, penTop, -kitchTileW, walkY1 - penTop);
+  ctx.fillStyle = light ? '#e7dfd0' : '#1f2d42';
+  ctx.fillRect(0, R.d, R.w, R.walk);
+  ctx.fillRect(entryX0, walkY1, R.entryW, R.entryD);
 
+  // 18" Ceramic Tile Grid clipped strictly to open tiled floor
   ctx.strokeStyle = light ? 'rgba(120,105,85,0.25)' : 'rgba(148,163,184,0.16)'; ctx.lineWidth = 0.8 / view2D.scale;
-  ctx.save(); ctx.beginPath(); ctx.rect(-114, 0, 114, walkY1); ctx.rect(0, R.d, R.w, R.walk); ctx.rect(entryX0, walkY1, R.entryW, R.entryD); ctx.clip();
-  for (let tx = -126; tx <= R.w + 18; tx += 18) { ctx.beginPath(); ctx.moveTo(tx, 0); ctx.lineTo(tx, entryY1); ctx.stroke(); }
-  for (let ty = 0; ty <= entryY1 + 18; ty += 18) { ctx.beginPath(); ctx.moveTo(-126, ty); ctx.lineTo(R.w + 18, ty); ctx.stroke(); }
+  ctx.save(); ctx.beginPath();
+  ctx.rect(westExt, 0, -westExt, penTop);
+  ctx.rect(kitchTileW, penTop, -kitchTileW, walkY1 - penTop);
+  ctx.rect(0, R.d, R.w, R.walk);
+  ctx.rect(entryX0, walkY1, R.entryW, R.entryD);
+  ctx.clip();
+  for (let tx = -144; tx <= R.w + 18; tx += 18) { ctx.beginPath(); ctx.moveTo(tx, 0); ctx.lineTo(tx, entryY1); ctx.stroke(); }
+  for (let ty = 0; ty <= entryY1 + 18; ty += 18) { ctx.beginPath(); ctx.moveTo(-144, ty); ctx.lineTo(R.w + 18, ty); ctx.stroke(); }
   ctx.restore();
 
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(R.w - R.fp, 0); ctx.lineTo(R.w, R.fp); ctx.lineTo(R.w, R.d); ctx.lineTo(0, R.d); ctx.closePath();
@@ -1049,30 +1062,81 @@ function render2D() {
   ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3 / view2D.scale;
   ctx.beginPath(); ctx.moveTo(stairX0, walkY1); ctx.lineTo(midX, walkY1); ctx.lineTo(midX, landY); ctx.stroke();
 
-  const penTop = R.d - R.pen;
+  // Longer Kitchen Peninsula (72" E-W, stepped stub near pillar + bar overhang) & Perimeter Recessed Appliances
+  ctx.strokeStyle = light ? '#475569' : '#64748b'; ctx.lineWidth = 1.2 / view2D.scale;
+  // Tall pillar at Living Room SW corner
   ctx.fillStyle = light ? '#94a3b8' : '#475569'; ctx.fillRect(-10, R.d - 34, 10, 34);
-  ctx.fillStyle = light ? '#cbd5e1' : '#334155'; ctx.fillRect(-30, penTop, 30, (R.d - 34) - penTop);
-  ctx.strokeStyle = light ? '#475569' : '#64748b'; ctx.lineWidth = 1.2 / view2D.scale; ctx.strokeRect(-30, penTop, 30, (R.d - 34) - penTop);
-  ctx.fillRect(-114, 100, 24, 76); ctx.fillRect(-84, walkY1 - 26, 30, 26); ctx.fillRect(-44, walkY1 - 30, 34, 30);
-  ctx.beginPath(); ctx.moveTo(-114, walkY1 - 34); ctx.lineTo(-86, walkY1); ctx.lineTo(-114, walkY1); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = light ? 'rgba(130,90,50,0.22)' : 'rgba(168,124,79,0.25)'; ctx.fillRect(-82, 34, 52, 38); ctx.strokeRect(-82, 34, 52, 38);
+  // Extended 72" Peninsula (main drawer bank + stepped East stub + Dining bar overhang)
+  ctx.fillStyle = light ? '#cbd5e1' : '#334155';
+  ctx.beginPath();
+  ctx.moveTo(-72, penTop); ctx.lineTo(0, penTop); ctx.lineTo(0, R.d - 34);
+  ctx.lineTo(-10, R.d - 34); ctx.lineTo(-10, R.d - 10); ctx.lineTo(-26, R.d - 10);
+  ctx.lineTo(-26, penTop + 42); ctx.lineTo(-72, penTop + 42); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // Bar overhang dashed line & 3 barstools on Dining side
+  ctx.setLineDash([3 / view2D.scale, 3 / view2D.scale]);
+  ctx.beginPath(); ctx.moveTo(-72, penTop + 12); ctx.lineTo(-6, penTop + 12); ctx.stroke();
+  ctx.setLineDash([]);
+  [-22, -42, -62].forEach(sx => {
+    ctx.beginPath(); ctx.arc(sx, penTop - 4, 6, 0, Math.PI * 2);
+    ctx.fillStyle = light ? 'rgba(130,90,50,0.28)' : 'rgba(168,124,79,0.35)'; ctx.fill(); ctx.stroke();
+  });
 
+  // Recessed West Sink & Dishwasher Run (OUTSIDE kitchen tile: X = -138 to -114)
+  ctx.fillStyle = light ? '#cbd5e1' : '#334155';
+  ctx.fillRect(westExt, penTop, 24, (walkY1 - 18) - penTop);
+  ctx.strokeRect(westExt, penTop, 24, (walkY1 - 18) - penTop);
+  // Dishwasher (DW) & Sink basin indicators
+  ctx.fillStyle = light ? '#94a3b8' : '#475569';
+  ctx.fillRect(westExt + 2, penTop + 4, 20, 24); ctx.strokeRect(westExt + 2, penTop + 4, 20, 24);
+  ctx.fillStyle = light ? '#e2e8f0' : '#1e293b';
+  ctx.fillRect(westExt + 4, penTop + 36, 16, 26); ctx.strokeRect(westExt + 4, penTop + 36, 16, 26);
+
+  // Recessed South Appliance Alcove (OUTSIDE kitchen tile: Z = walkY1 to walkY1 + 28)
+  ctx.fillStyle = light ? '#cbd5e1' : '#334155';
+  ctx.fillRect(-102, walkY1, 92, 26); ctx.strokeRect(-102, walkY1, 92, 26);
+  // Black Range/Oven (-92 to -62) & Black Fridge (-46 to -12)
+  ctx.fillStyle = light ? '#334155' : '#0f172a';
+  ctx.fillRect(-92, walkY1, 30, 26); ctx.strokeRect(-92, walkY1, 30, 26);
+  ctx.fillRect(-46, walkY1, 34, 28); ctx.strokeRect(-46, walkY1, 34, 28);
+
+  // Recessed 45° Corner Pantry (SW alcove behind tile corner)
+  ctx.fillStyle = light ? '#b8a993' : '#263447';
+  ctx.beginPath();
+  ctx.moveTo(westExt, walkY1 - 18); ctx.lineTo(kitchTileW, walkY1 - 18);
+  ctx.lineTo(-96, walkY1); ctx.lineTo(-96, southApp); ctx.lineTo(westExt, southApp);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Angled Pantry Door highlight
+  ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.6 / view2D.scale;
+  ctx.beginPath(); ctx.moveTo(kitchTileW, walkY1 - 18); ctx.lineTo(-96, walkY1); ctx.stroke();
+
+  // Dining Room Table (centered in wider 138" Dining Room)
+  ctx.strokeStyle = light ? '#475569' : '#64748b'; ctx.lineWidth = 1.2 / view2D.scale;
+  ctx.fillStyle = light ? 'rgba(130,90,50,0.22)' : 'rgba(168,124,79,0.25)';
+  ctx.fillRect(-109, 29, 54, 38); ctx.strokeRect(-109, 29, 54, 38);
+
+  // Architectural Exterior & Perimeter Walls
   ctx.strokeStyle = light ? '#0f172a' : '#e2e8f0'; ctx.lineWidth = 4 / view2D.scale; ctx.lineCap = 'square';
   ctx.beginPath();
-  ctx.moveTo(-114, 0); ctx.lineTo(R.w - R.fp, 0);
+  ctx.moveTo(westExt, 0); ctx.lineTo(R.w - R.fp, 0);
   ctx.moveTo(R.w, R.fp); ctx.lineTo(R.w, R.d);
   ctx.moveTo(R.w, R.d + 42); ctx.lineTo(R.w, walkY1 + 14); ctx.lineTo(R.w - 14, walkY1 + 52); ctx.lineTo(R.w - 14, entryY1);
   ctx.moveTo(R.w - 14, entryY1); ctx.lineTo(stairX0, entryY1);
   ctx.moveTo(stairX0, entryY1); ctx.lineTo(stairX0, walkY1);
-  ctx.moveTo(stairX0, walkY1); ctx.lineTo(-114, walkY1);
-  ctx.moveTo(-114, walkY1); ctx.lineTo(-114, 0);
+  // Walkway South edge to recessed Kitchen Appliance Wall
+  ctx.moveTo(stairX0, walkY1); ctx.lineTo(-10, walkY1);
+  ctx.lineTo(-10, southApp); ctx.lineTo(westExt, southApp);
+  ctx.lineTo(westExt, 0);
   ctx.stroke();
   ctx.strokeStyle = '#d97706'; ctx.lineWidth = 4.5 / view2D.scale;
   ctx.beginPath(); ctx.moveTo(entryX0, walkY1); ctx.lineTo(entryX0, entryY1); ctx.stroke();
 
+  // Windows, Doors & TV
   ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4.5 / view2D.scale;
   ctx.beginPath(); ctx.moveTo(54, 0); ctx.lineTo(138, 0); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-76, 0); ctx.lineTo(-4, 0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-92, 0); ctx.lineTo(-20, 0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(westExt, 24); ctx.lineTo(westExt, 74); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(westExt, 128); ctx.lineTo(westExt, 164); ctx.stroke();
   ctx.strokeStyle = '#22c55e'; ctx.beginPath(); ctx.moveTo(entryX0 + 12, entryY1); ctx.lineTo(entryX0 + 60, entryY1); ctx.stroke();
   ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 5 / view2D.scale;
   const tvMid = R.fp + tvWallLen / 2;
@@ -1082,7 +1146,18 @@ function render2D() {
   ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
   ctx.fillText('LIVING ROOM (CARPET)', R.w / 2 - 12, R.d / 2);
   ctx.font = '600 8.5px monospace'; ctx.fillText(`${R.w}" × ${R.d}"`, R.w / 2 - 12, R.d / 2 + 12);
-  ctx.fillText('DINING', -56, 22); ctx.fillText('KITCHEN', -58, 152);
+  ctx.fillText('DINING', -82, 18); ctx.fillText('KITCHEN TILE', -56, 178);
+  ctx.font = '700 7px monospace';
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillText('FRIDGE', -29, walkY1 + 16);
+  ctx.fillText('OVEN', -77, walkY1 + 16);
+  ctx.fillStyle = light ? '#334155' : '#cbd5e1';
+  ctx.fillText('DW', westExt + 12, penTop + 18);
+  ctx.fillText('SINK', westExt + 12, penTop + 51);
+  ctx.fillText('PANTRY', westExt + 20, southApp - 10);
+  ctx.fillText('72" PENINSULA', -39, penTop + 28);
+  ctx.fillStyle = light ? 'rgba(30,41,59,0.55)' : 'rgba(148,163,184,0.65)';
+  ctx.font = '600 8.5px monospace';
   ctx.fillText('TILED WALKWAY (48")', R.w / 2 - 10, R.d + R.walk / 2 + 3);
   ctx.fillText('FRONT ENTRY', entryX0 + R.entryW / 2 - 4, walkY1 + R.entryD / 2);
   ctx.fillText('STAIRS ↓', stairX0 + stairW / 2, walkY1 + R.entryD - 14);
@@ -1539,7 +1614,7 @@ function init3D() {
   build3DRoom();
   sync3DFurniture();
   // Start in clean unobstructed Dollhouse view
-  const dh = eyeTargetToCtrl([-115, 255, 345], [84, 24, 114]);
+  const dh = eyeTargetToCtrl([-145, 265, 360], [64, 24, 118]);
   camCtrl.theta = dh.theta; camCtrl.phi = dh.phi; camCtrl.radius = dh.radius;
   camCtrl.target = { x: dh.tx, y: dh.ty, z: dh.tz };
   updateCameraFromCtrl();
@@ -1595,27 +1670,36 @@ function build3DRoom() {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: tMap, bumpMap: tBmp, bumpScale: 0.55, roughnessMap: tRgh, roughness: 0.85, metalness: 0.04 }));
     m.rotation.x = -Math.PI / 2; m.position.set(cx, 0.16, cz); m.receiveShadow = true; roomGroup.add(m);
   }
+  const westExt = -138, kitchTileW = -114, penTop = R.d - R.pen, southApp = walkY1 + 28;
   addTileSlab(R.w, R.walk, R.w / 2, R.d + R.walk / 2);
   addTileSlab(R.entryW, R.entryD, entryX0 + R.entryW / 2, walkY1 + R.entryD / 2);
-  addTileSlab(114, walkY1, -57, walkY1 / 2);
+  // Open Dining Room tile (-138..0, 0..penTop) + Open Kitchen Aisle tile (-114..0, penTop..walkY1)
+  addTileSlab(-westExt, penTop, westExt / 2, penTop / 2);
+  addTileSlab(-kitchTileW, walkY1 - penTop, kitchTileW / 2, penTop + (walkY1 - penTop) / 2);
+  // Recessed appliance & sink sub-floor tile underneath cabinetry alcoves
+  addTileSlab(24, southApp - penTop, westExt + 12, penTop + (southApp - penTop) / 2);
+  addTileSlab(104, 28, -62, walkY1 + 14);
 
-  addBox3D(roomGroup, R.w + 124, 6, walkY1 + 8, (R.w - 114) / 2, -3.2, walkY1 / 2, matCutCap, false, false);
+  addBox3D(roomGroup, R.w - westExt + 10, 6, walkY1 + 8, (R.w + westExt) / 2, -3.2, walkY1 / 2, matCutCap, false, false);
+  addBox3D(roomGroup, -westExt - 6, 6, 30, (westExt - 10) / 2, -3.2, walkY1 + 15, matCutCap, false, false);
   addBox3D(roomGroup, R.w, 0.4, 2, R.w / 2, 0.25, R.d, matOak, false, true);
 
   const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(54, 44), matCarpet);
   hallFloor.rotation.x = -Math.PI / 2; hallFloor.position.set(R.w + 27, 0.1, R.d + 21); hallFloor.receiveShadow = true;
   roomGroup.add(hallFloor);
 
-  // 3. NORTH WALL (Picture Window + Instanced Blinds + Pleated Curtains + Patio Slider)
-  addBox3D(roomGroup, R.w - R.fp + 114, CURB, 5.5, (R.w - R.fp - 114) / 2, CURB / 2, -2.5, matWall);
-  addBox3D(roomGroup, R.w - R.fp + 114, 3.8, 0.8, (R.w - R.fp - 114) / 2, 1.9, 0.5, matOak, false, true);
+  // 3. NORTH WALL (Picture Window + Instanced Blinds + Pleated Curtains + Wider Dining Patio Slider)
+  addBox3D(roomGroup, R.w - R.fp - westExt, CURB, 5.5, (R.w - R.fp + westExt) / 2, CURB / 2, -2.5, matWall);
+  addBox3D(roomGroup, R.w - R.fp - westExt, 3.8, 0.8, (R.w - R.fp + westExt) / 2, 1.9, 0.5, matOak, false, true);
   const nw = wallCutaways.north;
-  addBox3D(nw, 38, H - CURB, 5, -95, CURB + (H - CURB) / 2, -2.5, matWall);
-  addBox3D(nw, 58, H - CURB, 5, 25, CURB + (H - CURB) / 2, -2.5, matWall);
-  addBox3D(nw, 72, H - 82, 5, -40, 82 + (H - 82) / 2, -2.5, matWall);
-  addBox3D(nw, 72, 82, 1.5, -40, 41, -2.5, matGlass, false, false);
-  addBox3D(nw, 3, 82, 4, -40, 41, -2, matOak);
-  addBox3D(nw, 74, 3, 4.5, -40, 82, -2, matOak);
+  // Wall West of Patio Slider (-138 to -92) & between Slider (-20) and Picture Window (54)
+  addBox3D(nw, 46, H - CURB, 5, -115, CURB + (H - CURB) / 2, -2.5, matWall);
+  addBox3D(nw, 74, H - CURB, 5, 17, CURB + (H - CURB) / 2, -2.5, matWall);
+  // Patio Slider (-92 to -20, center -56)
+  addBox3D(nw, 72, H - 82, 5, -56, 82 + (H - 82) / 2, -2.5, matWall);
+  addBox3D(nw, 72, 82, 1.5, -56, 41, -2.5, matGlass, false, false);
+  addBox3D(nw, 3, 82, 4, -56, 41, -2, matOak);
+  addBox3D(nw, 74, 3, 4.5, -56, 82, -2, matOak);
   addBox3D(nw, 84, 26 - CURB, 5, 96, CURB + (26 - CURB) / 2, -2.5, matWall);
   addBox3D(nw, 84, H - 82, 5, 96, 82 + (H - 82) / 2, -2.5, matWall);
   addBox3D(nw, 84, 56, 1.2, 96, 54, -2.5, matGlass, false, false);
@@ -1715,7 +1799,9 @@ function build3DRoom() {
   addRoundedMesh(roomGroup, 8.5, 2.2, R.entryD + 2, entryX0, 41, walkY1 + R.entryD / 2, matOak, 0.8, 0.4);
 
   addBox3D(roomGroup, R.entryW + stairW + 8, CURB, 5.5, stairX0 + (R.entryW + stairW) / 2, CURB / 2, entryY1 + 2.5, matAccent);
-  addBox3D(roomGroup, stairX0 + 114, CURB, 5.5, (stairX0 - 114) / 2, CURB / 2, walkY1 + 2.5, matWall);
+  addBox3D(roomGroup, stairX0 + 10, CURB, 5.5, (stairX0 - 10) / 2, CURB / 2, walkY1 + 2.5, matWall);
+  addBox3D(roomGroup, -westExt - 10, CURB, 5.5, (westExt - 10) / 2, CURB / 2, southApp + 2.5, matWall);
+  addBox3D(roomGroup, 5.5, CURB, 30, -10, CURB / 2, walkY1 + 15, matWall);
   const sw = wallCutaways.south;
   addBox3D(sw, R.entryW + 8, H - CURB, 5, entryX0 + R.entryW / 2, CURB + (H - CURB) / 2, entryY1 + 2.5, matAccent);
   addBox3D(sw, 36, 80, 2.5, entryX0 + 44, 40, entryY1 - 0.5, matWhite);
@@ -1763,29 +1849,111 @@ function build3DRoom() {
     const ball = new THREE.Mesh(new THREE.SphereGeometry(2.6, 14, 14), matOak); ball.position.set(nx, by, nz); ball.castShadow = true; roomGroup.add(ball);
   });
 
-  // 8. WEST SIDE: PILLAR, PENINSULA (64"), KITCHEN & DINING
-  const penTop = R.d - R.pen, penLen = Math.max(8, (R.d - 34) - penTop);
+  // 8. WEST SIDE: PILLAR, LONGER 72" PENINSULA, RECESSED PERIMETER KITCHEN & DINING
+  const penLen = Math.max(8, (R.d - 34) - penTop);
+  const matCounter = new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.28, metalness: 0.08 });
+  const matDarkWood = new THREE.MeshStandardMaterial({ color: 0x4b3323, bumpMap: pbrTex.oakBump, bumpScale: 0.25, roughness: 0.38 });
+
+  // Living Room SW Pillar (34" wide, 94" tall) + Kitchen-side Upper Oak Cabinet + Low Knee-Wall (Total 64")
   addBox3D(roomGroup, 10, 94, 34, -5, 47, R.d - 17, matWall);
   addRoundedMesh(roomGroup, 12.5, 2.2, 36.5, -5, 95, R.d - 17, matOak, 0.6, 0.3);
+  addBox3D(roomGroup, 12, 30, 26, -16, 69, R.d - 17, matOak); // Kitchen-side upper cabinet on pillar
   addBox3D(roomGroup, 6, 42, penLen, -3, 21, penTop + penLen / 2, matWall);
-  addRoundedMesh(roomGroup, 29, 2, penLen + 4, -18, 36, penTop + penLen / 2, new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.28, metalness: 0.08 }), 1.2, 0.4);
-  addBox3D(roomGroup, 24, 35, penLen, -18, 17.5, penTop + penLen / 2, matOak);
 
-  addBox3D(sw, stairX0 + 114, H - CURB, 5, (stairX0 - 114) / 2, CURB + (H - CURB) / 2, walkY1 + 2.5, matWall);
-  addBox3D(roomGroup, 5.5, CURB, walkY1, -116.5, CURB / 2, walkY1 / 2, matWall);
-  addBox3D(wallCutaways.west, 5, H - CURB, walkY1, -116.5, CURB + (H - CURB) / 2, walkY1 / 2, matWall);
+  // Extended 72" Peninsula (X = -72 to -6, leaving 42" clear aisle to West dishwasher!)
+  // Main West drawer bank (X = -72 to -26, Z = penTop+12 to penTop+40) + Stepped East stub (X = -26 to -6, Z = penTop+12 to R.d-12)
+  addBox3D(roomGroup, 46, 35, 28, -49, 17.5, penTop + 26, matOak);
+  addBox3D(roomGroup, 20, 35, (R.d - 12) - (penTop + 12), -16, 17.5, (penTop + 12 + R.d - 12) / 2, matOak);
+  // Continuous Countertop with 12" North Dining Bar Overhang (Z = penTop to penTop+42) + East stub counter
+  addRoundedMesh(roomGroup, 68, 2.2, 42, -40, 36, penTop + 21, matCounter, 1.2, 0.4);
+  addRoundedMesh(roomGroup, 22, 2.2, 14, -16, 36, R.d - 16, matCounter, 1.0, 0.35);
+  // 3 Barstools tucked along the North Dining overhang
+  [-22, -42, -62].forEach(sx => {
+    const st = new THREE.Group(); st.position.set(sx, 0, penTop - 3);
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 6.2, 1.8, 16), matDarkWood);
+    seat.position.y = 24; seat.castShadow = true; st.add(seat);
+    [[-3.8,-3.8],[3.8,-3.8],[-3.8,3.8],[3.8,3.8]].forEach(([lx,lz]) => {
+      const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.55, 23.5, 8), matDarkWood);
+      lg.position.set(lx, 11.75, lz); lg.castShadow = true; st.add(lg);
+    });
+    roomGroup.add(st);
+  });
 
-  addRoundedMesh(roomGroup, 34, 70, 30, -27, 35, walkY1 - 15, matGranite, 1.5, 0.6);
-  addBox3D(roomGroup, 1.2, 22, 1.5, -24, 48, walkY1 - 30.8, matBrushedMetal);
-  addBox3D(roomGroup, 1.2, 22, 1.5, -30, 48, walkY1 - 30.8, matBrushedMetal);
-  addRoundedMesh(roomGroup, 30, 36, 26, -69, 18, walkY1 - 13, matGranite, 1.0, 0.4);
-  addBox3D(roomGroup, 24, 35, 76, -102, 17.5, 138, matOak);
-  addRoundedMesh(roomGroup, 26, 2, 78, -101, 36, 138, new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.28 }), 1.0, 0.3);
+  // South Kitchen Recessed Exterior Wall (cutaway) + Walkway South Wall
+  addBox3D(sw, stairX0 + 10, H - CURB, 5, (stairX0 - 10) / 2, CURB + (H - CURB) / 2, walkY1 + 2.5, matWall);
+  addBox3D(sw, -westExt - 10, H - CURB, 5, (westExt - 10) / 2, CURB + (H - CURB) / 2, southApp + 2.5, matWall);
+  addBox3D(sw, 5, H - CURB, 30, -10, CURB + (H - CURB) / 2, walkY1 + 15, matWall);
 
-  const matDarkWood = new THREE.MeshStandardMaterial({ color: 0x4b3323, bumpMap: pbrTex.oakBump, bumpScale: 0.25, roughness: 0.38 });
-  addRoundedMesh(roomGroup, 54, 2.2, 38, -56, 30, 53, matDarkWood, 2.5, 0.6);
-  [[-78,38],[-34,38],[-78,68],[-34,68]].forEach(([lx,lz]) => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.1, 29, 10), matDarkWood); leg.position.set(lx, 14.5, lz); leg.castShadow = true; roomGroup.add(leg); });
-  [[-70, 28, 0], [-42, 28, 0], [-70, 78, Math.PI], [-42, 78, Math.PI]].forEach(([cx, cz, cr]) => {
+  // Continuous West Exterior Wall at X = -138 (Dining Window + Kitchen Sink Window)
+  addBox3D(roomGroup, 5.5, CURB, southApp, westExt - 2.5, CURB / 2, southApp / 2, matWall);
+  const ww = wallCutaways.west;
+  // North of Dining Window (0..24), between windows (74..128), South of Kitchen Window (164..southApp)
+  addBox3D(ww, 5, H - CURB, 24, westExt - 2.5, CURB + (H - CURB) / 2, 12, matWall);
+  addBox3D(ww, 5, H - CURB, 54, westExt - 2.5, CURB + (H - CURB) / 2, 101, matWall);
+  addBox3D(ww, 5, H - CURB, southApp - 164, westExt - 2.5, CURB + (H - CURB) / 2, 164 + (southApp - 164) / 2, matWall);
+  // Dining West Window (Z = 24..74, Y = 28..82)
+  addBox3D(ww, 5, 28 - CURB, 50, westExt - 2.5, CURB + (28 - CURB) / 2, 49, matWall);
+  addBox3D(ww, 5, H - 82, 50, westExt - 2.5, 82 + (H - 82) / 2, 49, matWall);
+  addBox3D(ww, 1.5, 54, 50, westExt - 2.5, 55, 49, matGlass, false, false);
+  addBox3D(ww, 4, 3, 54, westExt + 0.2, 27, 49, matOak); addBox3D(ww, 4, 3, 54, westExt + 0.2, 83, 49, matOak);
+  // Kitchen Sink Window (Z = 128..164, Y = 44..82)
+  addBox3D(ww, 5, 44 - CURB, 36, westExt - 2.5, CURB + (44 - CURB) / 2, 146, matWall);
+  addBox3D(ww, 5, H - 82, 36, westExt - 2.5, 82 + (H - 82) / 2, 146, matWall);
+  addBox3D(ww, 1.5, 38, 36, westExt - 2.5, 63, 146, matGlass, false, false);
+  addBox3D(ww, 4, 3, 40, westExt + 0.2, 43, 146, matOak); addBox3D(ww, 4, 3, 40, westExt + 0.2, 83, 146, matOak);
+
+  // RECESSED WEST SINK & DISHWASHER RUN (OUTSIDE KITCHEN TILE: X = -138 to -114, Z = 98 to 192)
+  const sinkRunLen = (walkY1 - 18) - penTop;
+  addBox3D(roomGroup, 24, 35, sinkRunLen, westExt + 12, 17.5, penTop + sinkRunLen / 2, matOak);
+  addRoundedMesh(roomGroup, 25.5, 2, sinkRunLen + 1, westExt + 12.75, 36, penTop + sinkRunLen / 2, matCounter, 0.8, 0.3);
+  // Stainless Steel Dishwasher Front (Z = 102..126)
+  addBox3D(roomGroup, 1.0, 31, 24, kitchTileW + 0.3, 17.5, penTop + 16, matBrushedMetal);
+  addBox3D(roomGroup, 1.2, 1.2, 18, kitchTileW + 1.4, 29, penTop + 16, matBrushedMetal);
+  // Double-Basin Sink & Gooseneck Faucet (Z = 146)
+  addBox3D(roomGroup, 17, 0.8, 28, westExt + 13, 37.1, 146, matBrushedMetal, false, true);
+  addBox3D(roomGroup, 14, 0.9, 11.5, westExt + 13, 37.2, 139.5, new THREE.MeshStandardMaterial({ color: 0x3b424d, roughness: 0.3, metalness: 0.7 }), false, false);
+  addBox3D(roomGroup, 14, 0.9, 11.5, westExt + 13, 37.2, 152.5, new THREE.MeshStandardMaterial({ color: 0x3b424d, roughness: 0.3, metalness: 0.7 }), false, false);
+  const faucet = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 11, 10), matBrushedMetal);
+  faucet.position.set(westExt + 4, 42, 146); roomGroup.add(faucet);
+  // West Upper Oak Cabinets flanking Kitchen Window
+  addBox3D(ww, 12, 30, 24, westExt + 6, 69, penTop + 14, matOak);
+  addBox3D(ww, 12, 30, 22, westExt + 6, 69, 177, matOak);
+
+  // RECESSED SOUTH APPLIANCE WALL (OUTSIDE KITCHEN TILE: Z = walkY1 to walkY1 + 28)
+  // Black Refrigerator (X = -46 to -12, Z = walkY1..walkY1+28) + Upper Cabinet
+  addRoundedMesh(roomGroup, 34, 70, 28, -29, 35, walkY1 + 14, matGranite, 1.4, 0.5);
+  addBox3D(roomGroup, 1.2, 22, 1.4, -26, 48, walkY1 - 0.6, matBrushedMetal);
+  addBox3D(roomGroup, 1.2, 22, 1.4, -32, 48, walkY1 - 0.6, matBrushedMetal);
+  addBox3D(sw, 34, 14, 24, -29, 77, walkY1 + 16, matOak);
+  // Base + Upper Cabinets flanking Oven/Range
+  addBox3D(roomGroup, 16, 35, 25, -54, 17.5, walkY1 + 14.5, matOak);
+  addRoundedMesh(roomGroup, 16.5, 2, 26, -54, 36, walkY1 + 14, matCounter, 0.6, 0.25);
+  addBox3D(sw, 16, 30, 13, -54, 69, walkY1 + 21, matOak);
+  addBox3D(roomGroup, 12, 35, 25, -98, 17.5, walkY1 + 14.5, matOak);
+  addRoundedMesh(roomGroup, 12.5, 2, 26, -98, 36, walkY1 + 14, matCounter, 0.6, 0.25);
+  addBox3D(sw, 12, 30, 13, -98, 69, walkY1 + 21, matOak);
+  // Black Range / Oven (X = -92 to -62, Z = walkY1..walkY1+26) + Overhead Microwave & Upper Cabinet
+  addRoundedMesh(roomGroup, 30, 36, 26, -77, 18, walkY1 + 14, matGranite, 1.0, 0.4);
+  addBox3D(roomGroup, 24, 14, 0.8, -77, 17, walkY1 + 0.8, new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.4 }), false, false);
+  addBox3D(roomGroup, 24, 1.0, 1.2, -77, 27, walkY1 + 0.3, matBrushedMetal);
+  addBox3D(sw, 30, 16, 15, -77, 62, walkY1 + 20, matGranite); // Over-range microwave
+  addBox3D(sw, 22, 11, 0.8, -77, 62, walkY1 + 12.2, matBrushedMetal, false, false);
+  addBox3D(sw, 30, 14, 14, -77, 77, walkY1 + 20.5, matOak);
+
+  // RECESSED 45° CORNER PANTRY (SW Alcove connecting West Sink Run to South Oven Wall)
+  const panGrp = new THREE.Group();
+  panGrp.position.set(-105, 0, walkY1 - 9);
+  panGrp.rotation.y = Math.PI / 4; // Faces NE into kitchen
+  addBox3D(panGrp, 26, H, 3.5, 0, H / 2, 0, matWall);
+  addBox3D(panGrp, 22, 80, 2.2, 0, 40, 1.5, matOak); // Honey oak door frame
+  addBox3D(panGrp, 13, 66, 2.6, 0, 41, 1.6, new THREE.MeshPhysicalMaterial({ color: 0xdbe7f0, roughness: 0.35, transparent: true, opacity: 0.55 }), false, false); // Frosted glass center
+  const pKnob = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 10), matGranite); pKnob.position.set(-8.5, 36, 3.2); panGrp.add(pKnob);
+  roomGroup.add(panGrp);
+
+  // Dining Room Table & 4 Chairs (centered in wider 138" Dining Room)
+  addRoundedMesh(roomGroup, 54, 2.2, 38, -82, 30, 48, matDarkWood, 2.5, 0.6);
+  [[-104,33],[-60,33],[-104,63],[-60,63]].forEach(([lx,lz]) => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.1, 29, 10), matDarkWood); leg.position.set(lx, 14.5, lz); leg.castShadow = true; roomGroup.add(leg); });
+  [[-96, 23, 0], [-68, 23, 0], [-96, 73, Math.PI], [-68, 73, Math.PI]].forEach(([cx, cz, cr]) => {
     const ch = new THREE.Group(); ch.position.set(cx, 0, cz); ch.rotation.y = cr;
     addRoundedMesh(ch, 17, 2.5, 17, 0, 18, 0, matDarkWood, 1.5, 0.4);
     addRoundedMesh(ch, 16, 20, 2.2, 0, 29, -7.5, matDarkWood, 1.0, 0.3);
@@ -1793,21 +1961,22 @@ function build3DRoom() {
     roomGroup.add(ch);
   });
 
-  // 9. ONE-SIDED DOWNWARD-FACING VAULTED CEILING (Invisible from above, visible from inside!)
+  // 9. ONE-SIDED DOWNWARD-FACING VAULTED CEILING (Covers full width to West wall X = -138)
+  const totalW = R.w - westExt, midCeilX = (R.w + westExt) / 2;
   const ridgeZ = R.d * 0.65;
   const nSlopeLen = Math.hypot(ridgeZ, PEAK - H), nSlopeAng = Math.atan2(PEAK - H, ridgeZ);
-  const nCeil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 114, nSlopeLen), matCeiling);
-  nCeil.position.set((R.w - 114) / 2, (H + PEAK) / 2, ridgeZ / 2); nCeil.rotation.x = Math.PI / 2 - nSlopeAng; ceilingGroup.add(nCeil);
+  const nCeil = new THREE.Mesh(new THREE.PlaneGeometry(totalW, nSlopeLen), matCeiling);
+  nCeil.position.set(midCeilX, (H + PEAK) / 2, ridgeZ / 2); nCeil.rotation.x = Math.PI / 2 - nSlopeAng; ceilingGroup.add(nCeil);
 
   const sSpan = R.d - ridgeZ, sSlopeLen = Math.hypot(sSpan, PEAK - H), sSlopeAng = Math.atan2(PEAK - H, sSpan);
-  const sCeil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 114, sSlopeLen), matCeiling);
-  sCeil.position.set((R.w - 114) / 2, (H + PEAK) / 2, ridgeZ + sSpan / 2); sCeil.rotation.x = Math.PI / 2 + sSlopeAng; ceilingGroup.add(sCeil);
+  const sCeil = new THREE.Mesh(new THREE.PlaneGeometry(totalW, sSlopeLen), matCeiling);
+  sCeil.position.set(midCeilX, (H + PEAK) / 2, ridgeZ + sSpan / 2); sCeil.rotation.x = Math.PI / 2 + sSlopeAng; ceilingGroup.add(sCeil);
 
-  const flatCeil = new THREE.Mesh(new THREE.PlaneGeometry(R.w + 114, R.walk + R.entryD), matCeiling);
-  flatCeil.rotation.x = Math.PI / 2; flatCeil.position.set((R.w - 114) / 2, H, R.d + (R.walk + R.entryD) / 2); ceilingGroup.add(flatCeil);
+  const flatCeil = new THREE.Mesh(new THREE.PlaneGeometry(totalW, R.walk + R.entryD), matCeiling);
+  flatCeil.rotation.x = Math.PI / 2; flatCeil.position.set(midCeilX, H, R.d + (R.walk + R.entryD) / 2); ceilingGroup.add(flatCeil);
 
   const canMat = new THREE.MeshStandardMaterial({ color: 0xfff8eb, emissive: 0xffefd0, emissiveIntensity: 2.2, roughness: 0.2 });
-  const canCoords = [[40,38],[104,38],[160,48],[40,124],[104,124],[165,124],[-40,42],[-80,130],[-25,145],[entryX0+36,walkY1+40]];
+  const canCoords = [[40,38],[104,38],[160,48],[40,124],[104,124],[165,124],[-62,42],[-92,162],[-38,175],[entryX0+36,walkY1+40]];
   const canInst = new THREE.InstancedMesh(new THREE.CylinderGeometry(3.5, 3.5, 0.8, 16), canMat, canCoords.length);
   canCoords.forEach(([cx, cz], idx) => {
     let cy = H - 0.5, rx = 0;
@@ -1836,7 +2005,7 @@ function updateWallCutaways() {
   const R = state.room, cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
   const walkY1 = R.d + R.walk, entryY1 = walkY1 + R.entryD;
   // Determine if camera is strictly inside the interior envelope (below roof)
-  const isInside = cy < 92 && cx > -110 && cx < R.w - 4 && cz > 4 && cz < entryY1 - 6;
+  const isInside = cy < 92 && cx > -134 && cx < R.w - 4 && cz > 4 && cz < entryY1 - 6;
   if (isInside) {
     wallCutaways.north.visible = true;
     wallCutaways.south.visible = true;
@@ -2131,15 +2300,17 @@ function setCameraPreset(name) {
 
   const viewDefs = {
     // High SW cutaway overview — Roof OFF, South & West walls auto-cutaway
-    dollhouse: { eye: [-115, 255, 345],               target: [84, 24, 114],                   ceil: false },
+    dollhouse: { eye: [-145, 265, 360],               target: [64, 24, 118],                   ceil: false },
     // Standing right in front of the NE fireplace looking SW across sofas & dining
     fireplace: { eye: [R.w - 46, 56, 48],             target: [56, 36, 118],                   ceil: true  },
     // Standing inside tiled Front Entry foyer looking NW across the whole Living Room
     entry:     { eye: [entryX0 + R.entryW * 0.5, 56, walkY1 + 26], target: [76, 36, 76],       ceil: true  },
     // Standing near West edge of carpet looking East at the 9' TV wall & NE fireplace
     tv:        { eye: [24, 54, 96],                   target: [R.w - 4, 46, 98],               ceil: true  },
-    // Standing in the open Dining room north of the peninsula looking SE into Living Room
-    dining:    { eye: [-74, 56, 38],                  target: [128, 42, 92],                   ceil: true  },
+    // Standing in the open Dining room north of the 72" peninsula looking SE into Living Room
+    dining:    { eye: [-112, 56, 40],                 target: [115, 42, 92],                   ceil: true  },
+    // Standing in the open Kitchen tile aisle near sink/pantry looking East down the aisle
+    kitchen:   { eye: [-96, 56, 174],                 target: [40, 42, 162],                   ceil: true  },
     // Standing at North edge of walkway looking straight South into Front Entry foyer & front door
     foyer:     { eye: [entryX0 + R.entryW * 0.5, 56, R.d - 8], target: [entryX0 + R.entryW * 0.48, 42, walkY1 + R.entryD - 6], ceil: true },
     // Standing at top of stairs on tiled walkway looking South down the carpeted U-turn stairwell
