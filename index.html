@@ -143,6 +143,22 @@
     }
     .swatch:hover { transform: scale(1.12); }
     .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .lzb-swatch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .lzb-chip {
+      display: flex; align-items: center; gap: 6px; padding: 5px 6px;
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px;
+      color: var(--text-main); font-size: 10.5px; font-weight: 600; cursor: pointer;
+      text-align: left; transition: all 0.14s; min-width: 0;
+    }
+    .lzb-chip:hover { border-color: var(--accent); background: #162235; }
+    .lzb-chip.active { border-color: var(--accent); background: rgba(56,189,248,0.16); color: #fff; }
+    .lzb-dot {
+      width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.35);
+    }
+    .lzb-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+    .lzb-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lzb-code { font-size: 9px; color: var(--text-muted); font-family: var(--font-mono); }
     .color-picker-wrap {
       display: flex; align-items: center; gap: 8px; margin-top: 2px;
       font-size: 11px; color: var(--text-muted);
@@ -460,6 +476,7 @@
           <div class="catalog-grid">
             <button class="cat-item" onclick="addCatalogItem('sofa')"><span class="cat-name">Couch / Sofa</span><span class="cat-dim">69"×40"</span></button>
             <button class="cat-item" onclick="addCatalogItem('recliner')"><span class="cat-name">Recliner</span><span class="cat-dim">32"×36"</span></button>
+            <button class="cat-item" onclick="addCatalogItem('wynne-recliner')"><span class="cat-name">Wynne Swivel Glider</span><span class="cat-dim">31.5"×37.5" · 68" ext</span></button>
             <button class="cat-item" onclick="addCatalogItem('l-sectional-l')"><span class="cat-name">L-Sectional (L)</span><span class="cat-dim">112"×84"</span></button>
             <button class="cat-item" onclick="addCatalogItem('l-sectional-r')"><span class="cat-name">L-Sectional (R)</span><span class="cat-dim">112"×84"</span></button>
             <button class="cat-item" onclick="addCatalogItem('u-sectional')"><span class="cat-name">U-Sectional</span><span class="cat-dim">124"×86"</span></button>
@@ -496,6 +513,7 @@
               <select id="cust-type" class="field-input">
                 <option value="sofa">Couch / Sofa</option>
                 <option value="recliner">Recliner</option>
+                <option value="wynne-recliner">Wynne Swivel Gliding Recliner</option>
                 <option value="l-sectional-l">L-Sectional (L)</option>
                 <option value="l-sectional-r">L-Sectional (R)</option>
                 <option value="u-sectional">U-Sectional</option>
@@ -609,6 +627,7 @@
     <button class="btn btn-sm" onclick="rotSel(90)">90°</button>
     <button id="mqb-style" class="btn btn-sm hidden" onclick="toggleSelStyle()">✨ Style</button>
     <button id="mqb-flip" class="btn btn-primary btn-sm hidden" onclick="flipChaise()">⇄ Flip</button>
+    <button id="mqb-recline" class="btn btn-primary btn-sm hidden" onclick="toggleSelRecline()">🛋 Recline</button>
     <button class="btn btn-sm" onclick="toggleNudgePad()">✥ Nudge</button>
     <button class="btn btn-sm" onclick="openMobileSheet('selected')">✎ Style/Tex</button>
     <button class="btn btn-red btn-sm" onclick="delSel()">🗑</button>
@@ -742,11 +761,29 @@ const MAT_INFO = {
   'rug':         'Woven textile pile with ultra-matte diffuse light absorption.'
 };
 
-const UPHOLSTERED_TYPES = new Set(['sofa', 'loveseat', 'recliner', 'swivel', 'l-sectional-l', 'l-sectional-r', 'u-sectional', 'ottoman']);
+const LZB_FABRICS = [
+  // La-Z-Boy Trouper (R-X44724) i-Westvale — iClean Soft Pile Performance Fabric
+  { group: 'i-Westvale (iClean Soft Pile)', name: 'Antique',  code: 'D212432', color: '#a8a096', mat: 'soft-fabric' },
+  { group: 'i-Westvale (iClean Soft Pile)', name: 'Charcoal', code: 'D212459', color: '#46494e', mat: 'soft-fabric' },
+  { group: 'i-Westvale (iClean Soft Pile)', name: 'Oat',      code: 'D212475', color: '#d2c7b6', mat: 'soft-fabric' },
+  { group: 'i-Westvale (iClean Soft Pile)', name: 'Umber',    code: 'D212478', color: '#584438', mat: 'soft-fabric' },
+  // La-Z-Boy Trouper (R-X44724) i-Northwest — iClean Suede / Leather-Look Performance Fabric
+  { group: 'i-Northwest (iClean Suede)',    name: 'Stucco',   code: 'E153732', color: '#bfb4a2', mat: 'soft-fabric' },
+  { group: 'i-Northwest (iClean Suede)',    name: 'Dove',     code: 'E153752', color: '#9c9b98', mat: 'soft-fabric' },
+  { group: 'i-Northwest (iClean Suede)',    name: 'Charcoal', code: 'E153755', color: '#3b3d40', mat: 'soft-fabric' },
+  { group: 'i-Northwest (iClean Suede)',    name: 'Ink',      code: 'E153758', color: '#2b3544', mat: 'soft-fabric' },
+  { group: 'i-Northwest (iClean Suede)',    name: 'Sable',    code: 'E153765', color: '#3f312b', mat: 'soft-fabric' },
+  { group: 'i-Northwest (iClean Suede)',    name: 'Mink',     code: 'E153767', color: '#6e5a4d', mat: 'soft-fabric' },
+  { group: 'i-Northwest (iClean Suede)',    name: 'Camel',    code: 'E153773', color: '#a88057', mat: 'soft-fabric' },
+  { group: 'i-Northwest (iClean Suede)',    name: 'Whiskey',  code: 'E153775', color: '#7c4c30', mat: 'soft-fabric' }
+];
+
+const UPHOLSTERED_TYPES = new Set(['sofa', 'loveseat', 'recliner', 'wynne-recliner', 'swivel', 'l-sectional-l', 'l-sectional-r', 'u-sectional', 'ottoman']);
 
 const CATALOG = {
-  'sofa':          { label: 'Couch / Sofa',    w: 69,  d: 40, h: 36, seats: 3, color: '#463228', mat: 'leather',     style: 'plush' },
-  'recliner':      { label: 'Recliner',        w: 32,  d: 36, h: 40, seats: 1, color: '#c2b6a6', mat: 'firm-fabric', style: 'contemporary' },
+  'sofa':           { label: 'Couch / Sofa',         w: 69,   d: 40,   h: 36, seats: 3, color: '#463228', mat: 'leather',     style: 'plush' },
+  'recliner':       { label: 'Recliner',             w: 32,   d: 36,   h: 40, seats: 1, color: '#c2b6a6', mat: 'firm-fabric', style: 'contemporary' },
+  'wynne-recliner': { label: 'Wynne Swivel Glider',  w: 31.5, d: 37.5, h: 42, seats: 1, color: '#bfb4a2', mat: 'firm-fabric', style: 'contemporary', extendedD: 68, armH: 25, seatW: 22, seatD: 21.5, seatH: 20, reclined: false },
   'l-sectional-l': { label: 'L-Sectional (L)', w: 112, d: 84, h: 36, seats: 5, color: '#5b6675', mat: 'soft-fabric', style: 'plush', chaiseW: 38, bodyD: 38 },
   'l-sectional-r': { label: 'L-Sectional (R)', w: 112, d: 84, h: 36, seats: 5, color: '#5b6675', mat: 'soft-fabric', style: 'plush', chaiseW: 38, bodyD: 38 },
   'u-sectional':   { label: 'U-Sectional',     w: 124, d: 86, h: 36, seats: 6, color: '#5b6675', mat: 'soft-fabric', style: 'plush', chaiseW: 36, bodyD: 38 },
@@ -891,10 +928,21 @@ function toast(msg) {
 /* ============================================================
    GEOMETRY & CLEARANCE MATH
    ============================================================ */
+function getItemLocalDepthExtents(item) {
+  const hd = item.d / 2;
+  if (item.reclined && (item.type === 'wynne-recliner' || item.type === 'recliner')) {
+    const ext = item.extendedD || 68;
+    const extra = Math.max(0, ext - item.d);
+    const backExtra = Math.round(extra * 0.36 * 10) / 10; // ~11" behind backrest
+    const frontExtra = Math.round((extra - backExtra) * 10) / 10; // ~19.5" footrest extension
+    return { backY: -hd - backExtra, frontY: hd + frontExtra };
+  }
+  return { backY: -hd, frontY: hd };
+}
 function getItemCorners(item) {
-  const hw = item.w / 2, hd = item.d / 2, rad = (item.rot || 0) * Math.PI / 180;
+  const hw = item.w / 2, ext = getItemLocalDepthExtents(item), rad = (item.rot || 0) * Math.PI / 180;
   const c = Math.cos(rad), s = Math.sin(rad);
-  return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([lx, ly]) => ({ x: item.x + lx * c - ly * s, y: item.y + lx * s + ly * c }));
+  return [[-hw, ext.backY], [hw, ext.backY], [hw, ext.frontY], [-hw, ext.frontY]].map(([lx, ly]) => ({ x: item.x + lx * c - ly * s, y: item.y + lx * s + ly * c }));
 }
 function getItemBounds(item) {
   const pts = getItemCorners(item);
@@ -975,12 +1023,35 @@ function drawFurnitureShape2D(item, isSel, lightMode) {
     ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(-hw, -hd, w, isPlush ? 9 : 6);
   } else {
     ctx.beginPath(); ctx.roundRect(-hw, -hd, w, d, isPlush ? 7 : 2.5); ctx.fill(); ctx.stroke();
-    if (['sofa', 'loveseat', 'recliner', 'swivel'].includes(item.type)) {
-      const armW = isPlush ? 7 : 4.5, bkD = isPlush ? 9.5 : 6.5;
+    if (['sofa', 'loveseat', 'recliner', 'wynne-recliner', 'swivel'].includes(item.type)) {
+      const armW = item.type === 'wynne-recliner' ? 4.75 : (isPlush ? 7 : 4.5);
+      const bkD = item.type === 'wynne-recliner' ? 8.0 : (isPlush ? 9.5 : 6.5);
       ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.fillRect(-hw + 1.5, -hd + 1.5, w - 3, bkD);
-      ctx.fillRect(-hw + 1.5, -hd + 1.5, armW, d - 3);
-      ctx.fillRect(hw - armW - 1.5, -hd + 1.5, armW, d - 3);
+      ctx.fillRect(-hw + 1.2, -hd + 1.2, w - 2.4, bkD);
+      ctx.fillRect(-hw + 1.2, -hd + 1.2, armW, d - 2.4);
+      ctx.fillRect(hw - armW - 1.2, -hd + 1.2, armW, d - 2.4);
+      if (item.type === 'wynne-recliner') {
+        // Swivel ring base hint + right-side wood handle
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 0.9 / view2D.scale;
+        ctx.beginPath(); ctx.arc(0, 0, Math.min(w, d) * 0.36, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#5c3a21'; ctx.fillRect(hw, 0, 1.8, 6.5);
+      }
+      // Show 68" fully extended reclined footprint when toggled ON (or dashed preview when selected)
+      if ((item.type === 'wynne-recliner' || item.type === 'recliner') && (item.reclined || isSel)) {
+        const ext = item.extendedD || 68, extra = Math.max(0, ext - d);
+        const bkEx = extra * 0.36, frEx = extra - bkEx;
+        ctx.save();
+        ctx.strokeStyle = item.reclined ? '#38bdf8' : 'rgba(56,189,248,0.55)';
+        ctx.lineWidth = (item.reclined ? 1.8 : 1.1) / view2D.scale;
+        ctx.setLineDash([4 / view2D.scale, 3 / view2D.scale]);
+        ctx.strokeRect(-hw, -hd - bkEx, w, ext);
+        if (item.reclined) {
+          ctx.fillStyle = 'rgba(56,189,248,0.18)';
+          ctx.fillRect(-hw + armW, hd, w - armW * 2, frEx);
+          ctx.fillRect(-hw + armW, -hd - bkEx, w - armW * 2, bkEx);
+        }
+        ctx.restore();
+      }
     }
     if (item.hasLamp) { ctx.beginPath(); ctx.arc(0, 0, Math.min(w, d) * 0.28, 0, Math.PI * 2); ctx.fillStyle = '#fef3c7'; ctx.fill(); ctx.strokeStyle = '#d97706'; ctx.stroke(); }
   }
@@ -2282,6 +2353,81 @@ function buildFurnitureMesh3D(item) {
       for (let r = -1; r <= 1; r += 2) for (let c = -1; c <= 1; c++) { bdum.position.set(c * w * 0.24, h + 0.15, r * d * 0.2); bdum.updateMatrix(); btnInst.setMatrixAt(bi++, bdum.matrix); }
       btnInst.instanceMatrix.needsUpdate = true; g.add(btnInst);
     }
+  } else if (item.type === 'wynne-recliner') {
+    // La-Z-Boy Wynne Swivel Gliding Recliner — exact dimensions:
+    // 31.5"W x 37.5"D x 42"H | Arm H: 25" | Seat: 22"W x 21.5"D x 20"H | Extended: 68"
+    const armH = Math.min(h * 0.72, item.armH || 25);
+    const seatH = Math.min(armH - 2, item.seatH || 20);
+    const seatW = Math.min(w - 6, item.seatW || Math.max(18, w - 9.5));
+    const armW = Math.max(3.2, (w - seatW) / 2);
+    const seatD = Math.min(d - 8, item.seatD || 21.5);
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e242c, metalness: 0.78, roughness: 0.32 });
+
+    // Visible circular dark-wood swivel/glider ring base (distinctive Wynne detail)
+    const ringR = Math.min(w, d) * 0.41;
+    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(ringR, 1.15, 10, 32), darkWoodMat);
+    baseRing.rotation.x = Math.PI / 2; baseRing.position.set(0, 1.15, -0.5); baseRing.castShadow = true; g.add(baseRing);
+    const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(ringR * 0.72, ringR * 0.78, 2.2, 24), metalMat);
+    baseDisc.position.set(0, 1.4, -0.5); g.add(baseDisc);
+
+    // Lower upholstered chassis hovering cleanly above the swivel ring
+    addRoundedMesh(g, w - 2.2, 10.5, d - 3.0, 0, 8.2, -0.4, baseMat, 1.8, 0.75);
+
+    // Sleek slightly-tapered track arms (25"H, curved front edge matching Wynne profile)
+    [-1, 1].forEach(side => {
+      const ax = side * (w / 2 - armW / 2);
+      const armMain = addRoundedMesh(g, armW, armH - 3.2, d - 3.4, ax, 3.0 + (armH - 3.2) / 2, 0.2, baseMat, 1.5, 0.85);
+      // Subtle rounded top arm cap
+      addRoundedMesh(g, armW + 0.25, 2.6, d - 4.2, ax, armH - 1.1, 0.4, cushionMat, 1.4, 0.85);
+    });
+
+    // Sculpted La-Z-Boy dark brown wood recline handle on right outer arm
+    const hdlGrp = new THREE.Group();
+    hdlGrp.position.set(w / 2 + 0.55, 10.8, 2.2);
+    const hdlShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 7.2, 10), darkWoodMat);
+    hdlShaft.rotation.x = Math.PI / 2 - 0.28; hdlShaft.position.set(0, 0.9, 3.2); hdlGrp.add(hdlShaft);
+    const hdlKnob = addRoundedMesh(hdlGrp, 1.2, 2.2, 2.8, 0.2, -0.1, 0.0, darkWoodMat, 0.6, 0.3, false, false);
+    g.add(hdlGrp);
+
+    // Clean tailored boxed seat cushion (22"W x 21.5"D at 20" seat height)
+    const seatY = seatH - 3.2;
+    addRoundedMesh(g, seatW - 0.3, 6.4, seatD, 0, seatY, d / 2 - seatD / 2 - 1.8, cushionMat, 1.8, 0.95);
+
+    const backTotalH = Math.max(16, h - seatH + 3.0); // 42" overall height
+    if (item.reclined) {
+      // FULLY EXTENDED 68" RECLINED STATE
+      // Tilted 2-tier smooth Wynne backrest extending behind frame
+      const backGrp = new THREE.Group();
+      backGrp.position.set(0, seatH - 1.0, -d / 2 + 9.5);
+      backGrp.rotation.x = -0.74; // ~42 deg recline
+      addRoundedMesh(backGrp, seatW + 0.6, backTotalH * 0.46, 7.2, 0, backTotalH * 0.22, -1.6, cushionMat, 1.9, 0.95);
+      addRoundedMesh(backGrp, seatW + 1.0, backTotalH * 0.54, 7.8, 0, backTotalH * 0.70, -1.4, cushionMat, 2.2, 1.15);
+      g.add(backGrp);
+
+      // Extended chaise footrest + legrest (extending +19.5" forward -> 68" total span)
+      const extLen = Math.max(14, ((item.extendedD || 68) - d) * 0.64);
+      const legMid = addRoundedMesh(g, seatW - 0.8, 4.6, extLen * 0.56, 0, seatH - 3.5, d / 2 + extLen * 0.26, cushionMat, 1.5, 0.75);
+      legMid.rotation.x = 0.08;
+      const legTip = addRoundedMesh(g, seatW - 1.2, 4.4, extLen * 0.52, 0, seatH - 4.9, d / 2 + extLen * 0.76, cushionMat, 1.6, 0.80);
+      legTip.rotation.x = 0.24;
+      // Dark steel scissor linkage bars visible underneath extended footrest
+      [-seatW * 0.34, seatW * 0.34].forEach(sx => {
+        const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, extLen * 0.85), metalMat);
+        bar1.position.set(sx, seatH - 7.8, d / 2 + extLen * 0.35); bar1.rotation.x = -0.18; g.add(bar1);
+        const bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, extLen * 0.65), metalMat);
+        bar2.position.set(sx, seatH - 8.6, d / 2 + extLen * 0.25); bar2.rotation.x = 0.22; g.add(bar2);
+      });
+    } else {
+      // UPRIGHT STATE (31.5"W x 37.5"D x 42"H)
+      // Full tailored chaise footrest apron with crisp horizontal welt seam
+      addRoundedMesh(g, seatW - 0.4, seatH - 6.8, 4.4, 0, 3.2 + (seatH - 6.8) / 2, d / 2 - 2.1, cushionMat, 1.5, 0.75);
+      addBox3D(g, seatW - 1.4, 0.45, 0.5, 0, seatH - 7.6, d / 2 + 0.15, seamMat, false, false);
+      // Tall 42" smooth 2-tier Wynne backrest (clean horizontal lumbar/headrest seam)
+      const bkLow = addRoundedMesh(g, seatW + 0.4, backTotalH * 0.45, 7.6, 0, seatH + backTotalH * 0.21, -d / 2 + 8.0, cushionMat, 1.9, 0.95);
+      bkLow.rotation.x = -0.17;
+      const bkTop = addRoundedMesh(g, seatW + 0.8, backTotalH * 0.54, 7.8, 0, seatH + backTotalH * 0.67, -d / 2 + 5.6, cushionMat, 2.2, 1.15);
+      bkTop.rotation.x = -0.15;
+    }
   } else if (item.type === 'recliner') {
     // DIRECTLY MODELED FROM USER SCREENSHOT:
     // Contemporary = La-Z-Boy Finley (sleek sloped track arms, smooth taut cushion, single horizontal seam, wood handle)
@@ -2660,7 +2806,7 @@ function setup3DControls() {
    ============================================================ */
 function defaultRotForType(type) {
   if (type === 'console') return 90; // Doors face West into Living Room
-  if (['sofa', 'loveseat', 'recliner', 'swivel', 'l-sectional-l', 'l-sectional-r', 'u-sectional'].includes(type)) return 270; // Face East TV wall
+  if (['sofa', 'loveseat', 'recliner', 'wynne-recliner', 'swivel', 'l-sectional-l', 'l-sectional-r', 'u-sectional'].includes(type)) return 270; // Face East TV wall
   return 0;
 }
 function addCatalogItem(type) {
@@ -2722,8 +2868,29 @@ function setSelMat(matVal) {
 
 function setSelColor(color) {
   const item = getSelected(); if (!item) return;
-  pushUndo(); item.color = color;
+  pushUndo(); item.color = color; item.fabricCode = null; item.fabricName = null;
   saveLocal(); sync3DFurniture(); render2D(); renderInspector();
+}
+function setSelLzbFabric(code) {
+  const item = getSelected(); if (!item) return;
+  const fab = LZB_FABRICS.find(f => f.code === code); if (!fab) return;
+  pushUndo();
+  item.color = fab.color;
+  if (UPHOLSTERED_TYPES.has(item.type)) item.mat = fab.mat;
+  item.fabricCode = fab.code;
+  item.fabricName = `${fab.name} (${fab.group.split(' ')[0]} ${fab.code})`;
+  saveLocal(); sync3DFurniture(); render2D(); renderInspector();
+  toast(`La-Z-Boy ${fab.name} (${fab.code})`);
+}
+function setSelReclined(val) {
+  const item = getSelected(); if (!item) return;
+  pushUndo(); item.reclined = !!val;
+  saveLocal(); updateMobileSelectionUI(); sync3DFurniture(); render2D(); renderInspector(); updateStatusBar();
+  toast(item.reclined ? `Extended to ${item.extendedD || 68}" reclined` : `Upright (${item.d}")`);
+}
+function toggleSelRecline() {
+  const item = getSelected(); if (!item) return;
+  setSelReclined(!item.reclined);
 }
 
 function swapFurnitureType(newType) {
@@ -2732,6 +2899,8 @@ function swapFurnitureType(newType) {
   pushUndo();
   item.type = newType; item.w = tpl.w; item.d = tpl.d; item.h = tpl.h;
   item.seats = tpl.seats; item.chaiseW = tpl.chaiseW; item.bodyD = tpl.bodyD; item.hasLamp = tpl.hasLamp;
+  item.extendedD = tpl.extendedD; item.armH = tpl.armH; item.seatW = tpl.seatW; item.seatD = tpl.seatD; item.seatH = tpl.seatH;
+  item.reclined = false;
   if (!UPHOLSTERED_TYPES.has(newType)) item.mat = tpl.mat;
   else if (!['leather', 'soft-fabric', 'firm-fabric'].includes(item.mat)) item.mat = tpl.mat;
   if (!item.label.toLowerCase().includes('custom')) item.label = tpl.label;
@@ -2760,7 +2929,10 @@ function renderInspector() {
   const curMat = item.mat === 'fabric' ? 'soft-fabric' : (item.mat || 'soft-fabric');
   const clr = computeClearances(item);
   const clrBadge = v => v < 0 ? `<span class="badge-err">OVERHANG ${fmtIn(Math.abs(v))}</span>` : v < 24 ? `<span class="badge-err">${fmtIn(v)}</span>` : v < 36 ? `<span class="badge-warn">${fmtIn(v)}</span>` : `<span class="badge-ok">${fmtIn(v)}</span>`;
-  const swatchesHTML = SWATCHES.map(s => `<button class="swatch ${item.color.toLowerCase() === s.color.toLowerCase() ? 'active' : ''}" style="background:${s.color};" title="${s.name}" onclick="setSelColor('${s.color}')"></button>`).join('');
+  const swatchesHTML = SWATCHES.map(s => `<button class="swatch ${!item.fabricCode && item.color.toLowerCase() === s.color.toLowerCase() ? 'active' : ''}" style="background:${s.color};" title="${s.name}" onclick="setSelColor('${s.color}')"></button>`).join('');
+  const lzbWestvaleHTML = LZB_FABRICS.filter(f => f.group.startsWith('i-Westvale')).map(f => `<button class="lzb-chip ${item.fabricCode === f.code ? 'active' : ''}" title="${f.name} · ${f.group} ${f.code}" onclick="setSelLzbFabric('${f.code}')"><span class="lzb-dot" style="background:${f.color};"></span><span class="lzb-meta"><span class="lzb-name">${f.name}</span><span class="lzb-code">${f.code}</span></span></button>`).join('');
+  const lzbNorthwestHTML = LZB_FABRICS.filter(f => f.group.startsWith('i-Northwest')).map(f => `<button class="lzb-chip ${item.fabricCode === f.code ? 'active' : ''}" title="${f.name} · ${f.group} ${f.code}" onclick="setSelLzbFabric('${f.code}')"><span class="lzb-dot" style="background:${f.color};"></span><span class="lzb-meta"><span class="lzb-name">${f.name}</span><span class="lzb-code">${f.code}</span></span></button>`).join('');
+  const isReclinerLike = item.type === 'wynne-recliner' || item.type === 'recliner';
   const typeOptions = Object.keys(CATALOG).map(k => `<option value="${k}" ${item.type === k ? 'selected' : ''}>${CATALOG[k].label}</option>`).join('');
 
   ctrlEl.innerHTML = `
@@ -2780,17 +2952,27 @@ function renderInspector() {
         </div>
       </div>
       ${item.type.startsWith('l-sectional') ? `<button class="btn btn-primary btn-sm btn-full" onclick="flipChaise()">⇄ Flip Left / Right Chaise</button>` : ''}
+      ${isReclinerLike ? `
+      <div>
+        <div class="section-title" style="margin-top:2px;">Recline Clearance Preview</div>
+        <div class="segmented full cols-2">
+          <button class="seg-btn ${!item.reclined ? 'active' : ''}" onclick="setSelReclined(false)">Upright (${item.d}")</button>
+          <button class="seg-btn ${item.reclined ? 'active' : ''}" onclick="setSelReclined(true)">Extended (${item.extendedD || 68}")</button>
+        </div>
+        ${item.type === 'wynne-recliner' ? `<div class="mat-note" style="margin-top:5px;">La-Z-Boy Wynne · Arm 25"H · Seat 22"W×21.5"D×20"H · 115 lb</div>` : ''}
+      </div>` : ''}
     </div>
 
     ${isUph ? `
     <div class="card-box">
+      ${item.type !== 'wynne-recliner' ? `
       <div>
         <div class="section-title">Cushion &amp; Arm Silhouette</div>
         <div class="segmented full cols-2">
           <button class="seg-btn ${curStyle === 'contemporary' ? 'active' : ''}" onclick="setSelStyle('contemporary')">Contemporary</button>
           <button class="seg-btn ${curStyle === 'plush' ? 'active' : ''}" onclick="setSelStyle('plush')">Padded / Plush</button>
         </div>
-      </div>
+      </div>` : ''}
       <div>
         <div class="section-title" style="margin-top:4px;">Material Texture (PBR Lighting)</div>
         <div class="segmented full cols-3">
@@ -2803,8 +2985,18 @@ function renderInspector() {
     </div>
     ` : ''}
 
+    ${isUph ? `
     <div class="card-box">
-      <div class="section-title" style="margin-bottom:0;">Color Swatches &amp; Custom Tint</div>
+      <div class="section-title" style="margin-bottom:0;">La-Z-Boy Trouper Fabrics (iClean)</div>
+      <div style="font-size:10px;color:var(--text-muted);font-weight:700;">i-Westvale · Soft Pile</div>
+      <div class="lzb-swatch-grid">${lzbWestvaleHTML}</div>
+      <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-top:2px;">i-Northwest · Suede / Leather-Look</div>
+      <div class="lzb-swatch-grid">${lzbNorthwestHTML}</div>
+      ${item.fabricName ? `<div class="mat-note">Active Cover: <strong style="color:#fff;">${item.fabricName}</strong></div>` : ''}
+    </div>` : ''}
+
+    <div class="card-box">
+      <div class="section-title" style="margin-bottom:0;">General Color Swatches &amp; Custom Tint</div>
       <div class="swatch-row">${swatchesHTML}</div>
       <div class="color-picker-wrap">
         <input type="color" class="color-picker-input" value="${item.color}" onchange="setSelColor(this.value)" />
@@ -2874,12 +3066,17 @@ function setSidebarTab(t) {
 function updateMobileSelectionUI() {
   const item = getSelected();
   const badge = document.getElementById('mnav-edit-badge'), qb = document.getElementById('mobile-quick-bar');
-  const flipBtn = document.getElementById('mqb-flip'), styleBtn = document.getElementById('mqb-style');
+  const flipBtn = document.getElementById('mqb-flip'), styleBtn = document.getElementById('mqb-style'), recBtn = document.getElementById('mqb-recline');
   if (badge) badge.classList.toggle('show', !!item);
   if (qb) qb.classList.toggle('show', !!item);
   if (flipBtn) flipBtn.classList.toggle('hidden', !(item && item.type.startsWith('l-sectional')));
+  if (recBtn) {
+    const isRec = item && (item.type === 'wynne-recliner' || item.type === 'recliner');
+    recBtn.classList.toggle('hidden', !isRec);
+    if (isRec) recBtn.textContent = item.reclined ? '⬆ Upright' : '⬇ 68" Ext';
+  }
   if (styleBtn) {
-    const isUph = item && UPHOLSTERED_TYPES.has(item.type);
+    const isUph = item && UPHOLSTERED_TYPES.has(item.type) && item.type !== 'wynne-recliner';
     styleBtn.classList.toggle('hidden', !isUph);
     if (isUph) styleBtn.textContent = item.style === 'contemporary' ? '✨ Contemp' : '✨ Plush';
   }
