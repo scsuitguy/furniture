@@ -198,6 +198,88 @@
     .badge-warn { color: var(--amber); font-weight: 700; }
     .badge-err { color: var(--red); font-weight: 700; }
 
+    
+    /* WEBSITE SWATCH BROWSER & LIGHTBOX MODAL */
+    .swatch-toolbar { display: flex; flex-direction: column; gap: 6px; }
+    .swatch-search-row { display: flex; gap: 5px; align-items: center; }
+    .swatch-filter-row {
+      display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .swatch-filter-row::-webkit-scrollbar { display: none; }
+    .sw-pill {
+      border: 1px solid var(--border); background: var(--bg-input); color: var(--text-muted);
+      border-radius: 99px; padding: 4px 9px; font-size: 10.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.14s;
+    }
+    .sw-pill.active { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+        .lzb-catalog-scroll {
+      max-height: 292px; overflow-y: auto; padding-right: 2px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sw-group-hdr {
+      grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--text-muted); padding: 4px 2px 2px; border-bottom: 1px solid rgba(148,163,184,0.16);
+    }
+    .sw-group-hdr.fav { color: #fbbf24; border-bottom-color: rgba(245,158,11,0.35); padding-top: 1px; }
+    .sw-reset-btn {
+      background: transparent; border: none; color: var(--text-muted); font-size: 9.5px;
+      font-weight: 700; cursor: pointer; text-transform: none; letter-spacing: 0; padding: 0 2px;
+    }
+    .sw-reset-btn:hover { color: #fff; text-decoration: underline; }
+    .lzb-chip-wrap.is-fav { border-color: rgba(245,158,11,0.52); background: rgba(245,158,11,0.08); }
+    .lzb-chip-wrap.is-fav.active { border-color: var(--accent); background: rgba(56,189,248,0.18); }
+    .sw-star { color: #fbbf24; }
+    .sw-pill.fav-pill { border-color: rgba(245,158,11,0.55); color: #fcd34d; }
+    .sw-pill.fav-pill.active { background: #b45309; border-color: #fbbf24; color: #fff; }
+    .btn-fav-on { background: rgba(245,158,11,0.18); border-color: #f59e0b; color: #fde68a; }
+    .btn-fav-on:hover { background: rgba(245,158,11,0.28); }
+    .lzb-catalog-scroll::-webkit-scrollbar { width: 5px; }
+    .lzb-catalog-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+    .lzb-chip-wrap {
+      display: flex; align-items: stretch; gap: 0; min-width: 0;
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px;
+      overflow: hidden; transition: border-color 0.14s, background 0.14s;
+    }
+    @media (hover: hover) { .lzb-chip-wrap:hover { border-color: var(--accent); background: #162235; } }
+    .lzb-chip-wrap.active { border-color: var(--accent); background: rgba(56,189,248,0.16); }
+    .lzb-chip-main {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+      padding: 5px 4px 5px 6px; background: transparent; border: none;
+      color: var(--text-main); font-size: 10.5px; font-weight: 600;
+      cursor: pointer; text-align: left;
+    }
+    .lzb-chip-zoom {
+      width: 24px; flex-shrink: 0; border: none; border-left: 1px solid rgba(148,163,184,0.16);
+      background: rgba(15,23,42,0.35); color: var(--text-muted); font-size: 11px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.14s, color 0.14s;
+    }
+    .lzb-chip-zoom:hover { background: rgba(56,189,248,0.22); color: #fff; }
+    .active-cover-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(15,23,42,0.72); border: 1px solid rgba(56,189,248,0.35);
+      border-radius: 8px; padding: 6px 8px; font-size: 10.5px;
+    }
+    .swatch-modal-preview {
+      width: 100%; aspect-ratio: 1 / 1; max-height: 320px; border-radius: 12px;
+      border: 1px solid var(--border); overflow: hidden; background: #0f172a;
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .swatch-modal-preview img, .swatch-modal-preview canvas {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .swatch-badge-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+    .sw-tag {
+      font-size: 10px; font-family: var(--font-mono); font-weight: 700;
+      padding: 3px 7px; border-radius: 6px; background: var(--bg-input);
+      border: 1px solid var(--border); color: #e2e8f0;
+    }
+    .sw-tag.accent { border-color: rgba(56,189,248,0.55); color: var(--accent); background: rgba(56,189,248,0.12); }
+    .sw-link-btn { text-decoration: none; }
+
     /* MAIN PANES */
     .panes { display: flex; flex: 1; min-width: 0; min-height: 0; position: relative; }
     .pane { flex: 1; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
@@ -767,6 +849,40 @@
   </div>
 </div>
 
+<!-- LARGER SWATCH PREVIEW, DOWNLOAD & LA-Z-BOY ONLINE MODAL -->
+<div id="modal-swatch" class="modal-backdrop hidden" onclick="if(event.target===this) closeModals()">
+  <div class="modal-box" style="max-width:440px;">
+    <div class="modal-head">
+      <h3 id="swm-title">Swatch Preview</h3>
+      <button class="btn btn-sm" onclick="closeModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="swm-preview" class="swatch-modal-preview"></div>
+      <div id="swm-badges" class="swatch-badge-strip"></div>
+      <div id="swm-note" class="mat-note"></div>
+      <div class="form-grid-2">
+        <button id="swm-apply-btn" class="btn btn-primary btn-sm" onclick="applyModalSwatch('cover')">✓ Apply to Piece</button>
+        <button id="swm-fav-btn" class="btn btn-sm" onclick="toggleFavoriteSwatch(activeModalSwatchSku)">★ Favorite</button>
+      </div>
+      <div class="form-grid-2">
+        <button id="swm-dl-btn" class="btn btn-sm" onclick="downloadModalSwatch()">⬇ Download PNG</button>
+        <button id="swm-pillow-btn" class="btn btn-sm" onclick="applyModalSwatch('pillow')">🛋 Throw Pillows</button>
+      </div>
+      <div class="form-grid-2">
+        <button id="swm-site-btn" class="btn btn-sm" onclick="openModalSwatchOnline('swatches')">🌐 Free Swatches ↗</button>
+        <button id="swm-frame-btn" class="btn btn-sm" onclick="openModalSwatchOnline('frame')">🪑 View on Frame ↗</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px dashed rgba(148,163,184,0.2);">
+        <span style="font-size:10.5px;color:var(--text-muted);">Have a saved swatch JPG/PNG?</span>
+        <label class="btn btn-sm" style="cursor:pointer;">
+          📷 Attach Image
+          <input id="swm-upload" type="file" accept="image/*" style="display:none;" onchange="attachCustomSwatchImage(this)" />
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
@@ -861,45 +977,396 @@ const MAT_INFO = {
   'rug':         'Woven textile pile with ultra-matte diffuse light absorption.'
 };
 
-const PRIMARY_FABRICS = [
-  // Primary Solids & Weaves from Showroom Swatches
-  { group: 'solid',   name: 'Zinnamon Dove',       code: 'D212931 · NEW',    color: '#bcac9b', mat: 'firm-fabric', texKey: 'sw_zinnamon' },
-  { group: 'solid',   name: 'Clarke Mocha',        code: 'C205376',          color: '#5a4532', mat: 'firm-fabric', texKey: 'sw_brown' },
-  { group: 'solid',   name: 'Chocolate Solid',     code: 'Showroom',         color: '#3b3025', mat: 'soft-fabric', texKey: 'sw_espresso' },
-  { group: 'solid',   name: 'i-Weekend Dove Grey', code: 'D202751',          color: '#ad9682', mat: 'soft-fabric', texKey: 'sw_maddox' },
-  { group: 'solid',   name: 'Pinnacle Stone',      code: 'Leather',          color: '#907f71', mat: 'leather',     texKey: null },
-  // Primary Patterned Swatches (Chairs, Sofas & Accent Pillows)
-  { group: 'pattern', name: 'Vanya Natural',       code: 'E205832',          color: '#b5a086', mat: 'firm-fabric', texKey: 'sw_pebble' },
-  { group: 'pattern', name: 'Taupe Check',         code: 'NEW · DR',         color: '#a29080', mat: 'firm-fabric', texKey: 'sw_check' },
-  { group: 'pattern', name: 'Trimbur Oyster',      code: 'Q205932 · NP',     color: '#baa389', mat: 'firm-fabric', texKey: 'sw_damask' },
-  { group: 'pattern', name: 'i-Leilani Smoke',     code: 'E176453 · iClean', color: '#ac9883', mat: 'firm-fabric', texKey: 'sw_ogee' }
-];
+const LZB_FREE_SWATCHES_URL = 'https://www.la-z-boy.com/content/free-swatches';
+const LZB_FRAME_URLS = {
+  'kennedy-sofa':      'https://www.la-z-boy.com/p/sofas-sectionals/stationary-sofas-sectionals/stationary-sofas/kennedy-sofa/R-610593',
+  'maddox-recliner':   'https://www.la-z-boy.com/p/living-room/recliners/rocking-recliners/maddox-power-rocking-recliner-w-headrest-lumbar/R-10X759',
+  'pinnacle-recliner': 'https://www.la-z-boy.com/p/living-room/recliners/gliding-recliners/pinnacle-swivel-gliding-recliner/R-017512',
+  'wynne-recliner':    'https://www.la-z-boy.com/p/living-room/recliners/gliding-recliners/wynne-swivel-gliding-recliner/R-017700'
+};
 
-const LZB_FABRICS = [
-  // La-Z-Boy Trouper (R-X44724) i-Westvale — iClean Soft Pile Performance Fabric
-  { group: 'i-Westvale (iClean Soft Pile)', name: 'Antique',  code: 'D212432', color: '#a8a096', mat: 'soft-fabric' },
-  { group: 'i-Westvale (iClean Soft Pile)', name: 'Charcoal', code: 'D212459', color: '#46494e', mat: 'soft-fabric' },
-  { group: 'i-Westvale (iClean Soft Pile)', name: 'Oat',      code: 'D212475', color: '#d2c7b6', mat: 'soft-fabric' },
-  { group: 'i-Westvale (iClean Soft Pile)', name: 'Umber',    code: 'D212478', color: '#584438', mat: 'soft-fabric' },
-  // La-Z-Boy Trouper (R-X44724) i-Northwest — iClean Suede / Leather-Look Performance Fabric
-  { group: 'i-Northwest (iClean Suede)',    name: 'Stucco',   code: 'E153732', color: '#bfb4a2', mat: 'soft-fabric' },
-  { group: 'i-Northwest (iClean Suede)',    name: 'Dove',     code: 'E153752', color: '#9c9b98', mat: 'soft-fabric' },
-  { group: 'i-Northwest (iClean Suede)',    name: 'Charcoal', code: 'E153755', color: '#3b3d40', mat: 'soft-fabric' },
-  { group: 'i-Northwest (iClean Suede)',    name: 'Ink',      code: 'E153758', color: '#2b3544', mat: 'soft-fabric' },
-  { group: 'i-Northwest (iClean Suede)',    name: 'Sable',    code: 'E153765', color: '#3f312b', mat: 'soft-fabric' },
-  { group: 'i-Northwest (iClean Suede)',    name: 'Mink',     code: 'E153767', color: '#6e5a4d', mat: 'soft-fabric' },
-  { group: 'i-Northwest (iClean Suede)',    name: 'Camel',    code: 'E153773', color: '#a88057', mat: 'soft-fabric' },
-  { group: 'i-Northwest (iClean Suede)',    name: 'Whiskey',  code: 'E153775', color: '#7c4c30', mat: 'soft-fabric' }
-];
+// Primary source: official La-Z-Boy Free Swatches website catalog (la-z-boy.com/content/free-swatches)
+// seamlessly paired with embedded showroom photo scans where available.
+const LZB_SITE_SWATCHES = [{"sku":"D212931","name":"Zinnamon Dove","color":"#bcac9b","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":true,"website":true,"texKey":"sw_zinnamon","group":"solid","note":"NEW · DR","photoFav":true},{"sku":"C205376","name":"Clarke Mocha","color":"#5a4532","mat":"firm-fabric","family":"Browns","iclean":false,"showroom":true,"website":false,"texKey":"sw_brown","group":"solid","note":"DR","photoFav":true},{"sku":"SW-CHOC","name":"Chocolate Solid","color":"#3b3025","mat":"soft-fabric","family":"Browns","iclean":false,"showroom":true,"website":false,"texKey":"sw_espresso","group":"solid","note":"Showroom","photoFav":true},{"sku":"E205832","name":"Vanya Natural","color":"#b5a086","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":true,"website":true,"texKey":"sw_pebble","group":"pattern","note":"DR","photoFav":true},{"sku":"SW-CHECK","name":"Taupe Check","color":"#a29080","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":true,"website":false,"texKey":"sw_check","group":"pattern","note":"NEW · DR","photoFav":true},{"sku":"Q205932","name":"Trimbur Oyster","color":"#baa389","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":true,"website":true,"texKey":"sw_damask","group":"pattern","note":"NP","photoFav":true},{"sku":"E176453","name":"i-Leilani Smoke","color":"#ac9883","mat":"firm-fabric","family":"Neutrals","iclean":true,"showroom":true,"website":false,"texKey":"sw_ogee","group":"pattern","note":"DR · iClean","photoFav":true},{"sku":"D202751","name":"i-Weekend Dove Grey","color":"#ad9682","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":true,"website":false,"texKey":"sw_maddox","group":"solid","note":"iClean","photoFav":false},{"sku":"PINN-LTH","name":"Pinnacle Stone","color":"#907f71","mat":"leather","family":"Leathers","iclean":false,"showroom":true,"website":false,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"C196532","name":"Nora Ivory","color":"#e6dfd1","mat":"soft-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D202798","name":"i-Weekend Ocean","color":"#3c687e","mat":"soft-fabric","family":"Blues","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"B180868","name":"Social Club Pewter","color":"#6f7276","mat":"soft-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C158450","name":"Saxon Onyx","color":"#26282b","mat":"soft-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C180974","name":"Donegal Mushroom","color":"#8e8175","mat":"soft-fabric","family":"Browns","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C204918","name":"Julien Spice","color":"#d8dde2","mat":"soft-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C188286","name":"Lukas Navy","color":"#2b3d54","mat":"soft-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D201025","name":"i-Rene Moss","color":"#5d6e53","mat":"soft-fabric","family":"Greens","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"J192344","name":"Ellibee Honey","color":"#c49348","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"C170057","name":"Nico Charcoal","color":"#414449","mat":"soft-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"B153808","name":"Seamount Burgundy","color":"#662732","mat":"soft-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C202907","name":"Easy Brick","color":"#8a3c32","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D169303","name":"Milo Mauve","color":"#94727a","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C175733","name":"Bartaloni Birch","color":"#d4c9b8","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"E197250","name":"Depiction Charcoal","color":"#414449","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D197096","name":"Marteon Ocean","color":"#3c687e","mat":"soft-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C204373","name":"Sheldon Fawn","color":"#b39a80","mat":"soft-fabric","family":"Browns","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C186086","name":"Persia Lake","color":"#52788a","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D206524","name":"Magnolia Sage","color":"#859684","mat":"firm-fabric","family":"Greens","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"J170844","name":"Wisteria Harvest","color":"#b47c3c","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"D160458","name":"i-Outlier Slate","color":"#525e6b","mat":"soft-fabric","family":"Greys","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"C181233","name":"Damon Oyster","color":"#ccc2b2","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C204260","name":"Duffey Dove","color":"#b5ada2","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D206893","name":"i-Beverley Ocean","color":"#3c687e","mat":"soft-fabric","family":"Blues","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E171417","name":"i-Aryna Aurora","color":"#c08b78","mat":"soft-fabric","family":"Warm","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D185559","name":"i-Rivers Smoke","color":"#787672","mat":"soft-fabric","family":"Greys","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E204023","name":"i-Gellar Moss","color":"#5d6e53","mat":"soft-fabric","family":"Greens","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D190574","name":"York Bisque","color":"#dfd0bd","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"E153758","name":"i-Northwest Ink","color":"#2b3544","mat":"soft-fabric","family":"Blues","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"C175432","name":"Kemet Sand","color":"#ccbda4","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C162576","name":"Vance Mocha","color":"#5d4636","mat":"firm-fabric","family":"Browns","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C152586","name":"Roma Navy","color":"#2b3d54","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D182573","name":"i-Raven Crest Mushroom","color":"#8e8175","mat":"soft-fabric","family":"Browns","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"Q199349","name":"Tickety-Boo Caramel","color":"#a97444","mat":"firm-fabric","family":"Browns","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"D160662","name":"i-Halifax Antique","color":"#a8a096","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D180657","name":"i-Catalyst Ash","color":"#8a8a86","mat":"soft-fabric","family":"Greys","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"J213508","name":"Anisette Wine","color":"#5d2532","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"C185252","name":"Tiago Twilight","color":"#3d4d66","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"Q197726","name":"Tinsley Botany","color":"#8f959a","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"D175964","name":"i-Saxton Marble","color":"#d3cec6","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D180732","name":"Fairfax Oyster","color":"#ccc2b2","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"E191734","name":"i-Adario Basmati","color":"#ded4c3","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D156487","name":"i-Hallandale Admiral","color":"#273a56","mat":"soft-fabric","family":"Blues","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D207131","name":"i-Rockport Linen","color":"#d8cebc","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D198854","name":"Copenhagen Bluestone","color":"#5a738a","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"E186650","name":"Vitani Noir","color":"#222428","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"G169692","name":"i-Shady Side Willow","color":"#8b9a82","mat":"soft-fabric","family":"Greens","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"C205329","name":"Clarke Olive","color":"#636b4a","mat":"firm-fabric","family":"Greens","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"E176315","name":"i-Esma Autumn","color":"#a85c38","mat":"soft-fabric","family":"Warm","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"Q194164","name":"i-Atherton Camel","color":"#b28455","mat":"soft-fabric","family":"Browns","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"iClean","photoFav":false},{"sku":"D200931","name":"Promise Ecru","color":"#dcd2bf","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D209261","name":"Ross Linen","color":"#d8cebc","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D206677","name":"i-Kudos Mocha","color":"#5d4636","mat":"soft-fabric","family":"Browns","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"Q199281","name":"Fascinate Sky","color":"#87a8be","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"D201354","name":"Kerr Tusk","color":"#dfd6c5","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C196755","name":"Lunar Smoke","color":"#787672","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D207432","name":"Gail Ecru","color":"#dcd2bf","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C206759","name":"Axe Onyx","color":"#26282b","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C186186","name":"Sarah Indigo","color":"#334866","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D207251","name":"i-Nolina Horizon","color":"#6c8ca0","mat":"soft-fabric","family":"Blues","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E178562","name":"i-Machale Fawn","color":"#b39a80","mat":"soft-fabric","family":"Browns","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E165181","name":"i-Broderick Seaglass","color":"#8cb3ad","mat":"soft-fabric","family":"Greens","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"J204658","name":"Keeline Charcoal","color":"#414449","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"C203285","name":"Reyson Ocean","color":"#3c687e","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"G177363","name":"Skyscraper Champagne","color":"#d6c7ae","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"E182023","name":"Wheelie Mist","color":"#b5bfc5","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"E204129","name":"Lionel Cypress","color":"#4c6654","mat":"firm-fabric","family":"Greens","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"J181985","name":"Fringe Cobalt","color":"#2e5283","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"E201452","name":"Tira Seashell","color":"#e4d8cc","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"E176494","name":"i-Leilani Mist","color":"#b5bfc5","mat":"soft-fabric","family":"Blues","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D203432","name":"Doritt Sand","color":"#ccbda4","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"H157286","name":"i-Adril Indigo","color":"#334866","mat":"soft-fabric","family":"Blues","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E181586","name":"i-Emarosa Monaco","color":"#365572","mat":"soft-fabric","family":"Blues","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"C205682","name":"Seattle Slate","color":"#525e6b","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C203531","name":"Thane Linen","color":"#d8cebc","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"E205284","name":"Manorwood Harbor","color":"#4a657a","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D205431","name":"Amari Natural","color":"#cfc2ae","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"E179085","name":"i-Oshae Serenity","color":"#7d99ab","mat":"soft-fabric","family":"Blues","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"Q191232","name":"i-Blackhawk Flint","color":"#626466","mat":"soft-fabric","family":"Greys","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"iClean","photoFav":false},{"sku":"D208631","name":"Spring Valley Muslin","color":"#e2d8c7","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"J195992","name":"Jennifer Mist","color":"#b5bfc5","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J201784","name":"Haze Lake","color":"#52788a","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"D191982","name":"Florentino Sky","color":"#8f959a","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D149452","name":"Prospect Greystone","color":"#8d8c87","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"J192123","name":"Bala Earth","color":"#735d49","mat":"firm-fabric","family":"Browns","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"C187233","name":"Lynx Burlap","color":"#b09a7d","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D209669","name":"Defender Latte","color":"#a68d74","mat":"firm-fabric","family":"Browns","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"F157473","name":"i-Colantino Antique","color":"#a8a096","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"G171534","name":"i-Lockhart Stone","color":"#948c82","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"N179184","name":"i-Pipers Brook Breeze","color":"#9bb7c4","mat":"soft-fabric","family":"Blues","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"J204830","name":"Montebello Natural","color":"#cfc2ae","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"C167076","name":"Northern Exposure Daybreak","color":"#c59e83","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D209009","name":"Penelope Crimson","color":"#7d2730","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"J197496","name":"Parker Lakeside","color":"#4e7688","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J199585","name":"Marlin Riviera","color":"#41738b","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J182185","name":"Houston Denim","color":"#4c6984","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"E187059","name":"Indian Trail Raven","color":"#2e3034","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"J205054","name":"Benedict Iron","color":"#484b4f","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"B182786","name":"Brink Slate","color":"#525e6b","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"BL211758","name":"Majestic Match Coal","color":"#33363b","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"BL981007","name":"Cozy Match Wine","color":"#5d2532","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"C211832","name":"Cosdrew Ecru","color":"#dcd2bf","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C211932","name":"Longmont Linen","color":"#d8cebc","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C212032","name":"San Marino Putty","color":"#bfb5a5","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C212152","name":"Watari Mineral","color":"#7d8a8c","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C212232","name":"Taber Linen","color":"#d8cebc","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D207538","name":"Galloway Pebble","color":"#9c9489","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D207638","name":"Kenly Sisal","color":"#bfa98b","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D209324","name":"Artisia Leaf","color":"#6c8462","mat":"firm-fabric","family":"Greens","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D209448","name":"Crete Copper","color":"#a65b3a","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D209551","name":"Crocker Dove Grey","color":"#a9a59e","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D209712","name":"Donatello Canyon","color":"#9e5c3f","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D209810","name":"Gabby Gold","color":"#bfa054","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D209931","name":"Parchment","color":"#ddd3c0","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D210031","name":"i-George Sugar","color":"#ebe5da","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D210137","name":"Porcelain","color":"#ece7de","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D210211","name":"Picasso Desert","color":"#b98f68","mat":"firm-fabric","family":"Browns","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D210432","name":"Shoreline Buff","color":"#cdbba0","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D210656","name":"Tonda Storm","color":"#545c65","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D210731","name":"Westcott Natural","color":"#cfc2ae","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D211632","name":"Rome Porcelain","color":"#ece7de","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D212331","name":"Ayla Porcelain","color":"#ece7de","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D212432","name":"i-Westvale Antique","color":"#a8a096","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D212533","name":"Playlist Oyster","color":"#ccc2b2","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D212633","name":"Prism Sandstone","color":"#cbbba3","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D212718","name":"Stir Crazy Rust","color":"#94432a","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D212856","name":"Winslow Steel","color":"#586470","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D214032","name":"i-Eugene Linen","color":"#d8cebc","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"DL159574","name":"Montana Camel","color":"#b28455","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"DL159651","name":"Titan Platinum","color":"#a7a9ac","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"DL196236","name":"Jazz Moonbeam","color":"#c9c5bc","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"DL213059","name":"Atlantis Ash","color":"#8a8a86","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"E203659","name":"Omni Slate","color":"#525e6b","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"F168086","name":"Leuven Bluestone","color":"#5a738a","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"FL190736","name":"Aline Stonewash","color":"#7a8894","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"FL193208","name":"Athena Burgundy","color":"#662732","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"FL200307","name":"Jesi Rouge","color":"#8f383e","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"FL202651","name":"Grandview Dove Grey","color":"#a9a59e","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"FL207825","name":"Manchester Olive","color":"#636b4a","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"FL941917","name":"Samba Cognac","color":"#9c5a32","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"G166464","name":"i-Barber Sandstone","color":"#cbbba3","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"H157158","name":"i-Savane Ebony","color":"#242222","mat":"soft-fabric","family":"Greys","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"HL190673","name":"Ankur Oak","color":"#966f46","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"J198654","name":"i-Jace Seal","color":"#4d4640","mat":"soft-fabric","family":"Browns","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"iClean","photoFav":false},{"sku":"J199029","name":"Ajay Pine","color":"#3d5a49","mat":"firm-fabric","family":"Greens","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J208321","name":"i-Kitsilano Fern","color":"#567457","mat":"soft-fabric","family":"Greens","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"iClean","photoFav":false},{"sku":"J208517","name":"Hassett Apricot","color":"#cf8b64","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J208802","name":"Faircrest Blush","color":"#cca49d","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J208907","name":"Josephine Papaya","color":"#c96f4d","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J210876","name":"Malala Ochre","color":"#b88538","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J210986","name":"Rosabel Tapestry","color":"#8b6b5c","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J211019","name":"Telluride Spice","color":"#d8dde2","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J213132","name":"Belfast Oatmeal","color":"#cfc3ae","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J213225","name":"Gillette Earth","color":"#735d49","mat":"firm-fabric","family":"Browns","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J213308","name":"McCoy Mauve","color":"#94727a","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J213422","name":"Sherwood Moss","color":"#5d6e53","mat":"firm-fabric","family":"Greens","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J213808","name":"Cabana Chai","color":"#9f8166","mat":"firm-fabric","family":"Browns","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"LB152056","name":"Yellowstone Charcoal","color":"#948c82","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB159058","name":"Cranbrook Shitake","color":"#6c5b4f","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB160175","name":"Delray Harvest","color":"#b47c3c","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB164809","name":"Prestige Wine","color":"#5d2532","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB172755","name":"Intermingle Grey","color":"#7d8084","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB172856","name":"Goshen Grey","color":"#7d8084","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB180459","name":"Elite Charcoal","color":"#414449","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB184978","name":"Lota Espresso","color":"#3b2a22","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB192935","name":"Topflight Ivory","color":"#e6dfd1","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB193059","name":"Salvo Slate","color":"#525e6b","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB206032","name":"Sutton Ivory","color":"#e6dfd1","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB206132","name":"Gambit Oyster","color":"#ccc2b2","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB206219","name":"Clifton Chestnut","color":"#6e422c","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB206332","name":"Dean Oyster","color":"#ccc2b2","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB206474","name":"Opulence Stone","color":"#948c82","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB211258","name":"Highbrow Blue Grey","color":"#6b7b8c","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB211331","name":"Roberto Ice","color":"#d8dde2","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB213659","name":"Bellingham Coal","color":"#33363b","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB213758","name":"Rhythmic Charcoal","color":"#414449","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB214159","name":"Chic Slate","color":"#525e6b","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"M156763","name":"i-Fine Line Industrial","color":"#595d62","mat":"soft-fabric","family":"Greys","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"Q199616","name":"Alora Spice","color":"#d8dde2","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"Q208032","name":"Creed Natural","color":"#cfc2ae","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"Q208705","name":"Liliana Rouge","color":"#8f383e","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"Q211444","name":"Benedino Sisal","color":"#bfa98b","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"Q213961","name":"Fetch Taupe","color":"#988a7d","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"E165235","name":"i-Liv Wicker","color":"#aa9375","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D201652","name":"Coast Moon","color":"#c4c7ca","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D170684","name":"Vector Waterfall","color":"#5a8796","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"Q199485","name":"Echo Stormy","color":"#545f6b","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"E204586","name":"Diary Denim","color":"#4c6984","mat":"firm-fabric","family":"Blues","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C161363","name":"Secondary Oat","color":"#d2c7b6","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C186331","name":"Prelude Oyster","color":"#ccc2b2","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"C681453","name":"Dune","color":"#c8b89f","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D111256","name":"Vagabond TK Slate","color":"#525e6b","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"D196833","name":"i-Romulus Hemp","color":"#b4a48d","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E199745","name":"Keystone Marigold","color":"#948c82","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Free Swatch","photoFav":false},{"sku":"FL143767","name":"Argo Mushroom","color":"#8e8175","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"FL152352","name":"Great Smokies Tin","color":"#8f959a","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"FL165008","name":"Voyage Merlot","color":"#5e2430","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"J192558","name":"Lakota Granite","color":"#5c5e61","mat":"firm-fabric","family":"Greys","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J204439","name":"Triangular Sisal","color":"#bfa98b","mat":"firm-fabric","family":"Neutrals","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"J204718","name":"Tamarindo Sienna","color":"#9a4e32","mat":"firm-fabric","family":"Warm","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"LB178078","name":"Brown","color":"#5c4030","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB178162","name":"Visionary Pebble","color":"#9c9489","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB180254","name":"Guinevere Grey","color":"#7d8084","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB185158","name":"Camaraderie Pewter","color":"#6f7276","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB202651","name":"Grandview Dove Grey","color":"#a9a59e","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB653332","name":"Solids Ice","color":"#d8dde2","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"LB656451","name":"Grandview Dove Grey","color":"#a9a59e","mat":"leather","family":"Leathers","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"solid","note":"Leather","photoFav":false},{"sku":"Q211119","name":"Clove","color":"#593e31","mat":"firm-fabric","family":"Browns","iclean":false,"showroom":false,"website":true,"texKey":null,"group":"pattern","note":"Free Swatch","photoFav":false},{"sku":"D212459","name":"i-Westvale Charcoal","color":"#46494e","mat":"soft-fabric","family":"Greys","iclean":true,"showroom":false,"website":false,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D212475","name":"i-Westvale Oat","color":"#d2c7b6","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":false,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"D212478","name":"i-Westvale Umber","color":"#584438","mat":"soft-fabric","family":"Browns","iclean":true,"showroom":false,"website":false,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E153732","name":"i-Northwest Stucco","color":"#bfb4a2","mat":"soft-fabric","family":"Neutrals","iclean":true,"showroom":false,"website":false,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E153752","name":"i-Northwest Dove","color":"#9c9b98","mat":"soft-fabric","family":"Greys","iclean":true,"showroom":false,"website":false,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E153755","name":"i-Northwest Charcoal","color":"#3b3d40","mat":"soft-fabric","family":"Greys","iclean":true,"showroom":false,"website":false,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E153765","name":"i-Northwest Sable","color":"#3f312b","mat":"soft-fabric","family":"Browns","iclean":true,"showroom":false,"website":false,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E153767","name":"i-Northwest Mink","color":"#6e5a4d","mat":"soft-fabric","family":"Browns","iclean":true,"showroom":false,"website":false,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E153773","name":"i-Northwest Camel","color":"#a88057","mat":"soft-fabric","family":"Browns","iclean":true,"showroom":false,"website":false,"texKey":null,"group":"solid","note":"iClean","photoFav":false},{"sku":"E153775","name":"i-Northwest Whiskey","color":"#7c4c30","mat":"soft-fabric","family":"Browns","iclean":true,"showroom":false,"website":false,"texKey":null,"group":"solid","note":"iClean","photoFav":false}];
+const PRIMARY_FABRICS = LZB_SITE_SWATCHES.filter(s => s.showroom);
+const LZB_FABRICS = LZB_SITE_SWATCHES.filter(s => s.name.startsWith('i-Westvale') || s.name.startsWith('i-Northwest'));
+
+const CUSTOM_SWATCH_IMG_KEY = 'upstairs_planner_custom_swatch_imgs_v1';
+const FAVORITE_SKUS_KEY = 'upstairs_planner_favorite_skus_v1';
+const DEFAULT_FAVORITE_SKUS = ['D212931', 'C205376', 'SW-CHOC', 'E205832', 'SW-CHECK', 'Q205932', 'E176453'];
+let customSwatchImages = {};
+try { customSwatchImages = JSON.parse(localStorage.getItem(CUSTOM_SWATCH_IMG_KEY) || '{}'); } catch (_) { customSwatchImages = {}; }
+let favoriteSkus = [...DEFAULT_FAVORITE_SKUS];
+try {
+  const savedFavs = JSON.parse(localStorage.getItem(FAVORITE_SKUS_KEY) || 'null');
+  if (Array.isArray(savedFavs) && savedFavs.length) favoriteSkus = savedFavs;
+} catch (_) {}
+
+function isFavoriteSwatch(sku) { return favoriteSkus.includes(sku); }
+function saveFavoriteSkus() { try { localStorage.setItem(FAVORITE_SKUS_KEY, JSON.stringify(favoriteSkus)); } catch (_) {} }
+function toggleFavoriteSwatch(sku) {
+  const sw = findSwatchBySku(sku); if (!sw) return;
+  const idx = favoriteSkus.indexOf(sw.sku);
+  if (idx >= 0) {
+    favoriteSkus.splice(idx, 1);
+    toast(`Removed ${sw.name} from Favorites`);
+  } else {
+    favoriteSkus.unshift(sw.sku);
+    toast(`Pinned ${sw.name} to ★ Favorites`);
+  }
+  saveFavoriteSkus();
+  populateCustomSwatchSelect();
+  renderInspector();
+  if (activeModalSwatchSku === sw.sku && !document.getElementById('modal-swatch').classList.contains('hidden')) {
+    openSwatchModal(sw.sku);
+  }
+}
+function resetDefaultFavorites() {
+  favoriteSkus = [...DEFAULT_FAVORITE_SKUS];
+  saveFavoriteSkus();
+  populateCustomSwatchSelect();
+  renderInspector();
+  toast('Restored 7 photo swatches as ★ Favorites');
+}
+function hasCustomFavorites() {
+  return favoriteSkus.length !== DEFAULT_FAVORITE_SKUS.length
+    || favoriteSkus.some((sku, i) => sku !== DEFAULT_FAVORITE_SKUS[i]);
+}
+
+let swatchFilter = 'all';
+let swatchSearch = '';
+let activeModalSwatchSku = null;
+
+function findSwatchBySku(sku) {
+  if (!sku) return null;
+  const clean = String(sku).split(' ')[0].trim();
+  return LZB_SITE_SWATCHES.find(s => s.sku === sku || s.sku === clean) || null;
+}
+function getSwatchTexKey(sw) {
+  if (!sw) return null;
+  if (customSwatchImages[sw.sku]) return 'cust_' + sw.sku;
+  return sw.texKey || null;
+}
+function getSwatchThumbDataUrl(sw) {
+  if (!sw) return null;
+  if (customSwatchImages[sw.sku]) return customSwatchImages[sw.sku];
+  if (sw.texKey && PHOTO_TEXTURES[sw.texKey]) return PHOTO_TEXTURES[sw.texKey];
+  return null;
+}
+function loadCustomSwatchTextures() {
+  Object.keys(customSwatchImages).forEach(sku => registerCustomSwatchTexture(sku, customSwatchImages[sku]));
+}
+function registerCustomSwatchTexture(sku, dataUrl) {
+  const img = new Image();
+  img.onload = () => {
+    photoTex['cust_' + sku] = deriveMapsFromImage(img, { tile: true, bump: true, rough: false, bumpContrast: 2.1, repX: 0.12, repY: 0.12 });
+    sync3DFurniture();
+  };
+  img.src = dataUrl;
+}
+function getSwatchGradeLabel(sku) {
+  if (!sku) return 'Custom';
+  const m = String(sku).match(/^([A-Z]+)/);
+  if (!m) return 'Showroom';
+  const p = m[1];
+  if (['LB', 'DL', 'FL', 'HL', 'BL'].includes(p)) return `Leather Grade ${p}`;
+  if (['B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'M', 'N', 'Q'].includes(p)) return `Fabric Grade ${p}`;
+  return 'Showroom Swatch';
+}
+function getLaZBoyFrameUrlForSwatch(sw, item) {
+  const type = item ? item.type : 'kennedy-sofa';
+  const base = LZB_FRAME_URLS[type]
+    || (RECLINER_TYPES.has(type) ? LZB_FRAME_URLS['maddox-recliner'] : LZB_FRAME_URLS['kennedy-sofa']);
+  const isOfficialSku = sw && /^[A-Z]{1,2}\d{6}$/.test(sw.sku);
+  return isOfficialSku ? `${base}?coverId=${encodeURIComponent(sw.sku)}` : LZB_FREE_SWATCHES_URL;
+}
+function renderProceduralSwatchCanvas(sw, size = 512) {
+  const cv = document.createElement('canvas');
+  cv.width = size; cv.height = size;
+  const g = cv.getContext('2d');
+  const col = new THREE.Color(sw.color || '#9c9184');
+  const r0 = Math.round(col.r * 255), g0 = Math.round(col.g * 255), b0 = Math.round(col.b * 255);
+  g.fillStyle = `rgb(${r0},${g0},${b0})`;
+  g.fillRect(0, 0, size, size);
+  const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+  // Deterministic PRNG seeded by SKU so each swatch looks consistent
+  let seed = 0;
+  for (let i = 0; i < sw.sku.length; i++) seed = (seed * 31 + sw.sku.charCodeAt(i)) >>> 0;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+
+  if (sw.mat === 'leather') {
+    for (let i = 0; i < 6500; i++) {
+      const x = rnd() * size, y = rnd() * size, rad = 1.5 + rnd() * 3.8, d = (rnd() - 0.5) * 26;
+      g.fillStyle = `rgba(${clamp(r0 + d)},${clamp(g0 + d)},${clamp(b0 + d)},0.42)`;
+      g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+    }
+    const sheen = g.createLinearGradient(0, 0, size, size);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.16)');
+    sheen.addColorStop(0.5, 'rgba(255,255,255,0.0)');
+    sheen.addColorStop(1, 'rgba(0,0,0,0.18)');
+    g.fillStyle = sheen; g.fillRect(0, 0, size, size);
+  } else if (sw.mat === 'soft-fabric') {
+    for (let i = 0; i < 24000; i++) {
+      const x = rnd() * size, y = rnd() * size, d = (rnd() - 0.5) * 34;
+      g.fillStyle = `rgba(${clamp(r0 + d)},${clamp(g0 + d)},${clamp(b0 + d)},0.45)`;
+      g.fillRect(x, y, 3.5, 2);
+    }
+    const vel = g.createRadialGradient(size * 0.35, size * 0.3, size * 0.05, size * 0.5, size * 0.5, size * 0.78);
+    vel.addColorStop(0, 'rgba(255,255,255,0.12)');
+    vel.addColorStop(1, 'rgba(0,0,0,0.16)');
+    g.fillStyle = vel; g.fillRect(0, 0, size, size);
+  } else {
+    // Basketweave / tailored woven textile
+    const step = 6;
+    for (let y = 0; y < size; y += step) {
+      for (let x = 0; x < size; x += step) {
+        const alt = ((x + y) / step) % 2 === 0;
+        const d = (alt ? 14 : -14) + (rnd() - 0.5) * 14;
+        g.fillStyle = `rgb(${clamp(r0 + d)},${clamp(g0 + d)},${clamp(b0 + d)})`;
+        g.fillRect(x, y, step - 1, step - 2);
+        const d2 = (alt ? -10 : 10) + (rnd() - 0.5) * 10;
+        g.fillStyle = `rgb(${clamp(r0 + d2)},${clamp(g0 + d2)},${clamp(b0 + d2)})`;
+        g.fillRect(x, y + step - 2, step - 2, 2);
+      }
+    }
+  }
+  return cv;
+}
+function getFilteredSiteSwatches() {
+  const q = (swatchSearch || '').trim().toLowerCase();
+  return LZB_SITE_SWATCHES.filter(s => {
+    if (swatchFilter === 'favorites' && !isFavoriteSwatch(s.sku)) return false;
+    else if (swatchFilter === 'iclean' && !s.iclean) return false;
+    else if (['Neutrals','Browns','Greys','Blues','Greens','Warm','Leathers'].includes(swatchFilter) && s.family !== swatchFilter) return false;
+    if (!q) return true;
+    return s.name.toLowerCase().includes(q)
+      || s.sku.toLowerCase().includes(q)
+      || s.family.toLowerCase().includes(q)
+      || (isFavoriteSwatch(s.sku) && ('favorite'.includes(q) || 'leading'.includes(q)))
+      || (s.iclean && 'iclean'.includes(q))
+      || (s.mat === 'leather' && 'leather'.includes(q));
+  });
+}
+function buildSwatchCatalogHTML(item) {
+  const list = getFilteredSiteSwatches();
+  const countEl = document.getElementById('sw-count-lbl');
+  if (countEl) countEl.textContent = `${list.length} shown`;
+  if (!list.length) return `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);font-size:11px;padding:16px 8px;">No swatches match "${swatchSearch}". Try a color (Dove, Navy, Sage) or SKU (D212931).</div>`;
+  const favs = list
+    .filter(s => isFavoriteSwatch(s.sku))
+    .sort((a, b) => favoriteSkus.indexOf(a.sku) - favoriteSkus.indexOf(b.sku));
+  const others = list.filter(s => !isFavoriteSwatch(s.sku));
+
+  const renderChip = (s) => {
+    const isFav = isFavoriteSwatch(s.sku);
+    const isAct = (item && item.fabricCode && item.fabricCode.split(' ')[0] === s.sku)
+               || (item && s.texKey && item.fabricTexKey === s.texKey);
+    const thumb = getSwatchThumbDataUrl(s);
+    const dotBg = thumb ? `background-image:url('${thumb}');background-color:${s.color};` : `background:${s.color};`;
+    const sub = isFav
+      ? `<span class="sw-star">★</span> ${s.sku}`
+      : (s.iclean ? `${s.sku} · iClean` : s.sku);
+    return `<div class="lzb-chip-wrap ${isFav ? 'is-fav' : ''} ${isAct ? 'active' : ''}">
+      <button class="lzb-chip-main" title="${s.name} (${s.sku})${isFav ? ' · ★ Leading Option' : ''}" onclick="setSelSiteSwatch('${s.sku}')">
+        <span class="lzb-dot sq" style="${dotBg}"></span>
+        <span class="lzb-meta"><span class="lzb-name">${s.name}</span><span class="lzb-code">${sub}</span></span>
+      </button>
+      <button class="lzb-chip-zoom" title="View larger swatch / Star favorite / Download / Open online" onclick="openSwatchModal('${s.sku}')">🔍</button>
+    </div>`;
+  };
+
+  let out = '';
+  if (favs.length) {
+    const resetLink = hasCustomFavorites() ? `<button class="sw-reset-btn" onclick="resetDefaultFavorites()">Reset Photo 7</button>` : '';
+    out += `<div class="sw-group-hdr fav"><span>★ Favorites · Leading Options (${favs.length})</span>${resetLink}</div>`;
+    out += favs.map(renderChip).join('');
+  }
+  if (others.length) {
+    if (favs.length) out += `<div class="sw-group-hdr"><span>La-Z-Boy Website Swatches (${others.length})</span></div>`;
+    out += others.map(renderChip).join('');
+  }
+  return out;
+}
+function setSwatchFilter(f) {
+  swatchFilter = f;
+  document.querySelectorAll('.sw-pill').forEach(el => el.classList.toggle('active', el.dataset.filter === f));
+  const grid = document.getElementById('lzb-catalog-grid');
+  if (grid) grid.innerHTML = buildSwatchCatalogHTML(getSelected());
+}
+function onSwatchSearchInput(val) {
+  swatchSearch = val;
+  const grid = document.getElementById('lzb-catalog-grid');
+  if (grid) grid.innerHTML = buildSwatchCatalogHTML(getSelected());
+}
+function setSelSiteSwatch(sku) {
+  const item = getSelected(); if (!item) return;
+  const sw = findSwatchBySku(sku); if (!sw) return;
+  pushUndo();
+  item.color = sw.color;
+  if (UPHOLSTERED_TYPES.has(item.type)) item.mat = sw.mat;
+  item.fabricCode = sw.sku;
+  item.fabricName = `${sw.name} (${sw.sku})`;
+  item.fabricTexKey = getSwatchTexKey(sw);
+  saveLocal(); sync3DFurniture(); render2D(); renderInspector();
+  toast(`Applied ${sw.name} (${sw.sku})`);
+}
+function openSwatchModal(sku) {
+  const sw = findSwatchBySku(sku); if (!sw) return;
+  activeModalSwatchSku = sw.sku;
+  closeModals();
+  const item = getSelected();
+  document.getElementById('swm-title').textContent = `${sw.name} · ${sw.sku}`;
+  const prev = document.getElementById('swm-preview');
+  prev.innerHTML = '';
+  const thumb = getSwatchThumbDataUrl(sw);
+  if (thumb) {
+    const im = document.createElement('img');
+    im.src = thumb; im.alt = sw.name;
+    prev.appendChild(im);
+  } else {
+    prev.appendChild(renderProceduralSwatchCanvas(sw, 512));
+  }
+  const matLabel = sw.mat === 'leather' ? 'Leather' : (sw.mat === 'soft-fabric' ? 'Soft Fabric' : 'Firm Woven');
+  const isFav = isFavoriteSwatch(sw.sku);
+  const badges = [
+    isFav ? `<span class="sw-tag" style="border-color:rgba(245,158,11,0.65);color:#fde68a;background:rgba(245,158,11,0.16);">★ Favorite · Leading</span>` : '',
+    `<span class="sw-tag accent">${sw.sku}</span>`,
+    `<span class="sw-tag">${getSwatchGradeLabel(sw.sku)}</span>`,
+    `<span class="sw-tag">${matLabel}</span>`,
+    `<span class="sw-tag">${sw.color.toUpperCase()}</span>`,
+    sw.iclean ? `<span class="sw-tag accent">iClean®</span>` : '',
+    sw.website ? `<span class="sw-tag">la-z-boy.com</span>` : ''
+  ].filter(Boolean).join('');
+  document.getElementById('swm-badges').innerHTML = badges;
+  document.getElementById('swm-note').innerHTML = thumb
+    ? `Showing high-res ${customSwatchImages[sw.sku] ? 'attached' : 'photo-scanned'} swatch image. Tap <strong>Download PNG</strong> for a labeled full-size card, or open on La-Z-Boy to order a free physical sample.`
+    : `Showing color-matched ${matLabel.toLowerCase()} preview from <strong>la-z-boy.com/content/free-swatches</strong>. Tap <strong>Free Swatches ↗</strong> (auto-copies <strong>${sw.sku}</strong>) or <strong>View on Frame ↗</strong> to see La-Z-Boy's official online photo.`;
+  const applyBtn = document.getElementById('swm-apply-btn');
+  applyBtn.disabled = !item;
+  applyBtn.textContent = item ? `✓ Apply to ${item.label.slice(0, 18)}` : 'Select a piece first';
+  const favBtn = document.getElementById('swm-fav-btn');
+  favBtn.textContent = isFav ? '★ Favorited' : '☆ Add Favorite';
+  favBtn.classList.toggle('btn-fav-on', isFav);
+  const pilBtn = document.getElementById('swm-pillow-btn');
+  const canPillow = item && ['kennedy-sofa', 'sofa', 'loveseat', 'l-sectional-l', 'l-sectional-r', 'u-sectional'].includes(item.type);
+  pilBtn.disabled = !canPillow;
+  pilBtn.style.opacity = canPillow ? '1' : '0.45';
+  document.getElementById('modal-swatch').classList.remove('hidden');
+}
+function applyModalSwatch(mode) {
+  const sw = findSwatchBySku(activeModalSwatchSku); if (!sw) return;
+  const item = getSelected(); if (!item) return;
+  if (mode === 'pillow') {
+    pushUndo();
+    item.pillowTexKey = getSwatchTexKey(sw);
+    item.pillowColor = sw.color;
+    item.pillowName = `${sw.name} (${sw.sku})`;
+    item.pillows = [sw.color, sw.color];
+    saveLocal(); sync3DFurniture(); renderInspector();
+    closeModals();
+    toast(`Pillows: ${sw.name}`);
+  } else {
+    setSelSiteSwatch(sw.sku);
+    closeModals();
+  }
+}
+function openModalSwatchOnline(kind) {
+  const sw = findSwatchBySku(activeModalSwatchSku); if (!sw) return;
+  const isOfficialSku = /^[A-Z]{1,2}\d{6}$/.test(sw.sku);
+  if (isOfficialSku && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(sw.sku).catch(() => {});
+  }
+  const url = kind === 'frame' ? getLaZBoyFrameUrlForSwatch(sw, getSelected()) : LZB_FREE_SWATCHES_URL;
+  window.open(url, '_blank', 'noopener,noreferrer');
+  toast(isOfficialSku ? `Opened La-Z-Boy · Copied SKU ${sw.sku}` : 'Opened La-Z-Boy Free Swatches');
+}
+function downloadModalSwatch() {
+  const sw = findSwatchBySku(activeModalSwatchSku); if (!sw) return;
+  const W = 600, H = 710;
+  const out = document.createElement('canvas'); out.width = W; out.height = H;
+  const g = out.getContext('2d');
+  g.fillStyle = '#0f172a'; g.fillRect(0, 0, W, H);
+  const finish = (imgSource) => {
+    g.drawImage(imgSource, 24, 24, 552, 552);
+    g.strokeStyle = '#334155'; g.lineWidth = 2; g.strokeRect(24, 24, 552, 552);
+    g.fillStyle = '#f8fafc'; g.font = '700 26px -apple-system, sans-serif';
+    g.fillText(sw.name, 26, 618);
+    g.fillStyle = '#38bdf8'; g.font = '700 18px ui-monospace, monospace';
+    g.fillText(`${sw.sku} · ${getSwatchGradeLabel(sw.sku)}`, 26, 648);
+    g.fillStyle = '#94a3b8'; g.font = '600 14px -apple-system, sans-serif';
+    const matLabel = sw.mat === 'leather' ? 'Leather' : (sw.mat === 'soft-fabric' ? 'Soft Fabric' : 'Firm Fabric');
+    g.fillText(`${matLabel}${sw.iclean ? ' · iClean®' : ''} · ${sw.color.toUpperCase()} · la-z-boy.com/content/free-swatches`, 26, 678);
+    const a = document.createElement('a');
+    a.download = `LaZBoy_${sw.sku}_${sw.name.replace(/[^a-z0-9]+/gi, '_')}.png`;
+    a.href = out.toDataURL('image/png');
+    a.click();
+    toast(`Downloaded ${sw.sku} swatch PNG`);
+  };
+  const thumb = getSwatchThumbDataUrl(sw);
+  if (thumb) {
+    const im = new Image();
+    im.onload = () => finish(im);
+    im.src = thumb;
+  } else {
+    finish(renderProceduralSwatchCanvas(sw, 552));
+  }
+}
+function attachCustomSwatchImage(input) {
+  const file = input && input.files && input.files[0];
+  if (!file || !activeModalSwatchSku) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    // Resize to max 384px JPEG so localStorage stays light & fast
+    const im = new Image();
+    im.onload = () => {
+      const s = 384, cv = document.createElement('canvas'); cv.width = s; cv.height = s;
+      const side = Math.min(im.width, im.height);
+      const sx = (im.width - side) / 2, sy = (im.height - side) / 2;
+      cv.getContext('2d').drawImage(im, sx, sy, side, side, 0, 0, s, s);
+      const dataUrl = cv.toDataURL('image/jpeg', 0.86);
+      customSwatchImages[activeModalSwatchSku] = dataUrl;
+      try { localStorage.setItem(CUSTOM_SWATCH_IMG_KEY, JSON.stringify(customSwatchImages)); } catch (_) {}
+      registerCustomSwatchTexture(activeModalSwatchSku, dataUrl);
+      const item = getSelected();
+      if (item && item.fabricCode === activeModalSwatchSku) {
+        item.fabricTexKey = 'cust_' + activeModalSwatchSku;
+        saveLocal();
+      }
+      openSwatchModal(activeModalSwatchSku);
+      renderInspector();
+      toast(`Attached swatch photo to ${activeModalSwatchSku}`);
+    };
+    im.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+function populateCustomSwatchSelect() {
+  const sel = document.getElementById('cust-swatch'); if (!sel) return;
+  const favs = favoriteSkus.map(sku => findSwatchBySku(sku)).filter(Boolean);
+  const favSet = new Set(favoriteSkus);
+  const otherShowroom = LZB_SITE_SWATCHES.filter(s => s.showroom && !favSet.has(s.sku));
+  const web = LZB_SITE_SWATCHES.filter(s => s.website && !favSet.has(s.sku) && !s.showroom);
+  sel.innerHTML = `<option value="">None (Use Material + Default Color)</option>`
+    + `<optgroup label="★ Favorites — Leading Photo Options (${favs.length})">`
+    + favs.map(s => `<option value="${s.sku}">★ ${s.name} (${s.sku})</option>`).join('')
+    + `</optgroup>`
+    + (otherShowroom.length ? `<optgroup label="Other Showroom Picks">`
+      + otherShowroom.map(s => `<option value="${s.sku}">${s.name} (${s.sku})</option>`).join('')
+      + `</optgroup>` : '')
+    + `<optgroup label="La-Z-Boy Free Swatches Website (${web.length})">`
+    + web.map(s => `<option value="${s.sku}">${s.name} (${s.sku})</option>`).join('')
+    + `</optgroup>`;
+}
 
 const UPHOLSTERED_TYPES = new Set(['kennedy-sofa', 'maddox-recliner', 'pinnacle-recliner', 'wynne-recliner', 'sofa', 'loveseat', 'recliner', 'swivel', 'l-sectional-l', 'l-sectional-r', 'u-sectional', 'ottoman']);
 const RECLINER_TYPES = new Set(['maddox-recliner', 'pinnacle-recliner', 'wynne-recliner', 'recliner']);
 
 const CATALOG = {
-  'kennedy-sofa':      { label: 'Kennedy Sofa',         w: 77,   d: 38,   h: 39, seats: 3, color: '#bcac9b', mat: 'firm-fabric', style: 'contemporary', armH: 26, seatW: 67, seatD: 20.5, seatH: 21.5, fabricCode: 'D212931 · NEW', fabricName: 'Zinnamon Dove (D212931 · NEW)', fabricTexKey: 'sw_zinnamon', pillows: ['#bcac9b', '#bcac9b'], pillowTexKey: 'sw_damask' },
+  'kennedy-sofa':      { label: 'Kennedy Sofa',         w: 77,   d: 38,   h: 39, seats: 3, color: '#bcac9b', mat: 'firm-fabric', style: 'contemporary', armH: 26, seatW: 67, seatD: 20.5, seatH: 21.5, fabricCode: 'D212931', fabricName: 'Zinnamon Dove (D212931)', fabricTexKey: 'sw_zinnamon', pillows: ['#bcac9b', '#bcac9b'], pillowTexKey: 'sw_damask' },
   'maddox-recliner':   { label: 'Maddox Pwr Recliner',  w: 36.5, d: 40.5, h: 43, seats: 1, color: '#ad9682',   mat: 'soft-fabric', style: 'contemporary', extendedD: 72, armH: 25, seatW: 22, seatD: 22, seatH: 20, reclined: false, fabricCode: 'D202751', fabricName: 'i-Weekend Dove Grey (D202751)', fabricTexKey: 'sw_maddox' },
   'pinnacle-recliner': { label: 'Pinnacle Glider',      w: 33,   d: 38.5, h: 41, seats: 1, color: '#907f71',                       mat: 'leather',     style: 'plush',        extendedD: 66, armH: 23.5, seatW: 19, seatD: 21.5, seatH: 18.5, reclined: false, fabricCode: 'Leather', fabricName: 'Pinnacle Stone (Leather)', fabricTexKey: null },
-  'wynne-recliner':    { label: 'Wynne Swivel Glider',  w: 31.5, d: 37.5, h: 42, seats: 1, color: '#bcac9b', mat: 'firm-fabric', style: 'contemporary', extendedD: 68, armH: 25, seatW: 22, seatD: 21.5, seatH: 20, reclined: false, fabricCode: 'D212931 · NEW', fabricName: 'Zinnamon Dove (D212931 · NEW)', fabricTexKey: 'sw_zinnamon' },
+  'wynne-recliner':    { label: 'Wynne Swivel Glider',  w: 31.5, d: 37.5, h: 42, seats: 1, color: '#bcac9b', mat: 'firm-fabric', style: 'contemporary', extendedD: 68, armH: 25, seatW: 22, seatD: 21.5, seatH: 20, reclined: false, fabricCode: 'D212931', fabricName: 'Zinnamon Dove (D212931)', fabricTexKey: 'sw_zinnamon' },
   'sofa':              { label: 'Couch / Sofa',         w: 69,   d: 40,   h: 36, seats: 3, color: '#463228', mat: 'leather',     style: 'plush' },
   'recliner':          { label: 'Recliner',             w: 32,   d: 36,   h: 40, seats: 1, color: '#c2b6a6', mat: 'firm-fabric', style: 'contemporary' },
   'l-sectional-l': { label: 'L-Sectional (L)', w: 112, d: 84, h: 36, seats: 5, color: '#5b6675', mat: 'soft-fabric', style: 'plush', chaiseW: 38, bodyD: 38 },
@@ -1029,12 +1496,13 @@ function loadLocal() {
         state.room = { ...DEFAULT_ROOM, ...parsed.room };
         state.roomStyle = { ...DEFAULT_ROOM_STYLE, ...(parsed.roomStyle || {}) };
                 state.furniture = parsed.furniture.map(f => {
-          const pf = f.fabricTexKey ? PRIMARY_FABRICS.find(p => p.texKey === f.fabricTexKey) : null;
+          const sw = (f.fabricCode ? findSwatchBySku(f.fabricCode) : null)
+                  || (f.fabricTexKey ? LZB_SITE_SWATCHES.find(p => p.texKey === f.fabricTexKey) : null);
           return {
             ...f,
             mat: f.mat === 'fabric' ? 'soft-fabric' : (f.mat || 'soft-fabric'),
             style: f.style || 'plush',
-            ...(pf ? { fabricCode: pf.code, fabricName: `${pf.name} (${pf.code})` } : {})
+            ...(sw ? { fabricCode: sw.sku, fabricName: `${sw.name} (${sw.sku})`, fabricTexKey: getSwatchTexKey(sw) } : {})
           };
         });
         state.furniture.forEach(f => { const n = parseInt((f.id || '').replace('f_', ''), 10); if (!isNaN(n) && n >= nextId) nextId = n + 1; });
@@ -1603,7 +2071,7 @@ function loadPhotoTextureSets() {
       photoTex[k] = deriveMapsFromImage(img, specs[k]);
       loaded++;
       if (loaded === keys.length) {
-        photoTex.ready = true;
+        photoTex.ready = true; loadCustomSwatchTextures();
         if (state.usePhotoTex) { build3DRoom(); sync3DFurniture(); }
       }
     };
@@ -3210,7 +3678,7 @@ function addCustomItem() {
   const mat = UPHOLSTERED_TYPES.has(type) ? document.getElementById('cust-mat').value : (CATALOG[type] ? CATALOG[type].mat : 'wood');
   const tpl = CATALOG[type] || CATALOG.sofa;
   const swVal = document.getElementById('cust-swatch')?.value;
-  const sw = (swVal !== '' && swVal != null && UPHOLSTERED_TYPES.has(type)) ? PRIMARY_FABRICS[+swVal] : null;
+  const sw = (swVal && UPHOLSTERED_TYPES.has(type)) ? findSwatchBySku(swVal) : null;
   pushUndo();
   const item = {
     id: uid(), type, label, w, d, h,
@@ -3219,9 +3687,9 @@ function addCustomItem() {
     color: sw ? sw.color : tpl.color,
     mat: sw ? sw.mat : mat,
     style, chaiseW: tpl.chaiseW, bodyD: tpl.bodyD,
-    fabricCode: sw ? sw.code : null,
-    fabricName: sw ? `${sw.name} (${sw.code})` : null,
-    fabricTexKey: sw ? (sw.texKey || null) : null
+    fabricCode: sw ? sw.sku : null,
+    fabricName: sw ? `${sw.name} (${sw.sku})` : null,
+    fabricTexKey: sw ? getSwatchTexKey(sw) : null
   };
   state.furniture.push(item); saveLocal(); selectItem(item.id);
   if (window.innerWidth < 1024) closeMobileSheet();
@@ -3271,17 +3739,28 @@ function setSelPrimaryFabric(idx) {
   pushUndo();
   item.color = fab.color;
   if (UPHOLSTERED_TYPES.has(item.type)) item.mat = fab.mat;
-  item.fabricCode = fab.code;
-  item.fabricName = `${fab.name} (${fab.code})`;
-  item.fabricTexKey = fab.texKey || null;
+  item.fabricCode = fab.sku;
+  item.fabricName = `${fab.name} (${fab.sku})`;
+  item.fabricTexKey = getSwatchTexKey(fab);
   saveLocal(); sync3DFurniture(); render2D(); renderInspector();
   toast(`Applied ${fab.name}`);
+}
+function setSelPillowBySku(sku) {
+  const item = getSelected(); if (!item) return;
+  const fab = findSwatchBySku(sku); if (!fab) return;
+  pushUndo();
+  item.pillowTexKey = getSwatchTexKey(fab);
+  item.pillowColor = fab.color;
+  item.pillowName = `${fab.name} (${fab.sku})`;
+  item.pillows = [fab.color, fab.color];
+  saveLocal(); sync3DFurniture(); renderInspector();
+  toast(`Accent Pillows: ${fab.name}`);
 }
 function setSelPillowPattern(idx) {
   const item = getSelected(); if (!item) return;
   const fab = PRIMARY_FABRICS[idx]; if (!fab) return;
   pushUndo();
-  item.pillowTexKey = fab.texKey || null;
+  item.pillowTexKey = getSwatchTexKey(fab);
   item.pillowColor = fab.color;
   item.pillowName = fab.name;
   if (!item.pillows) item.pillows = [fab.color, fab.color];
@@ -3291,7 +3770,7 @@ function setSelPillowPattern(idx) {
 }
 function setSelLzbFabric(code) {
   const item = getSelected(); if (!item) return;
-  const fab = LZB_FABRICS.find(f => f.code === code); if (!fab) return;
+  const fab = findSwatchBySku(code); if (!fab) return;
   pushUndo();
   item.color = fab.color;
   if (UPHOLSTERED_TYPES.has(item.type)) item.mat = fab.mat;
@@ -3351,20 +3830,29 @@ function renderInspector() {
   const clr = computeClearances(item);
   const clrBadge = v => v < 0 ? `<span class="badge-err">OVERHANG ${fmtIn(Math.abs(v))}</span>` : v < 24 ? `<span class="badge-err">${fmtIn(v)}</span>` : v < 36 ? `<span class="badge-warn">${fmtIn(v)}</span>` : `<span class="badge-ok">${fmtIn(v)}</span>`;
   const swatchesHTML = SWATCHES.map(s => `<button class="swatch ${!item.fabricCode && !item.fabricTexKey && item.color.toLowerCase() === s.color.toLowerCase() ? 'active' : ''}" style="background:${s.color};" title="${s.name}" onclick="setSelColor('${s.color}')"></button>`).join('');
-  const mkPrimaryChip = (f, idx) => {
-    const isAct = (f.texKey && item.fabricTexKey === f.texKey) || (!f.texKey && item.fabricName && item.fabricName.startsWith(f.name));
-    const dotBg = (f.texKey && PHOTO_TEXTURES[f.texKey]) ? `background-image:url('${PHOTO_TEXTURES[f.texKey]}');background-color:${f.color};` : `background:${f.color};`;
-    return `<button class="lzb-chip ${isAct ? 'active' : ''}" title="${f.name} (${f.code})" onclick="setSelPrimaryFabric(${idx})"><span class="lzb-dot sq" style="${dotBg}"></span><span class="lzb-meta"><span class="lzb-name">${f.name}</span><span class="lzb-code">${f.code}</span></span></button>`;
-  };
-  const primarySolidHTML = PRIMARY_FABRICS.map((f, idx) => f.group === 'solid' ? mkPrimaryChip(f, idx) : '').join('');
-  const primaryPatternHTML = PRIMARY_FABRICS.map((f, idx) => f.group === 'pattern' ? mkPrimaryChip(f, idx) : '').join('');
-  const pillowBtnsHTML = PRIMARY_FABRICS.map((f, idx) => {
-    const isAct = (f.texKey && item.pillowTexKey === f.texKey) || (!f.texKey && item.pillowName === f.name);
-    const bg = (f.texKey && PHOTO_TEXTURES[f.texKey]) ? `background-image:url('${PHOTO_TEXTURES[f.texKey]}');background-color:${f.color};` : `background:${f.color};`;
-    return `<button class="pillow-btn ${isAct ? 'active' : ''}" style="${bg}" title="Pillows: ${f.name}" onclick="setSelPillowPattern(${idx})"></button>`;
+  const pillowSource = [...favoriteSkus.map(findSwatchBySku).filter(Boolean), ...PRIMARY_FABRICS.filter(f => !isFavoriteSwatch(f.sku))];
+  const pillowBtnsHTML = pillowSource.map(f => {
+    const isAct = (f.texKey && item.pillowTexKey === f.texKey) || (!f.texKey && item.pillowName && item.pillowName.startsWith(f.name));
+    const thumb = getSwatchThumbDataUrl(f);
+    const bg = thumb ? `background-image:url('${thumb}');background-color:${f.color};` : `background:${f.color};`;
+    return `<button class="pillow-btn ${isAct ? 'active' : ''}" style="${bg}" title="Pillows: ${f.name} (${f.sku})" onclick="setSelPillowBySku('${f.sku}')"></button>`;
   }).join('');
-  const lzbWestvaleHTML = LZB_FABRICS.filter(f => f.group.startsWith('i-Westvale')).map(f => `<button class="lzb-chip ${!item.fabricTexKey && item.fabricCode === f.code ? 'active' : ''}" title="${f.name} · ${f.group} ${f.code}" onclick="setSelLzbFabric('${f.code}')"><span class="lzb-dot" style="background:${f.color};"></span><span class="lzb-meta"><span class="lzb-name">${f.name}</span><span class="lzb-code">${f.code}</span></span></button>`).join('');
-  const lzbNorthwestHTML = LZB_FABRICS.filter(f => f.group.startsWith('i-Northwest')).map(f => `<button class="lzb-chip ${!item.fabricTexKey && item.fabricCode === f.code ? 'active' : ''}" title="${f.name} · ${f.group} ${f.code}" onclick="setSelLzbFabric('${f.code}')"><span class="lzb-dot" style="background:${f.color};"></span><span class="lzb-meta"><span class="lzb-name">${f.name}</span><span class="lzb-code">${f.code}</span></span></button>`).join('');
+  const activeSw = findSwatchBySku(item.fabricCode) || (item.fabricTexKey ? LZB_SITE_SWATCHES.find(s => s.texKey === item.fabricTexKey) : null);
+  const activeThumb = getSwatchThumbDataUrl(activeSw);
+  const filterPills = [
+    ['all', 'All Website'],
+    ['favorites', `★ Favorites (${favoriteSkus.length})`],
+    ['Neutrals', 'Neutrals'],
+    ['Browns', 'Browns'],
+    ['Greys', 'Greys'],
+    ['Blues', 'Blues'],
+    ['Greens', 'Greens'],
+    ['Warm', 'Warm'],
+    ['Leathers', 'Leathers'],
+    ['iclean', 'iClean']
+  ].map(([k, lbl]) => `<button class="sw-pill ${k === 'favorites' ? 'fav-pill' : ''} ${swatchFilter === k ? 'active' : ''}" data-filter="${k}" onclick="setSwatchFilter('${k}')">${lbl}</button>`).join('');
+  const catalogGridHTML = buildSwatchCatalogHTML(item);
+  const filteredCount = getFilteredSiteSwatches().length;
   const isReclinerLike = RECLINER_TYPES.has(item.type);
   const isDedicatedModel = ['kennedy-sofa', 'maddox-recliner', 'pinnacle-recliner', 'wynne-recliner'].includes(item.type);
   const modelSpecsNote = item.type === 'kennedy-sofa' ? 'La-Z-Boy Kennedy (610593) · Arm 26"H · Seat 67"W×20.5"D×21.5"H · 125 lb'
@@ -3426,24 +3914,42 @@ function renderInspector() {
 
     ${isUph ? `
     <div class="card-box" style="border-color:rgba(56,189,248,0.45);">
-      <div class="section-title" style="margin-bottom:0;color:var(--accent);">Primary Showroom Fabrics (Your Swatches)</div>
-      <div style="font-size:10px;color:var(--text-muted);font-weight:700;">Solids &amp; Weaves</div>
-      <div class="lzb-swatch-grid">${primarySolidHTML}</div>
-      <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-top:2px;">Patterned Accents (Chairs &amp; Pillows)</div>
-      <div class="lzb-swatch-grid">${primaryPatternHTML}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+        <div class="section-title" style="margin-bottom:0;color:var(--accent);">La-Z-Boy Website Swatches</div>
+        <a href="${LZB_FREE_SWATCHES_URL}" target="_blank" rel="noopener noreferrer" style="font-size:10px;color:var(--accent);text-decoration:none;font-weight:700;">Free Swatches ↗</a>
+      </div>
+      <div class="swatch-toolbar">
+        <div class="swatch-search-row">
+          <input type="text" class="field-input" style="padding:5px 8px;font-size:11.5px;" placeholder="Search SKU, pattern, or color (e.g. D212931, Navy)..." value="${swatchSearch.replace(/"/g, '&quot;')}" oninput="onSwatchSearchInput(this.value)" />
+        </div>
+        <div class="swatch-filter-row">${filterPills}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--text-muted);">
+          <span id="sw-count-lbl">${filteredCount} shown</span>
+          <span>Tap swatch to apply · 🔍 for larger / online / PNG</span>
+        </div>
+      </div>
+      <div id="lzb-catalog-grid" class="lzb-catalog-scroll">${catalogGridHTML}</div>
       ${['kennedy-sofa', 'sofa', 'loveseat', 'l-sectional-l', 'l-sectional-r', 'u-sectional'].includes(item.type) ? `
       <div style="margin-top:3px;">
-        <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-bottom:4px;">Throw Pillow Fabric</div>
+        <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-bottom:4px;">Quick Throw Pillow Swatches</div>
         <div class="pillow-row">${pillowBtnsHTML}</div>
       </div>` : ''}
-      ${item.fabricName ? `<div class="mat-note">Active Cover: <strong style="color:#fff;">${item.fabricName}</strong></div>` : ''}
-    </div>
-    <div class="card-box">
-      <div class="section-title" style="margin-bottom:0;">La-Z-Boy Trouper Fabrics (iClean)</div>
-      <div style="font-size:10px;color:var(--text-muted);font-weight:700;">i-Westvale · Soft Pile</div>
-      <div class="lzb-swatch-grid">${lzbWestvaleHTML}</div>
-      <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-top:2px;">i-Northwest · Suede / Leather-Look</div>
-      <div class="lzb-swatch-grid">${lzbNorthwestHTML}</div>
+      ${item.fabricName ? `
+      <div class="active-cover-bar">
+        <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+          <span class="lzb-dot sq" style="${activeThumb ? `background-image:url('${activeThumb}');` : ''}background-color:${item.color};"></span>
+          <div style="min-width:0;">
+            <div style="font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.fabricName}</div>
+            <div style="font-size:9.5px;color:var(--text-muted);">${activeSw ? getSwatchGradeLabel(activeSw.sku) : 'Active Cover'}</div>
+          </div>
+        </div>
+        ${activeSw ? `
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button class="btn btn-sm ${isFavoriteSwatch(activeSw.sku) ? 'btn-fav-on' : ''}" style="padding:4px 7px;font-size:11px;" title="${isFavoriteSwatch(activeSw.sku) ? 'Remove from Favorites' : 'Add to Favorites'}" onclick="toggleFavoriteSwatch('${activeSw.sku}')">${isFavoriteSwatch(activeSw.sku) ? '★' : '☆'}</button>
+          <button class="btn btn-sm" style="padding:4px 7px;font-size:10.5px;" onclick="openSwatchModal('${activeSw.sku}')">🔍</button>
+          <a class="btn btn-primary btn-sm sw-link-btn" style="padding:4px 7px;font-size:10.5px;" href="${getLaZBoyFrameUrlForSwatch(activeSw, item)}" target="_blank" rel="noopener noreferrer">Online ↗</a>
+        </div>` : ''}
+      </div>` : ''}
     </div>` : ''}
 
     <div class="card-box">
@@ -3783,6 +4289,7 @@ window.addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = fals
 window.addEventListener('resize', () => { resize2D(); resize3D(); });
 
 // Bootstrap
+populateCustomSwatchSelect();
 loadLocal();
 updateRoomBadge();
 setViewMode(state.viewMode);
