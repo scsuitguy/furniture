@@ -155,14 +155,14 @@
       color: var(--text-main); font-size: 10.5px; font-weight: 600; cursor: pointer;
       text-align: left; transition: all 0.14s; min-width: 0;
     }
-    .lzb-chip:hover { border-color: var(--accent); background: #162235; }
+    @media (hover: hover) { .lzb-chip:hover { border-color: var(--accent); background: #162235; } }
     .lzb-chip.active { border-color: var(--accent); background: rgba(56,189,248,0.16); color: #fff; }
     .lzb-dot {
       width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0;
       border: 1.5px solid rgba(255,255,255,0.4);
       background-size: cover; background-position: center;
     }
-    .lzb-dot.sq { border-radius: 4px; width: 22px; height: 22px; }
+    .lzb-dot.sq { border-radius: 5px; width: 30px; height: 30px; }
     .cat-item.primary-pick { border-color: rgba(56,189,248,0.55); background: rgba(2,132,199,0.12); }
     .cat-item.primary-pick:hover { border-color: var(--accent); background: rgba(56,189,248,0.22); }
     .pillow-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
@@ -572,6 +572,21 @@
               <option value="firm-fabric">Firm Fabric (Tailored Weave)</option>
             </select>
           </div>
+                    <div>
+            <label class="field-label">Showroom Fabric Swatch (Optional)</label>
+            <select id="cust-swatch" class="field-input">
+              <option value="">None (Use Material + Default Color)</option>
+              <option value="0">Zinnamon Dove (D212931 · NEW)</option>
+              <option value="1">Clarke Mocha (C205376)</option>
+              <option value="2">Chocolate Solid (Showroom)</option>
+              <option value="3">i-Weekend Dove Grey (D202751)</option>
+              <option value="4">Pinnacle Stone (Leather)</option>
+              <option value="5">Vanya Natural (E205832)</option>
+              <option value="6">Taupe Check (NEW · DR)</option>
+              <option value="7">Trimbur Oyster (Q205932 · NP)</option>
+              <option value="8">i-Leilani Smoke (E176453 · iClean)</option>
+            </select>
+          </div>
           <button class="btn btn-primary btn-full" onclick="addCustomItem()">+ Add to Living Room</button>
         </div>
       </div>
@@ -847,17 +862,17 @@ const MAT_INFO = {
 };
 
 const PRIMARY_FABRICS = [
-  // Primary Solids & Weaves from Showroom Photos
-  { group: 'solid',   name: 'Zinnamon Dove',      code: 'D212931', color: '#bcac9b', mat: 'firm-fabric', texKey: 'sw_zinnamon', rep: 4 },
-  { group: 'solid',   name: 'i-Weekend Dove Grey',code: 'D202751', color: '#ad9682',   mat: 'soft-fabric', texKey: 'sw_maddox',   rep: 3 },
-  { group: 'solid',   name: 'Pinnacle Stone',     code: 'Leather', color: '#907f71',                       mat: 'leather',     texKey: null,          rep: 4 },
-  { group: 'solid',   name: 'Walnut Slub Tweed',  code: 'Swatch',  color: '#5a4532',    mat: 'firm-fabric', texKey: 'sw_brown',    rep: 4 },
-  { group: 'solid',   name: 'Espresso Suede',     code: 'Swatch',  color: '#3b3025', mat: 'soft-fabric', texKey: 'sw_espresso', rep: 3 },
-  // Primary Patterned Accent Swatches
-  { group: 'pattern', name: 'Taupe Houndstooth',  code: 'Check',   color: '#a29080',    mat: 'firm-fabric', texKey: 'sw_check',    rep: 3 },
-  { group: 'pattern', name: 'Cream & Taupe Pebble',code:'Print',   color: '#b5a086',   mat: 'firm-fabric', texKey: 'sw_pebble',   rep: 3 },
-  { group: 'pattern', name: 'Vintage Damask',     code: 'Pattern', color: '#baa389',   mat: 'firm-fabric', texKey: 'sw_damask',   rep: 2 },
-  { group: 'pattern', name: 'Scalloped Ogee',     code: 'Lattice', color: '#ac9883',     mat: 'firm-fabric', texKey: 'sw_ogee',     rep: 3 }
+  // Primary Solids & Weaves from Showroom Swatches
+  { group: 'solid',   name: 'Zinnamon Dove',       code: 'D212931 · NEW',    color: '#bcac9b', mat: 'firm-fabric', texKey: 'sw_zinnamon' },
+  { group: 'solid',   name: 'Clarke Mocha',        code: 'C205376',          color: '#5a4532', mat: 'firm-fabric', texKey: 'sw_brown' },
+  { group: 'solid',   name: 'Chocolate Solid',     code: 'Showroom',         color: '#3b3025', mat: 'soft-fabric', texKey: 'sw_espresso' },
+  { group: 'solid',   name: 'i-Weekend Dove Grey', code: 'D202751',          color: '#ad9682', mat: 'soft-fabric', texKey: 'sw_maddox' },
+  { group: 'solid',   name: 'Pinnacle Stone',      code: 'Leather',          color: '#907f71', mat: 'leather',     texKey: null },
+  // Primary Patterned Swatches (Chairs, Sofas & Accent Pillows)
+  { group: 'pattern', name: 'Vanya Natural',       code: 'E205832',          color: '#b5a086', mat: 'firm-fabric', texKey: 'sw_pebble' },
+  { group: 'pattern', name: 'Taupe Check',         code: 'NEW · DR',         color: '#a29080', mat: 'firm-fabric', texKey: 'sw_check' },
+  { group: 'pattern', name: 'Trimbur Oyster',      code: 'Q205932 · NP',     color: '#baa389', mat: 'firm-fabric', texKey: 'sw_damask' },
+  { group: 'pattern', name: 'i-Leilani Smoke',     code: 'E176453 · iClean', color: '#ac9883', mat: 'firm-fabric', texKey: 'sw_ogee' }
 ];
 
 const LZB_FABRICS = [
@@ -881,10 +896,10 @@ const UPHOLSTERED_TYPES = new Set(['kennedy-sofa', 'maddox-recliner', 'pinnacle-
 const RECLINER_TYPES = new Set(['maddox-recliner', 'pinnacle-recliner', 'wynne-recliner', 'recliner']);
 
 const CATALOG = {
-  'kennedy-sofa':      { label: 'Kennedy Sofa',         w: 77,   d: 38,   h: 39, seats: 3, color: '#bcac9b', mat: 'firm-fabric', style: 'contemporary', armH: 26, seatW: 67, seatD: 20.5, seatH: 21.5, fabricCode: 'D212931', fabricName: 'Zinnamon Dove (D212931)', fabricTexKey: 'sw_zinnamon', pillows: ['#bcac9b', '#bcac9b'], pillowTexKey: 'sw_damask' },
+  'kennedy-sofa':      { label: 'Kennedy Sofa',         w: 77,   d: 38,   h: 39, seats: 3, color: '#bcac9b', mat: 'firm-fabric', style: 'contemporary', armH: 26, seatW: 67, seatD: 20.5, seatH: 21.5, fabricCode: 'D212931 · NEW', fabricName: 'Zinnamon Dove (D212931 · NEW)', fabricTexKey: 'sw_zinnamon', pillows: ['#bcac9b', '#bcac9b'], pillowTexKey: 'sw_damask' },
   'maddox-recliner':   { label: 'Maddox Pwr Recliner',  w: 36.5, d: 40.5, h: 43, seats: 1, color: '#ad9682',   mat: 'soft-fabric', style: 'contemporary', extendedD: 72, armH: 25, seatW: 22, seatD: 22, seatH: 20, reclined: false, fabricCode: 'D202751', fabricName: 'i-Weekend Dove Grey (D202751)', fabricTexKey: 'sw_maddox' },
   'pinnacle-recliner': { label: 'Pinnacle Glider',      w: 33,   d: 38.5, h: 41, seats: 1, color: '#907f71',                       mat: 'leather',     style: 'plush',        extendedD: 66, armH: 23.5, seatW: 19, seatD: 21.5, seatH: 18.5, reclined: false, fabricCode: 'Leather', fabricName: 'Pinnacle Stone (Leather)', fabricTexKey: null },
-  'wynne-recliner':    { label: 'Wynne Swivel Glider',  w: 31.5, d: 37.5, h: 42, seats: 1, color: '#bcac9b', mat: 'firm-fabric', style: 'contemporary', extendedD: 68, armH: 25, seatW: 22, seatD: 21.5, seatH: 20, reclined: false, fabricCode: 'D212931', fabricName: 'Zinnamon Dove (D212931)', fabricTexKey: 'sw_zinnamon' },
+  'wynne-recliner':    { label: 'Wynne Swivel Glider',  w: 31.5, d: 37.5, h: 42, seats: 1, color: '#bcac9b', mat: 'firm-fabric', style: 'contemporary', extendedD: 68, armH: 25, seatW: 22, seatD: 21.5, seatH: 20, reclined: false, fabricCode: 'D212931 · NEW', fabricName: 'Zinnamon Dove (D212931 · NEW)', fabricTexKey: 'sw_zinnamon' },
   'sofa':              { label: 'Couch / Sofa',         w: 69,   d: 40,   h: 36, seats: 3, color: '#463228', mat: 'leather',     style: 'plush' },
   'recliner':          { label: 'Recliner',             w: 32,   d: 36,   h: 40, seats: 1, color: '#c2b6a6', mat: 'firm-fabric', style: 'contemporary' },
   'l-sectional-l': { label: 'L-Sectional (L)', w: 112, d: 84, h: 36, seats: 5, color: '#5b6675', mat: 'soft-fabric', style: 'plush', chaiseW: 38, bodyD: 38 },
@@ -1013,11 +1028,15 @@ function loadLocal() {
       if (parsed && parsed.room && Array.isArray(parsed.furniture)) {
         state.room = { ...DEFAULT_ROOM, ...parsed.room };
         state.roomStyle = { ...DEFAULT_ROOM_STYLE, ...(parsed.roomStyle || {}) };
-        state.furniture = parsed.furniture.map(f => ({
-          ...f,
-          mat: f.mat === 'fabric' ? 'soft-fabric' : (f.mat || 'soft-fabric'),
-          style: f.style || 'plush'
-        }));
+                state.furniture = parsed.furniture.map(f => {
+          const pf = f.fabricTexKey ? PRIMARY_FABRICS.find(p => p.texKey === f.fabricTexKey) : null;
+          return {
+            ...f,
+            mat: f.mat === 'fabric' ? 'soft-fabric' : (f.mat || 'soft-fabric'),
+            style: f.style || 'plush',
+            ...(pf ? { fabricCode: pf.code, fabricName: `${pf.name} (${pf.code})` } : {})
+          };
+        });
         state.furniture.forEach(f => { const n = parseInt((f.id || '').replace('f_', ''), 10); if (!isNaN(n) && n >= nextId) nextId = n + 1; });
         return;
       }
@@ -1565,14 +1584,14 @@ function loadPhotoTextureSets() {
     stair_art:     { tile: false, bump: false, rough: false },
     entry_rug:     { tile: false, bump: true,  rough: false, bumpContrast: 2.2 },
     window_view:   { tile: false, bump: false, rough: false },
-    sw_zinnamon:   { tile: true,  bump: true,  rough: false, bumpContrast: 2.2, repX: 4, repY: 4 },
-    sw_maddox:     { tile: true,  bump: true,  rough: false, bumpContrast: 2.0, repX: 3, repY: 3 },
-    sw_brown:      { tile: true,  bump: true,  rough: false, bumpContrast: 2.4, repX: 4, repY: 4 },
-    sw_espresso:   { tile: true,  bump: true,  rough: false, bumpContrast: 2.1, repX: 3, repY: 3 },
-    sw_check:      { tile: true,  bump: true,  rough: false, bumpContrast: 2.0, repX: 3, repY: 3 },
-    sw_pebble:     { tile: true,  bump: true,  rough: false, bumpContrast: 1.9, repX: 3, repY: 3 },
-    sw_damask:     { tile: true,  bump: true,  rough: false, bumpContrast: 2.1, repX: 2, repY: 2 },
-    sw_ogee:       { tile: true,  bump: true,  rough: false, bumpContrast: 2.1, repX: 3, repY: 3 }
+    sw_zinnamon:   { tile: true,  bump: true,  rough: false, bumpContrast: 2.2, repX: 0.16,  repY: 0.16 },
+    sw_maddox:     { tile: true,  bump: true,  rough: false, bumpContrast: 2.0, repX: 0.16,  repY: 0.16 },
+    sw_brown:      { tile: true,  bump: true,  rough: false, bumpContrast: 2.4, repX: 0.16,  repY: 0.16 },
+    sw_espresso:   { tile: true,  bump: true,  rough: false, bumpContrast: 2.1, repX: 0.16,  repY: 0.16 },
+    sw_check:      { tile: true,  bump: true,  rough: false, bumpContrast: 2.0, repX: 0.125, repY: 0.125 },
+    sw_pebble:     { tile: true,  bump: true,  rough: false, bumpContrast: 1.9, repX: 0.11,  repY: 0.11 },
+    sw_damask:     { tile: true,  bump: true,  rough: false, bumpContrast: 2.1, repX: 0.075, repY: 0.075 },
+    sw_ogee:       { tile: true,  bump: true,  rough: false, bumpContrast: 2.1, repX: 0.095, repY: 0.095 }
   };
   const keys = Object.keys(specs);
   let loaded = 0;
@@ -2846,6 +2865,15 @@ function buildFurnitureMesh3D(item) {
     addRoundedMesh(g, armW, isPlush ? 14 : 16, bd - 2, isL ? (w / 2 - armW / 2) : (-w / 2 + armW / 2), isPlush ? 18 : 16.5, -d / 2 + bd / 2, baseMat, isPlush ? 2.8 : 1.1, isPlush ? 1.4 : 0.5);
     addRoundedMesh(g, armW, isPlush ? 14 : 16, d * 0.62, isL ? (-w / 2 + armW / 2) : (w / 2 - armW / 2), isPlush ? 18 : 16.5, -d / 2 + d * 0.31, baseMat, isPlush ? 2.8 : 1.1, isPlush ? 1.4 : 0.5);
     addFeet(w / 2 - 5, d / 2 - 5, 3.2);
+    if (item.pillows) {
+      const pTex = item.pillowTexKey || null;
+      const pCol = item.pillowColor || item.pillows[0] || item.color;
+      const pm = makeFurniturePBRMaterial(pCol, pTex ? 'firm-fabric' : 'soft-fabric', 0, pTex);
+      [-1, 1].forEach(side => {
+        const pil = addRoundedMesh(g, 14, 13, 4.5, side * (w * 0.34), seatH + 5.5, -d / 2 + 13.5, pm, 3.0, 1.7);
+        pil.rotation.y = side * -0.38; pil.rotation.z = side * -0.08;
+      });
+    }
   } else if (item.type === 'u-sectional') {
     const cw = Math.min(item.chaiseW || 36, w * 0.34), bd = Math.min(item.bodyD || 38, d * 0.6);
     const seatH = 18.5, backH = Math.max(12, h - seatH + 2), cLen = d - bd, armW = isPlush ? 7.6 : 5.2;
@@ -2861,6 +2889,15 @@ function buildFurnitureMesh3D(item) {
     addRoundedMesh(g, armW, isPlush ? 14 : 16, d * 0.62, -w / 2 + armW / 2, isPlush ? 18 : 16.5, -d / 2 + d * 0.31, baseMat, isPlush ? 2.6 : 1.1, isPlush ? 1.3 : 0.5);
     addRoundedMesh(g, armW, isPlush ? 14 : 16, d * 0.62,  w / 2 - armW / 2, isPlush ? 18 : 16.5, -d / 2 + d * 0.31, baseMat, isPlush ? 2.6 : 1.1, isPlush ? 1.3 : 0.5);
     addFeet(w / 2 - 5, d / 2 - 5, 3.2);
+    if (item.pillows) {
+      const pTex = item.pillowTexKey || null;
+      const pCol = item.pillowColor || item.pillows[0] || item.color;
+      const pm = makeFurniturePBRMaterial(pCol, pTex ? 'firm-fabric' : 'soft-fabric', 0, pTex);
+      [-1, 1].forEach(side => {
+        const pil = addRoundedMesh(g, 14, 13, 4.5, side * (w * 0.34), seatH + 5.5, -d / 2 + 13.5, pm, 3.0, 1.7);
+        pil.rotation.y = side * -0.38; pil.rotation.z = side * -0.08;
+      });
+    }
   } else if (item.type === 'swivel') {
     const baseCyl = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.36, w * 0.40, 3.0, 24), darkWoodMat); baseCyl.position.y = 1.5; g.add(baseCyl);
     const seatCyl = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.46, w * 0.44, 14, 24), baseMat); seatCyl.position.y = 10.0; seatCyl.castShadow = true; seatCyl.receiveShadow = true; g.add(seatCyl);
@@ -3172,8 +3209,20 @@ function addCustomItem() {
   const style = document.getElementById('cust-style').value;
   const mat = UPHOLSTERED_TYPES.has(type) ? document.getElementById('cust-mat').value : (CATALOG[type] ? CATALOG[type].mat : 'wood');
   const tpl = CATALOG[type] || CATALOG.sofa;
+  const swVal = document.getElementById('cust-swatch')?.value;
+  const sw = (swVal !== '' && swVal != null && UPHOLSTERED_TYPES.has(type)) ? PRIMARY_FABRICS[+swVal] : null;
   pushUndo();
-  const item = { id: uid(), type, label, w, d, h, x: Math.round(state.room.w * 0.45), y: Math.round(state.room.d * 0.55), rot: defaultRotForType(type), seats: tpl.seats, color: tpl.color, mat, style, chaiseW: tpl.chaiseW, bodyD: tpl.bodyD };
+  const item = {
+    id: uid(), type, label, w, d, h,
+    x: Math.round(state.room.w * 0.45), y: Math.round(state.room.d * 0.55),
+    rot: defaultRotForType(type), seats: tpl.seats,
+    color: sw ? sw.color : tpl.color,
+    mat: sw ? sw.mat : mat,
+    style, chaiseW: tpl.chaiseW, bodyD: tpl.bodyD,
+    fabricCode: sw ? sw.code : null,
+    fabricName: sw ? `${sw.name} (${sw.code})` : null,
+    fabricTexKey: sw ? (sw.texKey || null) : null
+  };
   state.furniture.push(item); saveLocal(); selectItem(item.id);
   if (window.innerWidth < 1024) closeMobileSheet();
   toast(`Added ${label}`);
@@ -3382,7 +3431,7 @@ function renderInspector() {
       <div class="lzb-swatch-grid">${primarySolidHTML}</div>
       <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-top:2px;">Patterned Accents (Chairs &amp; Pillows)</div>
       <div class="lzb-swatch-grid">${primaryPatternHTML}</div>
-      ${(item.type === 'kennedy-sofa' || item.type === 'sofa' || item.type === 'loveseat') ? `
+      ${['kennedy-sofa', 'sofa', 'loveseat', 'l-sectional-l', 'l-sectional-r', 'u-sectional'].includes(item.type) ? `
       <div style="margin-top:3px;">
         <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-bottom:4px;">Throw Pillow Fabric</div>
         <div class="pillow-row">${pillowBtnsHTML}</div>
