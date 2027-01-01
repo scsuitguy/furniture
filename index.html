@@ -541,7 +541,7 @@
     <button class="btn" onclick="toggleTapeMode(); toggleMobileOverflow(false);">📏 Tape Measure (2D)</button>
     <button class="btn" onclick="toggle2DTheme(); toggleMobileOverflow(false);">🗺 Toggle 2D Blueprint/Light</button>
     <button class="btn" onclick="toggleLightingMode(); toggleMobileOverflow(false);">☀ Daylight / Evening 3D</button>
-    <button class="btn" onclick="cycleColorGrade(); toggleMobileOverflow(false);">🎨 Grade: <span id="m-grade-lbl">Warm Arch</span></button>
+    <button class="btn" onclick="cycleColorGrade(); toggleMobileOverflow(false);">🎨 Grade: <span id="m-grade-lbl">True Color</span></button>
     <button class="btn" onclick="togglePhotoTextures(); toggleMobileOverflow(false);">📸 Textures: <span id="m-tex-lbl">Photo-Scan</span></button>
     <button class="btn" onclick="toggle3DDrag(); toggleMobileOverflow(false);">✋ Toggle 3D Floor Drag</button>
     <button class="btn" onclick="redo(); toggleMobileOverflow(false);">↷ Redo</button>
@@ -723,7 +723,7 @@
           <button id="btn-drag3d" class="btn btn-sm" onclick="toggle3DDrag()" title="Drag furniture directly on 3D floor">✋ 3D Drag</button>
           <button id="btn-photo" class="btn btn-sm btn-active" onclick="togglePhotoTextures()" title="Switch between real Photo-Scanned reference textures and Procedural PBR">📸 Photo-Scan</button>
           <button id="btn-light" class="btn btn-sm" onclick="toggleLightingMode()">☀ Daylight</button>
-          <button id="btn-grade" class="btn btn-sm desktop-only" onclick="cycleColorGrade()" title="Cycle Filmic Color Grading">🎨 Warm Arch</button>
+          <button id="btn-grade" class="btn btn-sm desktop-only" onclick="cycleColorGrade()" title="Cycle Color Grading">🎨 True Color</button>
           <button id="btn-ceil" class="btn btn-sm btn-active" onclick="toggleCeiling()" title="Toggle Ceiling Visibility">⌂ Roof: OFF</button>
         </div>
         <canvas id="canvas-3d"></canvas>
@@ -948,10 +948,10 @@ const CURTAIN_COLORS = [
 ];
 
 const COLOR_GRADES = [
-  { id: 'warm-arch', label: 'Warm Arch',    exposure: 1.08, contrast: 1.05, saturation: 1.03, warmth: 0.015, tint: 0.00, vignette: 0.16, lift: [0.003, 0.002, 0.000], gain: [1.01, 1.005, 0.99] },
-  { id: 'natural',   label: 'Natural',      exposure: 1.05, contrast: 1.03, saturation: 1.02, warmth: 0.01, tint: 0.00, vignette: 0.12, lift: [0.000, 0.000,  0.000], gain: [1.00, 1.00, 1.00] },
-  { id: 'golden',    label: 'Golden Hour',  exposure: 1.12, contrast: 1.11, saturation: 1.15, warmth: 0.11, tint: 0.02, vignette: 0.26, lift: [0.014, 0.006, -0.010], gain: [1.09, 1.01, 0.90] },
-  { id: 'editorial', label: 'Crisp Studio', exposure: 1.06, contrast: 1.12, saturation: 0.95, warmth:-0.03, tint: 0.00, vignette: 0.15, lift: [-0.005, 0.000, 0.008], gain: [0.98, 1.00, 1.04] }
+  { id: 'true-color', label: 'True Color',   exposure: 0.98, contrast: 1.02, saturation: 1.02, warmth: 0.00,  tint: 0.00, vignette: 0.08, lift: [0.000, 0.000,  0.000], gain: [1.00, 1.00, 1.00] },
+  { id: 'warm-arch',  label: 'Warm Arch',    exposure: 1.00, contrast: 1.04, saturation: 1.04, warmth: 0.02,  tint: 0.00, vignette: 0.12, lift: [0.000, 0.000,  0.000], gain: [1.01, 1.00, 0.98] },
+  { id: 'golden',     label: 'Golden Hour',  exposure: 1.04, contrast: 1.08, saturation: 1.10, warmth: 0.07,  tint: 0.01, vignette: 0.18, lift: [0.004, 0.002, -0.004], gain: [1.06, 1.01, 0.92] },
+  { id: 'editorial',  label: 'Crisp Studio', exposure: 0.96, contrast: 1.08, saturation: 0.97, warmth:-0.02,  tint: 0.00, vignette: 0.12, lift: [-0.003, 0.000, 0.004], gain: [0.98, 1.00, 1.03] }
 ];
 
 const SWATCHES = [
@@ -2401,30 +2401,30 @@ function makeFurniturePBRMaterial(colorHex, matType, lightOffset = 0, texKey = n
   });
 }
 
-/* ---------- 2. PROCEDURAL RoomEnvironment PMREM MAP ---------- */
+/* ---------- 2. PROCEDURAL RoomEnvironment PMREM MAP (COLOR-ACCURATE CALIBRATION) ---------- */
 function buildProceduralEnvMap() {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x242830);
+  envScene.background = new THREE.Color(0x181b20);
 
-  // Enclosed architectural room chamber (Three.js RoomEnvironment architecture tuned for warm home interior)
+  // Neutral dark-mid architectural room shell so diffuse IBL never washes out paint/fabric albedos
   const roomShell = new THREE.Mesh(
     new THREE.BoxGeometry(44, 24, 44),
-    new THREE.MeshStandardMaterial({ color: 0xbcb3a6, roughness: 0.92, side: THREE.BackSide })
+    new THREE.MeshStandardMaterial({ color: 0x3b3834, roughness: 0.94, side: THREE.BackSide })
   );
   roomShell.position.set(0, 4, 0);
   envScene.add(roomShell);
 
-  // Warm carpet/travertine floor bounce plane
+  // Grounded carpet/travertine floor bounce plane
   const floorBounce = new THREE.Mesh(
     new THREE.PlaneGeometry(44, 44),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.54, 0.49, 0.43) })
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.22, 0.20, 0.17) })
   );
   floorBounce.rotation.x = -Math.PI / 2; floorBounce.position.set(0, -7.8, 0);
   envScene.add(floorBounce);
 
-  // Helper to place HDR-like softbox emitter panels inside the RoomEnvironment
+  // Calibrated interior softbox emitters: crisp specular highlights on beveled edges, balanced ~0.38 diffuse IBL
   const addEmitter = (w, h, r, g, b, px, py, pz, rx = 0, ry = 0) => {
     const col = new THREE.Color().setRGB(r, g, b);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
@@ -2432,20 +2432,20 @@ function buildProceduralEnvMap() {
     envScene.add(m);
   };
 
-  // Bright North Picture Window + Patio Slider daylight emitters (cool-white sky highlights on beveled edges)
-  addEmitter(18, 10, 4.6, 4.9, 5.4,   2,  5.5, -21.5, 0, 0);
-  addEmitter(12, 11, 3.4, 3.7, 4.2, -13,  5.0, -21.5, 0, 0);
+  // North Picture Window + Patio Slider daylight emitters
+  addEmitter(17,  9, 1.75, 1.80, 1.90,   2,  5.5, -21.5, 0, 0);
+  addEmitter(11, 10, 1.30, 1.35, 1.44, -13,  5.0, -21.5, 0, 0);
   // West Dining/Kitchen window daylight fill
-  addEmitter(14,  9, 2.8, 3.0, 3.3, -21.5, 5.0, -2, 0, Math.PI / 2);
-  // Soft overhead vaulted ceiling light panels
-  addEmitter(26, 18, 2.4, 2.35, 2.25, 0, 15.6, 0, Math.PI / 2, 0);
-  // Warm NE corner fireplace reflection accent
-  addEmitter(9, 7, 3.0, 1.85, 0.95, 16, 1.5, -15, 0, -Math.PI / 4);
-  // Gentle South/East interior wall fill so dark sides never clip to black
-  addEmitter(24, 12, 1.25, 1.20, 1.15, 0, 3.5, 21.5, 0, Math.PI);
-  addEmitter(20, 11, 1.15, 1.12, 1.08, 21.5, 4.0, 4, 0, -Math.PI / 2);
+  addEmitter(13,  8, 1.10, 1.14, 1.20, -21.5, 5.0, -2, 0, Math.PI / 2);
+  // Soft overhead vaulted ceiling light panel
+  addEmitter(24, 16, 0.72, 0.71, 0.69, 0, 15.6, 0, Math.PI / 2, 0);
+  // Subtle warm NE fireplace specular accent
+  addEmitter( 8,  6, 1.15, 0.68, 0.34, 16, 1.5, -15, 0, -Math.PI / 4);
+  // Restrained South/East interior bounce so shadows stay rich and grounded
+  addEmitter(22, 11, 0.38, 0.37, 0.36, 0, 3.5, 21.5, 0, Math.PI);
+  addEmitter(18, 10, 0.34, 0.33, 0.32, 21.5, 4.0, 4, 0, -Math.PI / 2);
 
-  const envLight = new THREE.HemisphereLight(0xf8fbff, 0x7c7062, 1.4);
+  const envLight = new THREE.HemisphereLight(0xf2f6ff, 0x524a42, 0.42);
   envScene.add(envLight);
 
   const rt = pmrem.fromScene(envScene, 0.04);
@@ -2466,10 +2466,10 @@ function initColorGradingPipeline() {
   postMat = new THREE.ShaderMaterial({
     uniforms: {
       tDiffuse: { value: postTarget.texture },
-      uExposure: { value: 1.08 }, uContrast: { value: 1.05 }, uSaturation: { value: 1.03 },
-      uWarmth: { value: 0.015 }, uTint: { value: 0.00 }, uVignette: { value: 0.16 },
-      uLift: { value: new THREE.Vector3(0.003, 0.002, 0.000) },
-      uGain: { value: new THREE.Vector3(1.01, 1.005, 0.99) }
+      uExposure: { value: 0.98 }, uContrast: { value: 1.02 }, uSaturation: { value: 1.02 },
+      uWarmth: { value: 0.00 }, uTint: { value: 0.00 }, uVignette: { value: 0.08 },
+      uLift: { value: new THREE.Vector3(0.000, 0.000, 0.000) },
+      uGain: { value: new THREE.Vector3(1.00, 1.00, 1.00) }
     },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
     fragmentShader: `
@@ -2477,25 +2477,49 @@ function initColorGradingPipeline() {
       uniform float uExposure, uContrast, uSaturation, uWarmth, uTint, uVignette;
       uniform vec3 uLift, uGain;
       varying vec2 vUv;
-      vec3 acesFilm(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
+
+      // Khronos PBR Neutral tone mapper: preserves true paint/fabric hue & luminance (1:1 up to 0.80) with smooth highlight roll-off
+      vec3 pbrNeutralToneMap(vec3 color) {
+        const float startCompression = 0.80;
+        const float desaturation = 0.15;
+        vec3 c = max(color, 0.0);
+        float peak = max(c.r, max(c.g, c.b));
+        if (peak < startCompression) return c;
+        float d = 1.0 - startCompression;
+        float newPeak = 1.0 - d * d / (peak + d - startCompression);
+        c *= newPeak / peak;
+        float g = 1.0 - 1.0 / (desaturation * (peak - newPeak) + 1.0);
+        return mix(c, vec3(newPeak), g);
+      }
+
+      // Exact piecewise sRGB EOTF for faithful shadow depth & color accuracy
+      vec3 linearToSRGB(vec3 c) {
+        c = clamp(c, 0.0, 1.0);
+        vec3 lo = c * 12.92;
+        vec3 hi = 1.055 * pow(max(c, vec3(0.0031308)), vec3(1.0 / 2.4)) - 0.055;
+        return mix(lo, hi, step(vec3(0.0031308), c));
+      }
+
       void main(){
         vec3 col = texture2D(tDiffuse, vUv).rgb;
-        vec2 px = vec2(0.0024, 0.0024);
-        vec3 glow = max(texture2D(tDiffuse, vUv + vec2( px.x,  px.y)).rgb - 0.88, 0.0)
-                  + max(texture2D(tDiffuse, vUv + vec2(-px.x,  px.y)).rgb - 0.88, 0.0)
-                  + max(texture2D(tDiffuse, vUv + vec2( px.x, -px.y)).rgb - 0.88, 0.0)
-                  + max(texture2D(tDiffuse, vUv + vec2(-px.x, -px.y)).rgb - 0.88, 0.0);
-        col += glow * 0.16;
-        col = acesFilm(col * uExposure);
-        col.r += uWarmth * 0.15; col.b -= uWarmth * 0.15; col.g += uTint * 0.08;
+        // Subtle bloom ONLY on true HDR light emitters (> 1.35: flames, lamps, can lights) — never washes out light walls or fabrics
+        vec2 px = vec2(0.0022, 0.0022);
+        vec3 glow = max(texture2D(tDiffuse, vUv + vec2( px.x,  px.y)).rgb - 1.35, 0.0)
+                  + max(texture2D(tDiffuse, vUv + vec2(-px.x,  px.y)).rgb - 1.35, 0.0)
+                  + max(texture2D(tDiffuse, vUv + vec2( px.x, -px.y)).rgb - 1.35, 0.0)
+                  + max(texture2D(tDiffuse, vUv + vec2(-px.x, -px.y)).rgb - 1.35, 0.0);
+        col += glow * 0.05;
+        col = pbrNeutralToneMap(col * uExposure);
+        // Apply grading cleanly in sRGB perceptual space so dark browns & fabrics stay rich
+        col = linearToSRGB(col);
+        col.r += uWarmth * 0.14; col.b -= uWarmth * 0.14; col.g += uTint * 0.07;
         col = col * uGain + uLift;
         col = (col - 0.5) * uContrast + 0.5;
         float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
         col = mix(vec3(luma), col, uSaturation);
         vec2 d = vUv - 0.5;
-        col *= clamp(1.0 - dot(d, d) * uVignette * 1.45, 0.55, 1.0);
-        col = pow(max(col, 0.0), vec3(1.0 / 2.2));
-        gl_FragColor = vec4(col, 1.0);
+        col *= clamp(1.0 - dot(d, d) * uVignette * 1.35, 0.62, 1.0);
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
       }
     `,
     depthWrite: false, depthTest: false
@@ -2507,7 +2531,7 @@ function initColorGradingPipeline() {
 function applyColorGrade() {
   const g = COLOR_GRADES[state.colorGradeIdx % COLOR_GRADES.length];
   if (postMat) {
-    postMat.uniforms.uExposure.value = g.exposure + (state.eveningMode ? 0.12 : 0.0);
+    postMat.uniforms.uExposure.value = g.exposure + (state.eveningMode ? 0.06 : 0.0);
     postMat.uniforms.uContrast.value = g.contrast;
     postMat.uniforms.uSaturation.value = g.saturation;
     postMat.uniforms.uWarmth.value = g.warmth + (state.eveningMode ? 0.05 : 0.0);
@@ -2588,11 +2612,11 @@ function init3D() {
   buildProceduralEnvMap();
   initColorGradingPipeline();
 
-  // Global sky-to-carpet ambient hemisphere bounce
-  lightHemi = new THREE.HemisphereLight(0xf8fbff, 0x918678, 0.86); scene.add(lightHemi);
+  // Global sky-to-carpet ambient hemisphere bounce (balanced for true swatch luminance)
+  lightHemi = new THREE.HemisphereLight(0xf6f9ff, 0x70665c, 0.50); scene.add(lightHemi);
 
   // Soft directional sunlight streaming diagonally through the North Picture Window (X=54..138, Z=0) with soft cast shadows
-  lightSun = new THREE.DirectionalLight(0xfff9ef, 1.36);
+  lightSun = new THREE.DirectionalLight(0xfffcf7, 1.22);
   lightSun.position.set(116, 152, -168);
   lightSun.target.position.set(92, 12, 92);
   lightSun.castShadow = true;
@@ -2603,19 +2627,19 @@ function init3D() {
   lightSun.shadow.camera.top = 220; lightSun.shadow.camera.bottom = -210;
   scene.add(lightSun); scene.add(lightSun.target);
 
-  // Diffuse sky spill just inside the North Picture Window
-  lightWindowFill = new THREE.PointLight(0xeef6ff, 0.55, 290, 1.4);
+  // Gentle diffuse sky spill just inside the North Picture Window
+  lightWindowFill = new THREE.PointLight(0xf0f6ff, 0.28, 280, 1.5);
   lightWindowFill.position.set(96, 56, 16);
   scene.add(lightWindowFill);
 
-  // Soft upward warm floor/carpet ambient bounce light (lifts undersides of cushions, arms & tables)
-  lightBounceFloor = new THREE.DirectionalLight(0xf3e5d2, 0.26);
+  // Subtle upward warm floor/carpet ambient bounce light (keeps undersides readable without washing shadows)
+  lightBounceFloor = new THREE.DirectionalLight(0xf0e4d4, 0.14);
   lightBounceFloor.position.set(88, -110, 96);
   lightBounceFloor.target.position.set(88, 36, 96);
   scene.add(lightBounceFloor); scene.add(lightBounceFloor.target);
 
-  // Cool interior rim/fill balance from Dining/Entry side
-  lightRim = new THREE.DirectionalLight(0xcde2ff, 0.28); lightRim.position.set(-150, 125, 220); scene.add(lightRim);
+  // Restrained interior rim/fill balance from Dining/Entry side
+  lightRim = new THREE.DirectionalLight(0xd6e6ff, 0.16); lightRim.position.set(-150, 125, 220); scene.add(lightRim);
 
   roomGroup = new THREE.Group(); furnGroup = new THREE.Group(); ceilingGroup = new THREE.Group();
   scene.add(roomGroup, furnGroup, ceilingGroup);
@@ -2658,11 +2682,11 @@ function build3DRoom() {
   // One-sided downward-facing matte plaster ceiling: NEVER blocks view from above!
   const matCeiling = new THREE.MeshStandardMaterial({ color: 0xf4f1ec, map: pbrTex.plasterMap, bumpMap: pbrTex.wallBump, bumpScale: 0.18, roughnessMap: pbrTex.plasterRough, roughness: 0.98, side: THREE.FrontSide });
   const matOak = ph && photoTex.oak
-    ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: photoTex.oak.map, bumpMap: photoTex.oak.bump, bumpScale: 0.40, roughnessMap: pbrTex.oakRough, roughness: 0.86, metalness: 0.03, clearcoat: 0.20, clearcoatRoughness: 0.36 })
-    : new THREE.MeshPhysicalMaterial({ map: pbrTex.oakMap, bumpMap: pbrTex.oakBump, bumpScale: 0.34, roughnessMap: pbrTex.oakRough, roughness: 0.86, metalness: 0.03, clearcoat: 0.20, clearcoatRoughness: 0.36 });
+    ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: photoTex.oak.map, bumpMap: photoTex.oak.bump, bumpScale: 0.40, roughnessMap: pbrTex.oakRough, roughness: 0.86, metalness: 0.03, clearcoat: 0.18, clearcoatRoughness: 0.36, envMapIntensity: 0.78 })
+    : new THREE.MeshPhysicalMaterial({ map: pbrTex.oakMap, bumpMap: pbrTex.oakBump, bumpScale: 0.34, roughnessMap: pbrTex.oakRough, roughness: 0.86, metalness: 0.03, clearcoat: 0.18, clearcoatRoughness: 0.36, envMapIntensity: 0.78 });
   const matCarpet = ph && photoTex.carpet
-    ? new THREE.MeshStandardMaterial({ color: 0xffffff, map: photoTex.carpet.map, bumpMap: photoTex.carpet.bump, bumpScale: 0.72, roughness: 0.96, side: THREE.DoubleSide })
-    : new THREE.MeshStandardMaterial({ map: pbrTex.carpetMap, bumpMap: pbrTex.carpetBump, bumpScale: 0.55, roughness: 0.96, side: THREE.DoubleSide });
+    ? new THREE.MeshStandardMaterial({ color: 0xffffff, map: photoTex.carpet.map, bumpMap: photoTex.carpet.bump, bumpScale: 0.72, roughness: 0.96, envMapIntensity: 0.58, side: THREE.DoubleSide })
+    : new THREE.MeshStandardMaterial({ map: pbrTex.carpetMap, bumpMap: pbrTex.carpetBump, bumpScale: 0.55, roughness: 0.96, envMapIntensity: 0.58, side: THREE.DoubleSide });
   const matGranite = new THREE.MeshPhysicalMaterial({ color: 0x1d2026, roughness: 0.16, metalness: 0.26, clearcoat: 0.42, clearcoatRoughness: 0.18 });
   const matBrushedMetal = new THREE.MeshPhysicalMaterial({ color: 0xc2cad4, map: pbrTex.metalMap, bumpMap: pbrTex.metalBump, bumpScale: 0.16, roughnessMap: pbrTex.metalRough, roughness: 0.92, metalness: 0.88, clearcoat: 0.12, clearcoatRoughness: 0.34, envMapIntensity: 1.25 });
   const matGlass = new THREE.MeshPhysicalMaterial({ color: 0xcce8ff, roughness: 0.06, metalness: 0.05, transparent: true, opacity: ph ? 0.22 : 0.34, reflectivity: 0.9 });
@@ -2706,7 +2730,7 @@ function build3DRoom() {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshPhysicalMaterial({
       color: 0xffffff, map: tMap, bumpMap: tBmp, bumpScale: usePhTile ? 0.65 : 0.55,
       roughnessMap: tRgh, roughness: usePhTile ? 0.78 : 0.85, metalness: 0.03,
-      clearcoat: usePhTile ? 0.16 : 0.0, clearcoatRoughness: 0.42
+      clearcoat: usePhTile ? 0.14 : 0.0, clearcoatRoughness: 0.42, envMapIntensity: 0.62
     }));
     m.rotation.x = -Math.PI / 2; m.position.set(cx, 0.16, cz); m.receiveShadow = true; roomGroup.add(m);
   }
@@ -3600,18 +3624,18 @@ function applyLightingMode() {
   if (!scene) return;
   if (state.eveningMode) {
     scene.background = new THREE.Color('#090d16');
-    lightHemi.intensity = 0.28; lightSun.intensity = 0.16; lightRim.intensity = 0.14;
-    if (lightWindowFill) lightWindowFill.intensity = 0.08;
-    if (lightBounceFloor) lightBounceFloor.intensity = 0.14;
-    if (lightFire) lightFire.intensity = 2.45; if (lightChandelier) lightChandelier.intensity = 1.4;
-    lampPointLights.forEach(l => l.intensity = 1.35);
+    lightHemi.intensity = 0.20; lightSun.intensity = 0.08; lightRim.intensity = 0.10;
+    if (lightWindowFill) lightWindowFill.intensity = 0.04;
+    if (lightBounceFloor) lightBounceFloor.intensity = 0.08;
+    if (lightFire) lightFire.intensity = 2.05; if (lightChandelier) lightChandelier.intensity = 1.15;
+    lampPointLights.forEach(l => l.intensity = 1.10);
   } else {
     scene.background = new THREE.Color('#131a26');
-    lightHemi.intensity = 0.86; lightSun.intensity = 1.36; lightRim.intensity = 0.28;
-    if (lightWindowFill) lightWindowFill.intensity = 0.55;
-    if (lightBounceFloor) lightBounceFloor.intensity = 0.26;
-    if (lightFire) lightFire.intensity = 1.05; if (lightChandelier) lightChandelier.intensity = 0.60;
-    lampPointLights.forEach(l => l.intensity = 0.42);
+    lightHemi.intensity = 0.50; lightSun.intensity = 1.22; lightRim.intensity = 0.16;
+    if (lightWindowFill) lightWindowFill.intensity = 0.28;
+    if (lightBounceFloor) lightBounceFloor.intensity = 0.14;
+    if (lightFire) lightFire.intensity = 0.72; if (lightChandelier) lightChandelier.intensity = 0.38;
+    lampPointLights.forEach(l => l.intensity = 0.24);
   }
   windowBackdrops.forEach(m => { if (m.material) m.material.color.setHex(state.eveningMode ? 0x38465e : 0xffffff); });
   document.getElementById('btn-light').textContent = state.eveningMode ? '🌙 Evening' : '☀ Daylight';
@@ -3722,7 +3746,7 @@ function animate3D() {
     } catch (_) {
       usePostGrading = false;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 0.94;
       renderer.setRenderTarget(null);
     }
   }
