@@ -2396,19 +2396,7 @@ function makeFurniturePBRMaterial(colorHex, matType, lightOffset = 0, texKey = n
     });
   }
   if (matType === 'wood') {
-    const usePh = activePhoto() && photoTex.oak;
-    return new THREE.MeshPhysicalMaterial({
-      color: baseCol,
-      map: usePh ? photoTex.oak.map : pbrTex.oakMap,
-      bumpMap: usePh ? photoTex.oak.bump : pbrTex.oakBump,
-      bumpScale: usePh ? 0.36 : 0.32,
-      roughnessMap: pbrTex.oakRough,
-      roughness: 0.86,
-      metalness: 0.03,
-      clearcoat: 0.24,
-      clearcoatRoughness: 0.32,
-      envMapIntensity: 1.05
-    });
+    return new THREE.MeshPhysicalMaterial({color:baseCol,roughness:0.82,metalness:0.0,clearcoat:0.12,clearcoatRoughness:0.45});
   }
   return new THREE.MeshStandardMaterial({
     color: baseCol,
@@ -2701,9 +2689,7 @@ function build3DRoom() {
   const matCutCap = new THREE.MeshStandardMaterial({ color: 0x333c4a, roughness: 0.72 });
   // One-sided downward-facing matte plaster ceiling: NEVER blocks view from above!
   const matCeiling = new THREE.MeshStandardMaterial({ color: 0xf4f1ec, map: pbrTex.plasterMap, bumpMap: pbrTex.wallBump, bumpScale: 0.18, roughnessMap: pbrTex.plasterRough, roughness: 0.98, side: THREE.FrontSide });
-  const matOak = ph && photoTex.oak
-    ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: photoTex.oak.map, bumpMap: photoTex.oak.bump, bumpScale: 0.40, roughnessMap: pbrTex.oakRough, roughness: 0.86, metalness: 0.03, clearcoat: 0.18, clearcoatRoughness: 0.36, envMapIntensity: 0.78 })
-    : new THREE.MeshPhysicalMaterial({ map: pbrTex.oakMap, bumpMap: pbrTex.oakBump, bumpScale: 0.34, roughnessMap: pbrTex.oakRough, roughness: 0.86, metalness: 0.03, clearcoat: 0.18, clearcoatRoughness: 0.36, envMapIntensity: 0.78 });
+  const matOak = new THREE.MeshPhysicalMaterial({color:0xa47d54,roughness:0.82,metalness:0,clearcoat:0.14,clearcoatRoughness:0.45});
   const matCarpet = ph && photoTex.carpet
     ? new THREE.MeshStandardMaterial({ color: 0xffffff, map: photoTex.carpet.map, bumpMap: photoTex.carpet.bump, bumpScale: 0.72, roughness: 0.96, envMapIntensity: 0.58, side: THREE.DoubleSide })
     : new THREE.MeshStandardMaterial({ map: pbrTex.carpetMap, bumpMap: pbrTex.carpetBump, bumpScale: 0.55, roughness: 0.96, envMapIntensity: 0.58, side: THREE.DoubleSide });
@@ -2961,10 +2947,8 @@ function build3DRoom() {
 
   // 8. WEST SIDE: PILLAR, LONGER 72" PENINSULA, RECESSED PERIMETER KITCHEN & DINING
   const penLen = Math.max(8, (R.d - 34) - penTop);
-  const matCounter = ph && photoTex.counter
-    ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: photoTex.counter.map, bumpMap: photoTex.counter.bump, bumpScale: 0.22, roughness: 0.26, metalness: 0.05, clearcoat: 0.28, clearcoatRoughness: 0.28 })
-    : new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.28, metalness: 0.08 });
-  const matDarkWood = new THREE.MeshPhysicalMaterial({ color: 0x5c402c, map: pbrTex.oakMap, bumpMap: pbrTex.oakBump, bumpScale: 0.28, roughnessMap: pbrTex.oakRough, roughness: 0.84, clearcoat: 0.22, clearcoatRoughness: 0.34 });
+  const matCounter = new THREE.MeshPhysicalMaterial({color:0x887765,roughness:0.72,metalness:0,clearcoat:0.15,clearcoatRoughness:0.5});
+  const matDarkWood = new THREE.MeshPhysicalMaterial({color:0x5c402c,roughness:0.8,metalness:0,clearcoat:0.12});
 
   // Living Room SW Pillar (34" wide, 94" tall) + Kitchen-side Upper Oak Cabinet + Low Knee-Wall (Total 64")
   addBox3D(roomGroup, 10, 94, 34, -5, 47, R.d - 17, matWall);
@@ -3147,6 +3131,8 @@ function buildFurnitureMesh3D(item) {
   const fTexKey    = item.fabricTexKey || null;
   const baseMat    = makeFurniturePBRMaterial(item.color, matType, 0, fTexKey);
   const cushionMat = makeFurniturePBRMaterial(item.color, matType, 0.025, fTexKey);
+  // Cylindrical arm side UVs distort photographic weave; use a non-mapped fabric surface.
+  const armSideMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(item.color || '#8f8879'), roughness: 0.95, metalness: 0, sheen: 0.16, sheenRoughness: 0.92 });
   const seamMat    = makeFurniturePBRMaterial(item.color, matType, -0.055, fTexKey);
   const darkWoodMat = new THREE.MeshPhysicalMaterial({ color: 0x4b3120, map: pbrTex.oakMap, bumpMap: pbrTex.oakBump, bumpScale: 0.26, roughnessMap: pbrTex.oakRough, roughness: 0.86, clearcoat: 0.22, clearcoatRoughness: 0.34 });
   const brassMat   = new THREE.MeshPhysicalMaterial({ color: 0xc9a661, map: pbrTex.metalMap, bumpMap: pbrTex.metalBump, bumpScale: 0.14, roughnessMap: pbrTex.metalRough, roughness: 0.88, metalness: 0.88, clearcoat: 0.12, envMapIntensity: 1.25 });
@@ -3348,7 +3334,7 @@ function buildFurnitureMesh3D(item) {
     [-1, 1].forEach(side => {
       const ax = side * (w / 2 - armW / 2);
       addRoundedMesh(g, armW - 0.8, armH - 6.5, d - 4.5, ax, 2.5 + (armH - 6.5) / 2, -0.3, baseMat, 2.4, 1.1);
-      const roll = new THREE.Mesh(new THREE.CylinderGeometry(armW * 0.56, armW * 0.54, d - 4.2, 16), cushionMat);
+      const roll = new THREE.Mesh(new THREE.CylinderGeometry(armW * 0.56, armW * 0.54, d - 4.2, 16), [armSideMat, cushionMat, cushionMat]);
       roll.rotation.x = Math.PI / 2; roll.position.set(ax + side * 0.35, armH - 2.4, 0.2); roll.castShadow = true; g.add(roll);
     });
     // Right-side sculpted wood handle
@@ -3596,7 +3582,7 @@ function buildFurnitureMesh3D(item) {
     if (isPlush) {
       [-w / 2 + armW / 2, w / 2 - armW / 2].forEach(ax => {
         addRoundedMesh(g, armW - 0.5, 13.5, d - 4, ax, 14.0, 0.5, baseMat, 2.2, 1.0);
-        const roll = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, d - 4.5, 16), cushionMat);
+        const roll = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, d - 4.5, 16), [armSideMat, cushionMat, cushionMat]);
         roll.rotation.x = Math.PI / 2; roll.position.set(ax, 22.0, 0.5); roll.castShadow = true; g.add(roll);
       });
     } else {
