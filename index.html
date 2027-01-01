@@ -718,7 +718,7 @@
 
       <!-- 3D ARCHITECTURAL PBR PANE -->
       <section id="pane-3d" class="pane pane-3d">
-        <div class="pane-badge">3D Architectural View (Photo-Scanned PBR + Filmic Grading)</div>
+        <div class="pane-badge">3D Architectural View (Low-Poly Beveled PBR + RoomEnvironment)</div>
         <div class="hud-tr">
           <button id="btn-drag3d" class="btn btn-sm" onclick="toggle3DDrag()" title="Drag furniture directly on 3D floor">✋ 3D Drag</button>
           <button id="btn-photo" class="btn btn-sm btn-active" onclick="togglePhotoTextures()" title="Switch between real Photo-Scanned reference textures and Procedural PBR">📸 Photo-Scan</button>
@@ -1962,7 +1962,8 @@ c2d.addEventListener('wheel', e => { e.preventDefault(); zoom2D(e.deltaY < 0 ? 1
 const c3d = document.getElementById('canvas-3d');
 let renderer, scene, camera, roomGroup, furnGroup, ceilingGroup;
 let wallCutaways = { north: null, south: null, east: null, west: null };
-let lightHemi, lightSun, lightRim, lightFire, lightChandelier, lampPointLights = [];
+let lightHemi, lightSun, lightRim, lightWindowFill, lightBounceFloor, lightFire, lightChandelier, lampPointLights = [];
+const roundedGeoCache = new Map();
 let flameMeshes = [], emberInst = null;
 let furnMeshes = new Map();
 let pbrTex = {};
@@ -2103,107 +2104,183 @@ function eyeTargetToCtrl(eye, target) {
   return { theta, phi, radius, tx: target[0], ty: target[1], tz: target[2] };
 }
 
-/* ---------- 1. PROCEDURAL PBR TEXTURES (ALBEDO + BUMP + ROUGHNESS) ---------- */
+/* ---------- 1. PROCEDURAL CANVAS PBR TEXTURES (ALBEDO + BUMP + ROUGHNESS) ---------- */
 function createPBRTextureSets() {
   const mkCanvas = (w = 256, h = 256) => {
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     return [c, c.getContext('2d')];
   };
-  const wrapTex = (canvas, isColor = true, rep = 1) => {
+  const wrapTex = (canvas, isColor = true, repX = 1, repY = repX) => {
     const t = new THREE.CanvasTexture(canvas);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    if (rep !== 1) t.repeat.set(rep, rep);
+    if (repX !== 1 || repY !== 1) t.repeat.set(repX, repY);
     if (isColor) t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;
     return t;
   };
+  const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
 
-  // A. Frieze Carpet
+  // A. Frieze Carpet (Albedo + Bump + Roughness)
   const [cCol, cx] = mkCanvas(256, 256), [cBmp, cb] = mkCanvas(256, 256);
   cx.fillStyle = '#c5b7a2'; cx.fillRect(0, 0, 256, 256);
   cb.fillStyle = '#808080'; cb.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 22000; i++) {
+  for (let i = 0; i < 20000; i++) {
     const x = Math.random() * 256, y = Math.random() * 256, n = (Math.random() - 0.5) * 40;
-    cx.fillStyle = `rgb(${197 + n},${183 + n * 0.95},${162 + n * 0.9})`; cx.fillRect(x, y, 2, 2);
-    const bv = Math.max(0, Math.min(255, 128 + n * 2.4)); cb.fillStyle = `rgb(${bv},${bv},${bv})`; cb.fillRect(x, y, 2, 2);
+    cx.fillStyle = `rgb(${clamp(197 + n)},${clamp(183 + n * 0.95)},${clamp(162 + n * 0.9)})`; cx.fillRect(x, y, 2, 2);
+    const bv = clamp(128 + n * 2.4); cb.fillStyle = `rgb(${bv},${bv},${bv})`; cb.fillRect(x, y, 2, 2);
   }
-  const carpetMap = wrapTex(cCol, true), carpetBump = wrapTex(cBmp, false);
-  carpetMap.repeat.set(9, 7); carpetBump.repeat.set(9, 7);
+  const carpetMap = wrapTex(cCol, true, 9, 7), carpetBump = wrapTex(cBmp, false, 9, 7);
 
-  // B. 18" Travertine Ceramic Tile
+  // B. 18" Travertine Ceramic Tile (Albedo + Bump + Roughness)
   const [tCol, tx] = mkCanvas(256, 256), [tBmp, tb] = mkCanvas(256, 256), [tRgh, tr] = mkCanvas(256, 256);
   tx.fillStyle = '#d4c5ae'; tx.fillRect(0, 0, 256, 256);
   tb.fillStyle = '#dcdcdc'; tb.fillRect(0, 0, 256, 256);
   tr.fillStyle = '#6c6c6c'; tr.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 3200; i++) {
+  for (let i = 0; i < 3000; i++) {
     const x = Math.random() * 256, y = Math.random() * 256, w = 4 + Math.random() * 14, h = 2 + Math.random() * 5, n = (Math.random() - 0.5) * 20;
-    tx.fillStyle = `rgba(${208 + n},${192 + n},${168 + n},0.38)`; tx.fillRect(x, y, w, h);
-    const r = 95 + n; tr.fillStyle = `rgba(${r},${r},${r},0.3)`; tr.fillRect(x, y, w, h);
+    tx.fillStyle = `rgba(${clamp(208 + n)},${clamp(192 + n)},${clamp(168 + n)},0.38)`; tx.fillRect(x, y, w, h);
+    const r = clamp(95 + n); tr.fillStyle = `rgba(${r},${r},${r},0.3)`; tr.fillRect(x, y, w, h);
   }
   tx.strokeStyle = '#92836e'; tx.lineWidth = 6; tx.strokeRect(3, 3, 250, 250);
   tb.strokeStyle = '#202020'; tb.lineWidth = 7; tb.strokeRect(3, 3, 250, 250);
   tr.strokeStyle = '#f2f2f2'; tr.lineWidth = 7; tr.strokeRect(3, 3, 250, 250);
   const tileMap = wrapTex(tCol, true), tileBump = wrapTex(tBmp, false), tileRough = wrapTex(tRgh, false);
 
-  // C. Honey Oak Wood
-  const [wCol, wx] = mkCanvas(256, 256), [wBmp, wb] = mkCanvas(256, 256);
-  wx.fillStyle = '#b4824f'; wx.fillRect(0, 0, 256, 256);
-  wb.fillStyle = '#808080'; wb.fillRect(0, 0, 256, 256);
+  // C. Natural Oak Wood Grain (Cathedral Rings + Pores + Medullary Flecks: Albedo + Bump + Roughness)
+  const [wCol, wx] = mkCanvas(256, 256), [wBmp, wb] = mkCanvas(256, 256), [wRgh, wr] = mkCanvas(256, 256);
+  const wColImg = wx.createImageData(256, 256), wBmpImg = wb.createImageData(256, 256), wRghImg = wr.createImageData(256, 256);
   for (let y = 0; y < 256; y++) {
-    const wave = Math.sin(y * 0.11) * 14 + Math.sin(y * 0.37) * 6, n = (Math.random() - 0.5) * 10;
-    wx.fillStyle = `rgb(${178 + wave + n},${128 + wave * 0.78 + n},${76 + wave * 0.52 + n})`; wx.fillRect(0, y, 256, 1.5);
-    const bv = Math.max(0, Math.min(255, 128 + wave * 2.5 + n * 2)); wb.fillStyle = `rgb(${bv},${bv},${bv})`; wb.fillRect(0, y, 256, 1.5);
+    for (let x = 0; x < 256; x++) {
+      const u = x / 256, v = y / 256;
+      // Seamless cathedral ring + natural fiber wobble
+      const arch = Math.sin(u * Math.PI * 2) * 1.4 + Math.sin(u * Math.PI * 4 + 0.8) * 0.45;
+      const ring = Math.sin((v * 11 + arch * 0.65) * Math.PI * 2);
+      const fine = Math.sin((v * 42 + u * 2) * Math.PI * 2) * 0.35;
+      const grain = ring * 0.72 + fine * 0.28;
+      const pore = ((Math.sin(x * 0.43 + y * 0.09) * Math.cos(y * 1.9 + x * 0.07)) > 0.86) ? -22 : 0;
+      const n = (Math.random() - 0.5) * 7;
+      const idx = (y * 256 + x) * 4;
+      wColImg.data[idx]     = clamp(178 + grain * 19 + pore * 0.9 + n);
+      wColImg.data[idx + 1] = clamp(131 + grain * 15 + pore * 0.75 + n * 0.8);
+      wColImg.data[idx + 2] = clamp(82  + grain * 10 + pore * 0.55 + n * 0.6);
+      wColImg.data[idx + 3] = 255;
+      const bv = clamp(128 + grain * 36 + pore * 2.1 + n * 1.5);
+      wBmpImg.data[idx] = wBmpImg.data[idx + 1] = wBmpImg.data[idx + 2] = bv; wBmpImg.data[idx + 3] = 255;
+      // Satin clear varnish on ridges (~92..118), matte inside open oak pores (~175)
+      const rv = clamp(104 - grain * 14 - pore * 2.8 + n);
+      wRghImg.data[idx] = wRghImg.data[idx + 1] = wRghImg.data[idx + 2] = rv; wRghImg.data[idx + 3] = 255;
+    }
   }
-  const oakMap = wrapTex(wCol, true), oakBump = wrapTex(wBmp, false);
+  wx.putImageData(wColImg, 0, 0); wb.putImageData(wBmpImg, 0, 0); wr.putImageData(wRghImg, 0, 0);
+  // Subtle medullary oak rays
+  for (let i = 0; i < 42; i++) {
+    const rx = Math.random() * 256, ry = Math.random() * 256, rw = 10 + Math.random() * 26;
+    wx.fillStyle = 'rgba(218,178,128,0.16)'; wx.fillRect(rx, ry, rw, 1.5);
+    wr.fillStyle = 'rgba(84,84,84,0.22)'; wr.fillRect(rx, ry, rw, 1.5);
+  }
+  const oakMap = wrapTex(wCol, true), oakBump = wrapTex(wBmp, false), oakRough = wrapTex(wRgh, false);
 
   // D. LEATHER (Organic Pebbled Grain Bump + Subtle Sheen Roughness Map)
   const [lBmp, lb] = mkCanvas(128, 128), [lRgh, lr] = mkCanvas(128, 128);
   lb.fillStyle = '#7c7c7c'; lb.fillRect(0, 0, 128, 128);
   lr.fillStyle = '#5a5a5a'; lr.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 4200; i++) {
+  for (let i = 0; i < 3800; i++) {
     const x = Math.random() * 128, y = Math.random() * 128, rad = 0.8 + Math.random() * 1.6;
-    const v = 95 + Math.random() * 75;
+    const v = clamp(95 + Math.random() * 75);
     lb.fillStyle = `rgb(${v},${v},${v})`; lb.beginPath(); lb.arc(x, y, rad, 0, Math.PI * 2); lb.fill();
-    const rv = 70 + Math.random() * 55;
+    const rv = clamp(70 + Math.random() * 55);
     lr.fillStyle = `rgb(${rv},${rv},${rv})`; lr.beginPath(); lr.arc(x, y, rad, 0, Math.PI * 2); lr.fill();
   }
   const leatherBump = wrapTex(lBmp, false, 4), leatherRough = wrapTex(lRgh, false, 4);
 
-  // E. SOFT FABRIC (Microfiber / Chenille Nap Albedo Variation + Fuzzy Plush Bump)
-  const [sfCol, sfx] = mkCanvas(128, 128), [sfBmp, sfb] = mkCanvas(128, 128);
+  // E. SOFT FABRIC (Plush Chenille / Microfiber: Albedo + Bump + Roughness Map)
+  const [sfCol, sfx] = mkCanvas(128, 128), [sfBmp, sfb] = mkCanvas(128, 128), [sfRgh, sfr] = mkCanvas(128, 128);
   sfx.fillStyle = '#efefef'; sfx.fillRect(0, 0, 128, 128);
   sfb.fillStyle = '#808080'; sfb.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 12000; i++) {
-    const x = Math.random() * 128, y = Math.random() * 128;
-    const c = 228 + (Math.random() - 0.5) * 30;
+  sfr.fillStyle = '#dcdcdc'; sfr.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 11000; i++) {
+    const x = Math.random() * 128, y = Math.random() * 128, rnd = Math.random() - 0.5;
+    const c = clamp(232 + rnd * 28);
     sfx.fillStyle = `rgb(${c},${c},${c})`; sfx.fillRect(x, y, 2, 1.5);
-    const b = 128 + (Math.random() - 0.5) * 95;
+    const b = clamp(128 + rnd * 96);
     sfb.fillStyle = `rgb(${b},${b},${b})`; sfb.fillRect(x, y, 1.8, 1.8);
+    const r = clamp(226 - rnd * 34); // 0.82 .. 0.96 plush nap roughness variation
+    sfr.fillStyle = `rgb(${r},${r},${r})`; sfr.fillRect(x, y, 2.2, 2.2);
   }
-  const softFabricMap = wrapTex(sfCol, true, 5), softFabricBump = wrapTex(sfBmp, false, 5);
+  const softFabricMap = wrapTex(sfCol, true, 5), softFabricBump = wrapTex(sfBmp, false, 5), softFabricRough = wrapTex(sfRgh, false, 5);
 
-  // F. FIRM FABRIC (Structured Tailored Basketweave / Tweed Albedo + Crisp Weave Bump)
-  const [ffCol, ffx] = mkCanvas(128, 128), [ffBmp, ffb] = mkCanvas(128, 128);
+  // F. FIRM WOVEN FABRIC (Tailored Basketweave / Linen: Albedo + Bump + Roughness Map)
+  const [ffCol, ffx] = mkCanvas(128, 128), [ffBmp, ffb] = mkCanvas(128, 128), [ffRgh, ffr] = mkCanvas(128, 128);
   ffx.fillStyle = '#ededed'; ffx.fillRect(0, 0, 128, 128);
   ffb.fillStyle = '#707070'; ffb.fillRect(0, 0, 128, 128);
+  ffr.fillStyle = '#d4d4d4'; ffr.fillRect(0, 0, 128, 128);
   for (let y = 0; y < 128; y += 4) {
     for (let x = 0; x < 128; x += 4) {
       const alt = ((x + y) / 4) % 2 === 0;
+      const jit = (Math.random() - 0.5) * 10;
       ffx.fillStyle = alt ? '#ffffff' : '#d6d4d0'; ffx.fillRect(x, y, 3, 2);
       ffx.fillStyle = alt ? '#d8d6d2' : '#f7f7f5'; ffx.fillRect(x, y + 2, 2, 2);
-      ffb.fillStyle = alt ? '#d2d2d2' : '#4a4a4a'; ffb.fillRect(x, y, 3, 2);
-      ffb.fillStyle = alt ? '#4e4e4e' : '#c6c6c6'; ffb.fillRect(x, y + 2, 2, 2);
+      ffb.fillStyle = alt ? '#d4d4d4' : '#4a4a4a'; ffb.fillRect(x, y, 3, 2);
+      ffb.fillStyle = alt ? '#4e4e4e' : '#c8c8c8'; ffb.fillRect(x, y + 2, 2, 2);
+      // Raised warp/weft thread crowns slightly smoother (~194) vs recessed weave troughs matte (~240)
+      const rHi = clamp(196 + jit), rLo = clamp(238 + jit);
+      ffr.fillStyle = `rgb(${alt ? rHi : rLo},${alt ? rHi : rLo},${alt ? rHi : rLo})`; ffr.fillRect(x, y, 3, 2);
+      ffr.fillStyle = `rgb(${alt ? rLo : rHi},${alt ? rLo : rHi},${alt ? rLo : rHi})`; ffr.fillRect(x, y + 2, 2, 2);
     }
   }
-  const firmFabricMap = wrapTex(ffCol, true, 7), firmFabricBump = wrapTex(ffBmp, false, 7);
+  const firmFabricMap = wrapTex(ffCol, true, 7), firmFabricBump = wrapTex(ffBmp, false, 7), firmFabricRough = wrapTex(ffRgh, false, 7);
 
-  // G. Knockdown Drywall Bump
-  const [dBmp, db] = mkCanvas(128, 128);
-  db.fillStyle = '#808080'; db.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 2400; i++) { const v = 108 + Math.random() * 44; db.fillStyle = `rgb(${v},${v},${v})`; db.fillRect(Math.random() * 128, Math.random() * 128, 2.5, 2.5); }
-  const wallBump = wrapTex(dBmp, false, 5);
+  // G. BRUSHED METAL (Anisotropic Hairline Brushed Streaks: Albedo + Bump + Roughness)
+  const [mCol, mx] = mkCanvas(128, 128), [mBmp, mb] = mkCanvas(128, 128), [mRgh, mr] = mkCanvas(128, 128);
+  mx.fillStyle = '#e6e8ec'; mx.fillRect(0, 0, 128, 128);
+  mb.fillStyle = '#808080'; mb.fillRect(0, 0, 128, 128);
+  mr.fillStyle = '#525252'; mr.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 128; y++) {
+    const streak = (Math.random() - 0.5) * 26;
+    const c = clamp(228 + streak * 0.7), b = clamp(128 + streak * 2.2), r = clamp(78 - streak * 1.1);
+    mx.fillStyle = `rgb(${c},${c},${c})`; mx.fillRect(0, y, 128, 1);
+    mb.fillStyle = `rgb(${b},${b},${b})`; mb.fillRect(0, y, 128, 1);
+    mr.fillStyle = `rgb(${r},${r},${r})`; mr.fillRect(0, y, 128, 1);
+  }
+  for (let i = 0; i < 240; i++) {
+    const sx = Math.random() * 128, sy = Math.random() * 128, sl = 18 + Math.random() * 64;
+    const d = (Math.random() - 0.5) * 32;
+    const b = clamp(128 + d * 2), r = clamp(82 - d);
+    mb.fillStyle = `rgba(${b},${b},${b},0.55)`; mb.fillRect(sx, sy, sl, 1);
+    mr.fillStyle = `rgba(${r},${r},${r},0.45)`; mr.fillRect(sx, sy, sl, 1);
+  }
+  const metalMap = wrapTex(mCol, true, 3), metalBump = wrapTex(mBmp, false, 3), metalRough = wrapTex(mRgh, false, 3);
 
-  // H. Soft Contact Shadow Blob
+  // H. MATTE ARCHITECTURAL PLASTER WALLS (Subtle Trowel Clouds + Stipple Bump + Matte Roughness)
+  const [pCol, px] = mkCanvas(256, 256), [pBmp, pb] = mkCanvas(256, 256), [pRgh, pr] = mkCanvas(256, 256);
+  px.fillStyle = '#f8f7f5'; px.fillRect(0, 0, 256, 256);
+  pb.fillStyle = '#808080'; pb.fillRect(0, 0, 256, 256);
+  pr.fillStyle = '#e2e2e2'; pr.fillRect(0, 0, 256, 256);
+  // Broad soft trowel plaster clouds
+  for (let i = 0; i < 95; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256, rad = 16 + Math.random() * 34;
+    const d = (Math.random() - 0.5) * 12;
+    const pc = clamp(246 + d), pbv = clamp(128 + d * 2.2), prv = clamp(228 - d * 1.4);
+    const g1 = px.createRadialGradient(x, y, 2, x, y, rad);
+    g1.addColorStop(0, `rgba(${pc},${pc},${pc},0.22)`); g1.addColorStop(1, `rgba(${pc},${pc},${pc},0)`);
+    px.fillStyle = g1; px.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    const g2 = pb.createRadialGradient(x, y, 2, x, y, rad);
+    g2.addColorStop(0, `rgba(${pbv},${pbv},${pbv},0.28)`); g2.addColorStop(1, `rgba(${pbv},${pbv},${pbv},0)`);
+    pb.fillStyle = g2; pb.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    const g3 = pr.createRadialGradient(x, y, 2, x, y, rad);
+    g3.addColorStop(0, `rgba(${prv},${prv},${prv},0.24)`); g3.addColorStop(1, `rgba(${prv},${prv},${prv},0)`);
+    pr.fillStyle = g3; pr.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  // Fine plaster mineral grain
+  for (let i = 0; i < 6500; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256;
+    const bv = clamp(110 + Math.random() * 36), rv = clamp(216 + Math.random() * 32);
+    pb.fillStyle = `rgb(${bv},${bv},${bv})`; pb.fillRect(x, y, 2, 2);
+    pr.fillStyle = `rgb(${rv},${rv},${rv})`; pr.fillRect(x, y, 2, 2);
+  }
+  const plasterMap = wrapTex(pCol, true, 4), wallBump = wrapTex(pBmp, false, 4), plasterRough = wrapTex(pRgh, false, 4);
+
+  // I. Soft Contact Shadow Blob
   const [sCol, sx] = mkCanvas(128, 128);
   const grad = sx.createRadialGradient(64, 64, 14, 64, 64, 62);
   grad.addColorStop(0, 'rgba(10, 8, 6, 0.44)'); grad.addColorStop(0.65, 'rgba(10, 8, 6, 0.16)'); grad.addColorStop(1, 'rgba(10, 8, 6, 0.0)');
@@ -2211,9 +2288,14 @@ function createPBRTextureSets() {
   const contactShadowTex = new THREE.CanvasTexture(sCol);
 
   pbrTex = {
-    carpetMap, carpetBump, tileMap, tileBump, tileRough, oakMap, oakBump,
-    leatherBump, leatherRough, softFabricMap, softFabricBump, firmFabricMap, firmFabricBump,
-    wallBump, contactShadowTex
+    carpetMap, carpetBump, tileMap, tileBump, tileRough,
+    oakMap, oakBump, oakRough,
+    leatherBump, leatherRough,
+    softFabricMap, softFabricBump, softFabricRough,
+    firmFabricMap, firmFabricBump, firmFabricRough,
+    metalMap, metalBump, metalRough,
+    plasterMap, wallBump, plasterRough,
+    contactShadowTex
   };
 }
 
@@ -2234,14 +2316,15 @@ function makeFurniturePBRMaterial(colorHex, matType, lightOffset = 0, texKey = n
       map: pt.map,
       bumpMap: pt.bump,
       bumpScale: texKey === 'sw_zinnamon' ? 0.16 : (isSoft ? 0.30 : 0.38),
-      roughness: isLeather ? 0.38 : (isSoft ? 0.91 : 0.85),
+      roughnessMap: isLeather ? pbrTex.leatherRough : (isSoft ? pbrTex.softFabricRough : pbrTex.firmFabricRough),
+      roughness: isLeather ? 0.48 : (isSoft ? 0.98 : 0.95),
       metalness: isLeather ? 0.04 : 0.0,
       clearcoat: isLeather ? 0.30 : 0.0,
       clearcoatRoughness: 0.32,
-      sheen: isSoft ? 0.85 : (isLeather ? 0.0 : 0.22),
-      sheenRoughness: isSoft ? 0.54 : 0.84,
+      sheen: isSoft ? 0.85 : (isLeather ? 0.0 : 0.25),
+      sheenRoughness: isSoft ? 0.54 : 0.82,
       sheenColor: baseCol.clone().offsetHSL(0, -0.05, 0.20),
-      envMapIntensity: isLeather ? 1.15 : 0.48
+      envMapIntensity: isLeather ? 1.15 : 0.55
     });
   }
 
@@ -2253,10 +2336,10 @@ function makeFurniturePBRMaterial(colorHex, matType, lightOffset = 0, texKey = n
       bumpMap: usePh ? photoTex.leather_grain.bump : pbrTex.leatherBump,
       bumpScale: usePh ? 0.30 : 0.24,
       roughnessMap: pbrTex.leatherRough,
-      roughness: 0.36,
+      roughness: 0.46,
       metalness: 0.04,
       clearcoat: 0.34,
-      clearcoatRoughness: 0.30,
+      clearcoatRoughness: 0.28,
       envMapIntensity: 1.25
     });
   }
@@ -2267,40 +2350,44 @@ function makeFurniturePBRMaterial(colorHex, matType, lightOffset = 0, texKey = n
       map: pbrTex.softFabricMap,
       bumpMap: pbrTex.softFabricBump,
       bumpScale: 0.34,
-      roughness: 0.93,
+      roughnessMap: pbrTex.softFabricRough,
+      roughness: 0.98,
       metalness: 0.0,
       sheen: 0.90,
       sheenRoughness: 0.52,
       sheenColor: sheenCol,
-      envMapIntensity: 0.42
+      envMapIntensity: 0.50
     });
   }
   if (matType === 'firm-fabric') {
-    const sheenCol = baseCol.clone().offsetHSL(0, -0.08, 0.12);
+    const sheenCol = baseCol.clone().offsetHSL(0, -0.08, 0.14);
     return new THREE.MeshPhysicalMaterial({
       color: baseCol,
       map: pbrTex.firmFabricMap,
       bumpMap: pbrTex.firmFabricBump,
-      bumpScale: 0.46,
-      roughness: 0.84,
+      bumpScale: 0.44,
+      roughnessMap: pbrTex.firmFabricRough,
+      roughness: 0.96,
       metalness: 0.0,
-      sheen: 0.18,
-      sheenRoughness: 0.88,
+      sheen: 0.22,
+      sheenRoughness: 0.84,
       sheenColor: sheenCol,
-      envMapIntensity: 0.52
+      envMapIntensity: 0.58
     });
   }
   if (matType === 'wood') {
     const usePh = activePhoto() && photoTex.oak;
     return new THREE.MeshPhysicalMaterial({
       color: baseCol,
+      map: usePh ? photoTex.oak.map : pbrTex.oakMap,
       bumpMap: usePh ? photoTex.oak.bump : pbrTex.oakBump,
-      bumpScale: usePh ? 0.38 : 0.30,
-      roughness: 0.38,
-      metalness: 0.04,
-      clearcoat: 0.22,
-      clearcoatRoughness: 0.34,
-      envMapIntensity: 1.0
+      bumpScale: usePh ? 0.36 : 0.32,
+      roughnessMap: pbrTex.oakRough,
+      roughness: 0.86,
+      metalness: 0.03,
+      clearcoat: 0.24,
+      clearcoatRoughness: 0.32,
+      envMapIntensity: 1.05
     });
   }
   return new THREE.MeshStandardMaterial({
@@ -2308,24 +2395,59 @@ function makeFurniturePBRMaterial(colorHex, matType, lightOffset = 0, texKey = n
     map: pbrTex.firmFabricMap,
     bumpMap: pbrTex.softFabricBump,
     bumpScale: 0.45,
-    roughness: 0.96,
+    roughnessMap: pbrTex.firmFabricRough,
+    roughness: 0.98,
     metalness: 0.0
   });
 }
 
-/* ---------- 2. PROCEDURAL STUDIO/INTERIOR PMREM ENVIRONMENT ---------- */
+/* ---------- 2. PROCEDURAL RoomEnvironment PMREM MAP ---------- */
 function buildProceduralEnvMap() {
   const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x282d38);
-  const skyPanel = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshBasicMaterial({ color: 0xc8e4ff, side: THREE.DoubleSide }));
-  skyPanel.position.set(0, 10, -24); envScene.add(skyPanel);
-  const warmCeil = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({ color: 0xfff2dc, side: THREE.DoubleSide }));
-  warmCeil.rotation.x = Math.PI / 2; warmCeil.position.set(0, 22, 0); envScene.add(warmCeil);
-  const firePanel = new THREE.Mesh(new THREE.PlaneGeometry(14, 12), new THREE.MeshBasicMaterial({ color: 0xffa048, side: THREE.DoubleSide }));
-  firePanel.position.set(22, 4, -14); firePanel.rotation.y = -Math.PI / 4; envScene.add(firePanel);
-  const floorPanel = new THREE.Mesh(new THREE.PlaneGeometry(50, 50), new THREE.MeshBasicMaterial({ color: 0x6e6253, side: THREE.DoubleSide }));
-  floorPanel.rotation.x = -Math.PI / 2; floorPanel.position.set(0, -14, 0); envScene.add(floorPanel);
+  envScene.background = new THREE.Color(0x242830);
+
+  // Enclosed architectural room chamber (Three.js RoomEnvironment architecture tuned for warm home interior)
+  const roomShell = new THREE.Mesh(
+    new THREE.BoxGeometry(44, 24, 44),
+    new THREE.MeshStandardMaterial({ color: 0xbcb3a6, roughness: 0.92, side: THREE.BackSide })
+  );
+  roomShell.position.set(0, 4, 0);
+  envScene.add(roomShell);
+
+  // Warm carpet/travertine floor bounce plane
+  const floorBounce = new THREE.Mesh(
+    new THREE.PlaneGeometry(44, 44),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.54, 0.49, 0.43) })
+  );
+  floorBounce.rotation.x = -Math.PI / 2; floorBounce.position.set(0, -7.8, 0);
+  envScene.add(floorBounce);
+
+  // Helper to place HDR-like softbox emitter panels inside the RoomEnvironment
+  const addEmitter = (w, h, r, g, b, px, py, pz, rx = 0, ry = 0) => {
+    const col = new THREE.Color().setRGB(r, g, b);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+    m.position.set(px, py, pz); m.rotation.set(rx, ry, 0);
+    envScene.add(m);
+  };
+
+  // Bright North Picture Window + Patio Slider daylight emitters (cool-white sky highlights on beveled edges)
+  addEmitter(18, 10, 4.6, 4.9, 5.4,   2,  5.5, -21.5, 0, 0);
+  addEmitter(12, 11, 3.4, 3.7, 4.2, -13,  5.0, -21.5, 0, 0);
+  // West Dining/Kitchen window daylight fill
+  addEmitter(14,  9, 2.8, 3.0, 3.3, -21.5, 5.0, -2, 0, Math.PI / 2);
+  // Soft overhead vaulted ceiling light panels
+  addEmitter(26, 18, 2.4, 2.35, 2.25, 0, 15.6, 0, Math.PI / 2, 0);
+  // Warm NE corner fireplace reflection accent
+  addEmitter(9, 7, 3.0, 1.85, 0.95, 16, 1.5, -15, 0, -Math.PI / 4);
+  // Gentle South/East interior wall fill so dark sides never clip to black
+  addEmitter(24, 12, 1.25, 1.20, 1.15, 0, 3.5, 21.5, 0, Math.PI);
+  addEmitter(20, 11, 1.15, 1.12, 1.08, 21.5, 4.0, 4, 0, -Math.PI / 2);
+
+  const envLight = new THREE.HemisphereLight(0xf8fbff, 0x7c7062, 1.4);
+  envScene.add(envLight);
+
   const rt = pmrem.fromScene(envScene, 0.04);
   scene.environment = rt.texture;
   pmrem.dispose();
@@ -2399,28 +2521,56 @@ function applyColorGrade() {
 }
 function cycleColorGrade() { state.colorGradeIdx = (state.colorGradeIdx + 1) % COLOR_GRADES.length; applyColorGrade(); toast(`Color Grade: ${COLOR_GRADES[state.colorGradeIdx].label}`); }
 
-/* ---------- 4. SCULPTED PROCEDURAL GEOMETRY HELPERS ---------- */
-function makeRoundedBoxGeo(w, h, d, radius = 2.2, bevel = 1.0) {
-  const bev = Math.min(bevel, h * 0.36, w * 0.22, d * 0.22);
-  const r = Math.min(radius, Math.max(0.2, w / 2 - bev - 0.15), Math.max(0.2, d / 2 - bev - 0.15));
-  const hw = Math.max(0.08, w / 2 - r - bev), hd = Math.max(0.08, d / 2 - r - bev);
+/* ---------- 4. LOW-POLY CACHED BEVELED GEOMETRY HELPERS ---------- */
+function makeRoundedBoxGeo(w, h, d, radius = 2.2, bevel = 1.0, normalizeUV = false) {
+  const q = v => Math.round(v * 4) / 4;
+  const qw = Math.max(0.3, q(w)), qh = Math.max(0.3, q(h)), qd = Math.max(0.3, q(d));
+  const bev = Math.min(q(bevel), qh * 0.36, qw * 0.24, qd * 0.24);
+  const r = Math.min(q(radius), Math.max(0.15, qw / 2 - bev - 0.12), Math.max(0.15, qd / 2 - bev - 0.12));
+  const key = `${qw}_${qh}_${qd}_${r.toFixed(2)}_${bev.toFixed(2)}_${normalizeUV ? 1 : 0}`;
+  if (roundedGeoCache.has(key)) return roundedGeoCache.get(key);
+
+  const hw = Math.max(0.06, qw / 2 - r - bev), hd = Math.max(0.06, qd / 2 - r - bev);
   const shape = new THREE.Shape();
   shape.moveTo(-hw, -hd - r); shape.lineTo(hw, -hd - r); shape.quadraticCurveTo(hw + r, -hd - r, hw + r, -hd);
   shape.lineTo(hw + r, hd); shape.quadraticCurveTo(hw + r, hd + r, hw, hd + r);
   shape.lineTo(-hw, hd + r); shape.quadraticCurveTo(-hw - r, hd + r, -hw - r, hd);
   shape.lineTo(-hw - r, -hd); shape.quadraticCurveTo(-hw - r, -hd - r, -hw, -hd - r);
-  const depth = Math.max(0.35, h - bev * 2);
-  const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: bev, bevelThickness: bev });
-  geo.rotateX(-Math.PI / 2); geo.translate(0, -depth / 2, 0); geo.computeVertexNormals();
+  const depth = Math.max(0.25, qh - bev * 2);
+  // Low-poly smooth bevel (curveSegments: 4, bevelSegments: 2) catches soft specular highlights at ~70% fewer triangles
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth, curveSegments: 4, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: bev, bevelThickness: bev
+  });
+  geo.rotateX(-Math.PI / 2); geo.translate(0, -depth / 2, 0);
+  if (normalizeUV) {
+    const pos = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      uv.setXY(i, (pos.getX(i) + qw / 2) / qw, 1 - (pos.getZ(i) + qd / 2) / qd);
+    }
+    uv.needsUpdate = true;
+  }
+  geo.computeVertexNormals();
+  geo.userData.cached = true;
+  roundedGeoCache.set(key, geo);
   return geo;
 }
-function addRoundedMesh(parent, w, h, d, x, y, z, mat, radius = 2.2, bevel = 1.1, cast = true, recv = true) {
-  const m = new THREE.Mesh(makeRoundedBoxGeo(w, h, d, radius, bevel), mat);
+function addRoundedMesh(parent, w, h, d, x, y, z, mat, radius = 2.2, bevel = 1.1, cast = true, recv = true, normalizeUV = false) {
+  const m = new THREE.Mesh(makeRoundedBoxGeo(w, h, d, radius, bevel, normalizeUV), mat);
   m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = recv; parent.add(m); return m;
 }
 function addBox3D(parent, w, h, d, x, y, z, mat, cast = true, recv = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = recv; parent.add(m); return m;
+}
+function clearGroupSafe(grp) {
+  if (!grp) return;
+  while (grp.children.length) {
+    const ch = grp.children[0];
+    grp.remove(ch);
+    ch.traverse(obj => {
+      if (obj.geometry && !obj.geometry.userData?.cached) obj.geometry.dispose();
+    });
+  }
 }
 
 function init3D() {
@@ -2438,17 +2588,34 @@ function init3D() {
   buildProceduralEnvMap();
   initColorGradingPipeline();
 
-  lightHemi = new THREE.HemisphereLight(0xfcfdff, 0x8a8177, 0.92); scene.add(lightHemi);
-  lightSun = new THREE.DirectionalLight(0xfffaf2, 1.32);
-  lightSun.position.set(70, 230, -155); lightSun.castShadow = true;
-  lightSun.shadow.mapSize.set(2048, 2048); lightSun.shadow.radius = 4.5;
-  lightSun.shadow.bias = -0.0005; lightSun.shadow.normalBias = 0.04;
-  lightSun.shadow.camera.near = 20; lightSun.shadow.camera.far = 760;
-  lightSun.shadow.camera.left = -240; lightSun.shadow.camera.right = 290;
-  lightSun.shadow.camera.top = 270; lightSun.shadow.camera.bottom = -270;
-  scene.add(lightSun);
+  // Global sky-to-carpet ambient hemisphere bounce
+  lightHemi = new THREE.HemisphereLight(0xf8fbff, 0x918678, 0.86); scene.add(lightHemi);
 
-  lightRim = new THREE.DirectionalLight(0xbad6ff, 0.36); lightRim.position.set(-160, 140, 240); scene.add(lightRim);
+  // Soft directional sunlight streaming diagonally through the North Picture Window (X=54..138, Z=0) with soft cast shadows
+  lightSun = new THREE.DirectionalLight(0xfff9ef, 1.36);
+  lightSun.position.set(116, 152, -168);
+  lightSun.target.position.set(92, 12, 92);
+  lightSun.castShadow = true;
+  lightSun.shadow.mapSize.set(2048, 2048); lightSun.shadow.radius = 4.2;
+  lightSun.shadow.bias = -0.0004; lightSun.shadow.normalBias = 0.045;
+  lightSun.shadow.camera.near = 20; lightSun.shadow.camera.far = 680;
+  lightSun.shadow.camera.left = -210; lightSun.shadow.camera.right = 230;
+  lightSun.shadow.camera.top = 220; lightSun.shadow.camera.bottom = -210;
+  scene.add(lightSun); scene.add(lightSun.target);
+
+  // Diffuse sky spill just inside the North Picture Window
+  lightWindowFill = new THREE.PointLight(0xeef6ff, 0.55, 290, 1.4);
+  lightWindowFill.position.set(96, 56, 16);
+  scene.add(lightWindowFill);
+
+  // Soft upward warm floor/carpet ambient bounce light (lifts undersides of cushions, arms & tables)
+  lightBounceFloor = new THREE.DirectionalLight(0xf3e5d2, 0.26);
+  lightBounceFloor.position.set(88, -110, 96);
+  lightBounceFloor.target.position.set(88, 36, 96);
+  scene.add(lightBounceFloor); scene.add(lightBounceFloor.target);
+
+  // Cool interior rim/fill balance from Dining/Entry side
+  lightRim = new THREE.DirectionalLight(0xcde2ff, 0.28); lightRim.position.set(-150, 125, 220); scene.add(lightRim);
 
   roomGroup = new THREE.Group(); furnGroup = new THREE.Group(); ceilingGroup = new THREE.Group();
   scene.add(roomGroup, furnGroup, ceilingGroup);
@@ -2469,8 +2636,8 @@ function init3D() {
 /* ---------- 5. ARCHITECTURAL SHELL + PROCEDURAL INSTANCING ---------- */
 function build3DRoom() {
   if (!scene) return;
-  while (roomGroup.children.length) roomGroup.remove(roomGroup.children[0]);
-  while (ceilingGroup.children.length) ceilingGroup.remove(ceilingGroup.children[0]);
+  clearGroupSafe(roomGroup);
+  clearGroupSafe(ceilingGroup);
   flameMeshes = []; emberInst = null;
 
   wallCutaways = { north: new THREE.Group(), south: new THREE.Group(), east: new THREE.Group(), west: new THREE.Group() };
@@ -2484,20 +2651,20 @@ function build3DRoom() {
   const ph = activePhoto();
   windowBackdrops = [];
 
-  const matWall = new THREE.MeshStandardMaterial({ color: 0xcbc1b2, bumpMap: pbrTex.wallBump, bumpScale: 0.28, roughness: 0.88 });
-  const matFpWall = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.roomStyle.fireplaceWall || '#b39678'), bumpMap: pbrTex.wallBump, bumpScale: 0.30, roughness: 0.86 });
-  const matAccent = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.roomStyle.syncEntryWalls ? (state.roomStyle.fireplaceWall || '#b39678') : '#7b634e'), bumpMap: pbrTex.wallBump, bumpScale: 0.30, roughness: 0.86 });
+  const matWall = new THREE.MeshStandardMaterial({ color: 0xcbc1b2, map: pbrTex.plasterMap, bumpMap: pbrTex.wallBump, bumpScale: 0.26, roughnessMap: pbrTex.plasterRough, roughness: 0.96, envMapIntensity: 0.55 });
+  const matFpWall = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.roomStyle.fireplaceWall || '#b39678'), map: pbrTex.plasterMap, bumpMap: pbrTex.wallBump, bumpScale: 0.28, roughnessMap: pbrTex.plasterRough, roughness: 0.94, envMapIntensity: 0.55 });
+  const matAccent = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.roomStyle.syncEntryWalls ? (state.roomStyle.fireplaceWall || '#b39678') : '#7b634e'), map: pbrTex.plasterMap, bumpMap: pbrTex.wallBump, bumpScale: 0.28, roughnessMap: pbrTex.plasterRough, roughness: 0.94, envMapIntensity: 0.55 });
   const matCutCap = new THREE.MeshStandardMaterial({ color: 0x333c4a, roughness: 0.72 });
-  // One-sided downward-facing ceiling material: NEVER blocks view from above!
-  const matCeiling = new THREE.MeshStandardMaterial({ color: 0xf4f1ec, bumpMap: pbrTex.wallBump, bumpScale: 0.20, roughness: 0.92, side: THREE.FrontSide });
+  // One-sided downward-facing matte plaster ceiling: NEVER blocks view from above!
+  const matCeiling = new THREE.MeshStandardMaterial({ color: 0xf4f1ec, map: pbrTex.plasterMap, bumpMap: pbrTex.wallBump, bumpScale: 0.18, roughnessMap: pbrTex.plasterRough, roughness: 0.98, side: THREE.FrontSide });
   const matOak = ph && photoTex.oak
-    ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: photoTex.oak.map, bumpMap: photoTex.oak.bump, bumpScale: 0.42, roughness: 0.40, metalness: 0.03, clearcoat: 0.18, clearcoatRoughness: 0.38 })
-    : new THREE.MeshStandardMaterial({ map: pbrTex.oakMap, bumpMap: pbrTex.oakBump, bumpScale: 0.35, roughness: 0.42, metalness: 0.04 });
+    ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: photoTex.oak.map, bumpMap: photoTex.oak.bump, bumpScale: 0.40, roughnessMap: pbrTex.oakRough, roughness: 0.86, metalness: 0.03, clearcoat: 0.20, clearcoatRoughness: 0.36 })
+    : new THREE.MeshPhysicalMaterial({ map: pbrTex.oakMap, bumpMap: pbrTex.oakBump, bumpScale: 0.34, roughnessMap: pbrTex.oakRough, roughness: 0.86, metalness: 0.03, clearcoat: 0.20, clearcoatRoughness: 0.36 });
   const matCarpet = ph && photoTex.carpet
     ? new THREE.MeshStandardMaterial({ color: 0xffffff, map: photoTex.carpet.map, bumpMap: photoTex.carpet.bump, bumpScale: 0.72, roughness: 0.96, side: THREE.DoubleSide })
     : new THREE.MeshStandardMaterial({ map: pbrTex.carpetMap, bumpMap: pbrTex.carpetBump, bumpScale: 0.55, roughness: 0.96, side: THREE.DoubleSide });
-  const matGranite = new THREE.MeshStandardMaterial({ color: 0x1d2026, roughness: 0.16, metalness: 0.28 });
-  const matBrushedMetal = new THREE.MeshStandardMaterial({ color: 0xbac2cc, roughness: 0.28, metalness: 0.85 });
+  const matGranite = new THREE.MeshPhysicalMaterial({ color: 0x1d2026, roughness: 0.16, metalness: 0.26, clearcoat: 0.42, clearcoatRoughness: 0.18 });
+  const matBrushedMetal = new THREE.MeshPhysicalMaterial({ color: 0xc2cad4, map: pbrTex.metalMap, bumpMap: pbrTex.metalBump, bumpScale: 0.16, roughnessMap: pbrTex.metalRough, roughness: 0.92, metalness: 0.88, clearcoat: 0.12, clearcoatRoughness: 0.34, envMapIntensity: 1.25 });
   const matGlass = new THREE.MeshPhysicalMaterial({ color: 0xcce8ff, roughness: 0.06, metalness: 0.05, transparent: true, opacity: ph ? 0.22 : 0.34, reflectivity: 0.9 });
   const matWhite = new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.55 });
   const drapeCol = new THREE.Color(state.roomStyle.curtainColor || '#4a2e1f');
@@ -2753,7 +2920,7 @@ function build3DRoom() {
   const matCounter = ph && photoTex.counter
     ? new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: photoTex.counter.map, bumpMap: photoTex.counter.bump, bumpScale: 0.22, roughness: 0.26, metalness: 0.05, clearcoat: 0.28, clearcoatRoughness: 0.28 })
     : new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.28, metalness: 0.08 });
-  const matDarkWood = new THREE.MeshStandardMaterial({ color: 0x4b3323, bumpMap: pbrTex.oakBump, bumpScale: 0.25, roughness: 0.38 });
+  const matDarkWood = new THREE.MeshPhysicalMaterial({ color: 0x5c402c, map: pbrTex.oakMap, bumpMap: pbrTex.oakBump, bumpScale: 0.28, roughnessMap: pbrTex.oakRough, roughness: 0.84, clearcoat: 0.22, clearcoatRoughness: 0.34 });
 
   // Living Room SW Pillar (34" wide, 94" tall) + Kitchen-side Upper Oak Cabinet + Low Knee-Wall (Total 64")
   addBox3D(roomGroup, 10, 94, 34, -5, 47, R.d - 17, matWall);
@@ -2763,8 +2930,8 @@ function build3DRoom() {
 
   // Extended 72" Peninsula (X = -72 to -6, leaving 42" clear aisle to West dishwasher!)
   // Main West drawer bank (X = -72 to -26, Z = penTop+12 to penTop+40) + Stepped East stub (X = -26 to -6, Z = penTop+12 to R.d-12)
-  addBox3D(roomGroup, 46, 35, 28, -49, 17.5, penTop + 26, matOak);
-  addBox3D(roomGroup, 20, 35, (R.d - 12) - (penTop + 12), -16, 17.5, (penTop + 12 + R.d - 12) / 2, matOak);
+  addRoundedMesh(roomGroup, 46, 35, 28, -49, 17.5, penTop + 26, matOak, 0.7, 0.35);
+  addRoundedMesh(roomGroup, 20, 35, (R.d - 12) - (penTop + 12), -16, 17.5, (penTop + 12 + R.d - 12) / 2, matOak, 0.7, 0.35);
   // Continuous Countertop with 12" North Dining Bar Overhang (Z = penTop to penTop+42) + East stub counter
   addRoundedMesh(roomGroup, 68, 2.2, 42, -40, 36, penTop + 21, matCounter, 1.2, 0.4);
   addRoundedMesh(roomGroup, 22, 2.2, 14, -16, 36, R.d - 16, matCounter, 1.0, 0.35);
@@ -2854,11 +3021,13 @@ function build3DRoom() {
   // Dining Room Table & 4 Chairs (centered in wider 138" Dining Room)
   addRoundedMesh(roomGroup, 54, 2.2, 38, -82, 30, 48, matDarkWood, 2.5, 0.6);
   [[-104,33],[-60,33],[-104,63],[-60,63]].forEach(([lx,lz]) => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.1, 29, 10), matDarkWood); leg.position.set(lx, 14.5, lz); leg.castShadow = true; roomGroup.add(leg); });
+  const matChairPad = makeFurniturePBRMaterial('#c8bfb2', 'firm-fabric', 0);
   [[-96, 23, 0], [-68, 23, 0], [-96, 73, Math.PI], [-68, 73, Math.PI]].forEach(([cx, cz, cr]) => {
     const ch = new THREE.Group(); ch.position.set(cx, 0, cz); ch.rotation.y = cr;
-    addRoundedMesh(ch, 17, 2.5, 17, 0, 18, 0, matDarkWood, 1.5, 0.4);
-    addRoundedMesh(ch, 16, 20, 2.2, 0, 29, -7.5, matDarkWood, 1.0, 0.3);
-    [[-6.5,-6.5],[6.5,-6.5],[-6.5,6.5],[6.5,6.5]].forEach(([px,pz]) => addBox3D(ch, 1.8, 17, 1.8, px, 8.5, pz, matDarkWood));
+    addRoundedMesh(ch, 17, 2.2, 17, 0, 17.8, 0, matDarkWood, 1.5, 0.45);
+    addRoundedMesh(ch, 15.2, 1.8, 14.8, 0, 19.4, 0.4, matChairPad, 1.8, 0.65);
+    addRoundedMesh(ch, 16, 20, 2.2, 0, 29, -7.5, matDarkWood, 1.1, 0.4);
+    [[-6.5,-6.5],[6.5,-6.5],[-6.5,6.5],[6.5,6.5]].forEach(([px,pz]) => addRoundedMesh(ch, 1.7, 17, 1.7, px, 8.5, pz, matDarkWood, 0.4, 0.25));
     roomGroup.add(ch);
   });
 
@@ -2935,8 +3104,10 @@ function buildFurnitureMesh3D(item) {
   const baseMat    = makeFurniturePBRMaterial(item.color, matType, 0, fTexKey);
   const cushionMat = makeFurniturePBRMaterial(item.color, matType, 0.025, fTexKey);
   const seamMat    = makeFurniturePBRMaterial(item.color, matType, -0.055, fTexKey);
-  const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x3a2416, bumpMap: pbrTex.oakBump, bumpScale: 0.22, roughness: 0.42 });
-  const brassMat   = new THREE.MeshStandardMaterial({ color: 0xc5a25d, roughness: 0.25, metalness: 0.85 });
+  const darkWoodMat = new THREE.MeshPhysicalMaterial({ color: 0x4b3120, map: pbrTex.oakMap, bumpMap: pbrTex.oakBump, bumpScale: 0.26, roughnessMap: pbrTex.oakRough, roughness: 0.86, clearcoat: 0.22, clearcoatRoughness: 0.34 });
+  const brassMat   = new THREE.MeshPhysicalMaterial({ color: 0xc9a661, map: pbrTex.metalMap, bumpMap: pbrTex.metalBump, bumpScale: 0.14, roughnessMap: pbrTex.metalRough, roughness: 0.88, metalness: 0.88, clearcoat: 0.12, envMapIntensity: 1.25 });
+  const brushedSteelMat = new THREE.MeshPhysicalMaterial({ color: 0xc4ccd6, map: pbrTex.metalMap, bumpMap: pbrTex.metalBump, bumpScale: 0.16, roughnessMap: pbrTex.metalRough, roughness: 0.90, metalness: 0.88, envMapIntensity: 1.25 });
+  const darkMetalMat = new THREE.MeshPhysicalMaterial({ color: 0x242b34, map: pbrTex.metalMap, bumpMap: pbrTex.metalBump, bumpScale: 0.14, roughnessMap: pbrTex.metalRough, roughness: 0.96, metalness: 0.82, envMapIntensity: 1.0 });
 
   if (!isRug) {
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.15, d * 1.15), new THREE.MeshBasicMaterial({ map: pbrTex.contactShadowTex, transparent: true, depthWrite: false }));
@@ -2977,8 +3148,7 @@ function buildFurnitureMesh3D(item) {
     const useEntryScan = activePhoto() && photoTex.entry_rug && item.label && item.label.toLowerCase().includes('entry');
     if (useEntryScan) {
       const erMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: photoTex.entry_rug.map, bumpMap: photoTex.entry_rug.bump, bumpScale: 0.85, roughness: 0.96 });
-      const rMesh = new THREE.Mesh(new THREE.BoxGeometry(w, 0.9, d), erMat);
-      rMesh.position.y = 0.45; rMesh.receiveShadow = true; g.add(rMesh);
+      addRoundedMesh(g, w, 0.9, d, 0, 0.45, 0, erMat, 1.4, 0.25, false, true, true);
     } else {
       addRoundedMesh(g, w, 0.8, d, 0, 0.4, 0, baseMat, 1.2, 0.2, false, true);
       const bLine = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w - 8, 0.2, d - 8)), new THREE.LineBasicMaterial({ color: new THREE.Color(item.color).offsetHSL(0, 0, 0.14) }));
@@ -3006,7 +3176,7 @@ function buildFurnitureMesh3D(item) {
     const doors = w > 52 ? 3 : 2, dw = (w - 6) / doors;
     for (let i = 0; i < doors; i++) {
       const dx = -w / 2 + 3 + dw / 2 + i * dw;
-      addBox3D(g, dw - 2, h * 0.68, 0.8, dx, h * 0.5, d / 2 + 0.1, doorGlass, false, false);
+      addRoundedMesh(g, dw - 2, h * 0.68, 0.9, dx, h * 0.5, d / 2 + 0.1, doorGlass, 0.5, 0.22, false, false);
       const pull = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.2, 8), brassMat); pull.position.set(dx + (i % 2 === 0 ? dw * 0.34 : -dw * 0.34), h * 0.54, d / 2 + 0.9); g.add(pull);
     }
   } else if (item.type === 'ottoman') {
@@ -3067,11 +3237,9 @@ function buildFurnitureMesh3D(item) {
     const seatW = Math.min(w - 8, item.seatW || Math.max(18, w - 14.5));
     const armW = Math.max(4.5, (w - seatW) / 2); // Bold ~7.25" wide modern track arms
     const seatD = Math.min(d - 8, item.seatD || 22);
-    const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e242c, metalness: 0.78, roughness: 0.32 });
-
-    // Rocker rail base tucked cleanly under the low frame
-    addBox3D(g, 2.2, 2.0, d - 6, -w / 2 + 4.0, 1.0, 0, darkWoodMat);
-    addBox3D(g, 2.2, 2.0, d - 6,  w / 2 - 4.0, 1.0, 0, darkWoodMat);
+    // Beveled hardwood rocker rails tucked cleanly under the low frame
+    addRoundedMesh(g, 2.2, 2.0, d - 6, -w / 2 + 4.0, 1.0, 0, darkWoodMat, 0.5, 0.28);
+    addRoundedMesh(g, 2.2, 2.0, d - 6,  w / 2 - 4.0, 1.0, 0, darkWoodMat, 0.5, 0.28);
     // Low modern chassis
     addRoundedMesh(g, w - 1.5, 10.5, d - 3.0, 0, 7.2, -0.5, baseMat, 1.5, 0.7);
     // Bold wide squared track arms (25"H) with crisp flat-welt top seam (distinctive Maddox silhouette)
@@ -3081,9 +3249,9 @@ function buildFurnitureMesh3D(item) {
       // Flat top arm welt accent
       addRoundedMesh(g, armW - 0.8, 1.4, d - 3.5, ax, armH + 0.1, 0.2, cushionMat, 1.0, 0.45);
     });
-    // Side-mounted 4-button power recline + USB panel on right arm
-    addBox3D(g, 0.9, 4.2, 2.2, w / 2 + 0.25, 17.5, 5.5, new THREE.MeshStandardMaterial({ color: 0x1c222b, metalness: 0.65, roughness: 0.28 }), false, false);
-    addBox3D(g, 1.1, 2.8, 1.0, w / 2 + 0.30, 17.5, 5.5, new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.2 }), false, false);
+    // Chamfered side-mounted 4-button brushed-metal power recline + USB panel on right arm
+    addRoundedMesh(g, 0.9, 4.2, 2.2, w / 2 + 0.25, 17.5, 5.5, darkMetalMat, 0.35, 0.16, false, false);
+    addRoundedMesh(g, 1.05, 2.8, 1.0, w / 2 + 0.30, 17.5, 5.5, brushedSteelMat, 0.25, 0.12, false, false);
 
     // Wide plush chaise seat (22"W x 22"D)
     addRoundedMesh(g, seatW - 0.2, 7.2, seatD, 0, seatH - 3.4, d / 2 - seatD / 2 - 2.0, cushionMat, 2.2, 1.2);
@@ -3105,13 +3273,13 @@ function buildFurnitureMesh3D(item) {
       const legTip = addRoundedMesh(g, seatW - 1.0, 4.8, extLen * 0.52, 0, seatH - 4.8, d / 2 + extLen * 0.76, cushionMat, 1.8, 0.9);
       legTip.rotation.x = 0.22;
       [-seatW * 0.34, seatW * 0.34].forEach(sx => {
-        const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, extLen * 0.85), metalMat);
-        bar1.position.set(sx, seatH - 7.8, d / 2 + extLen * 0.35); bar1.rotation.x = -0.18; g.add(bar1);
+        const bar1 = addRoundedMesh(g, 0.7, 0.9, extLen * 0.85, sx, seatH - 7.8, d / 2 + extLen * 0.35, darkMetalMat, 0.2, 0.12, false, false);
+        bar1.rotation.x = -0.18;
       });
     } else {
       // UPRIGHT STATE (36.5"W x 40.5"D x 43"H)
       addRoundedMesh(g, seatW - 0.2, seatH - 6.0, 4.8, 0, 2.6 + (seatH - 6.0) / 2, d / 2 - 2.3, cushionMat, 2.0, 1.0);
-      addBox3D(g, seatW - 1.2, 0.45, 0.5, 0, seatH - 8.0, d / 2 + 0.15, seamMat, false, false);
+      addRoundedMesh(g, seatW - 1.2, 0.55, 0.6, 0, seatH - 8.0, d / 2 + 0.15, seamMat, 0.2, 0.12, false, false);
       // Lower lumbar cushion tucked between wide arms + signature wide pillow headrest spanning over arms
       const bkLumbar = addRoundedMesh(g, seatW + 0.8, backTotalH * 0.42, 8.8, 0, seatH + backTotalH * 0.19, -d / 2 + 9.2, cushionMat, 2.8, 1.6);
       bkLumbar.rotation.x = -0.17;
@@ -3126,11 +3294,9 @@ function buildFurnitureMesh3D(item) {
     const seatW = Math.min(w - 8, item.seatW || Math.max(17, w - 14));
     const armW = Math.max(4.5, (w - seatW) / 2);
     const seatD = Math.min(d - 8, item.seatD || 21.5);
-    const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e242c, metalness: 0.78, roughness: 0.32 });
-
     // Dark-wood glider/swivel base under frame
     const ringR = Math.min(w, d) * 0.38;
-    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(ringR, 1.0, 10, 28), darkWoodMat);
+    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(ringR, 1.0, 8, 22), darkWoodMat);
     baseRing.rotation.x = Math.PI / 2; baseRing.position.set(0, 1.0, -0.5); g.add(baseRing);
     addRoundedMesh(g, w - 2.5, 9.5, d - 4.0, 0, 7.0, -1.0, baseMat, 2.6, 1.2);
 
@@ -3174,8 +3340,8 @@ function buildFurnitureMesh3D(item) {
       const legTip = addRoundedMesh(g, seatW, 5.2, extLen * 0.52, 0, seatH - 4.8, d / 2 + extLen * 0.76, cushionMat, 2.4, 1.4);
       legTip.rotation.x = 0.24;
       [-seatW * 0.34, seatW * 0.34].forEach(sx => {
-        const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, extLen * 0.85), metalMat);
-        bar1.position.set(sx, seatH - 7.6, d / 2 + extLen * 0.35); bar1.rotation.x = -0.18; g.add(bar1);
+        const bar1 = addRoundedMesh(g, 0.7, 0.9, extLen * 0.85, sx, seatH - 7.6, d / 2 + extLen * 0.35, darkMetalMat, 0.2, 0.12, false, false);
+        bar1.rotation.x = -0.18;
       });
     } else {
       // UPRIGHT STATE (33"W x 38.5"D x 41"H)
@@ -3196,13 +3362,11 @@ function buildFurnitureMesh3D(item) {
     const seatW = Math.min(w - 6, item.seatW || Math.max(18, w - 9.5));
     const armW = Math.max(3.2, (w - seatW) / 2);
     const seatD = Math.min(d - 8, item.seatD || 21.5);
-    const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e242c, metalness: 0.78, roughness: 0.32 });
-
     // Visible circular dark-wood swivel/glider ring base (distinctive Wynne detail)
     const ringR = Math.min(w, d) * 0.41;
-    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(ringR, 1.15, 10, 32), darkWoodMat);
+    const baseRing = new THREE.Mesh(new THREE.TorusGeometry(ringR, 1.15, 8, 22), darkWoodMat);
     baseRing.rotation.x = Math.PI / 2; baseRing.position.set(0, 1.15, -0.5); baseRing.castShadow = true; g.add(baseRing);
-    const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(ringR * 0.72, ringR * 0.78, 2.2, 24), metalMat);
+    const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(ringR * 0.72, ringR * 0.78, 2.2, 18), darkMetalMat);
     baseDisc.position.set(0, 1.4, -0.5); g.add(baseDisc);
 
     // Lower upholstered chassis hovering cleanly above the swivel ring
@@ -3247,16 +3411,16 @@ function buildFurnitureMesh3D(item) {
       legTip.rotation.x = 0.24;
       // Dark steel scissor linkage bars visible underneath extended footrest
       [-seatW * 0.34, seatW * 0.34].forEach(sx => {
-        const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, extLen * 0.85), metalMat);
-        bar1.position.set(sx, seatH - 7.8, d / 2 + extLen * 0.35); bar1.rotation.x = -0.18; g.add(bar1);
-        const bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, extLen * 0.65), metalMat);
-        bar2.position.set(sx, seatH - 8.6, d / 2 + extLen * 0.25); bar2.rotation.x = 0.22; g.add(bar2);
+        const bar1 = addRoundedMesh(g, 0.7, 0.9, extLen * 0.85, sx, seatH - 7.8, d / 2 + extLen * 0.35, darkMetalMat, 0.2, 0.12, false, false);
+        bar1.rotation.x = -0.18;
+        const bar2 = addRoundedMesh(g, 0.7, 0.9, extLen * 0.65, sx, seatH - 8.6, d / 2 + extLen * 0.25, darkMetalMat, 0.2, 0.12, false, false);
+        bar2.rotation.x = 0.22;
       });
     } else {
       // UPRIGHT STATE (31.5"W x 37.5"D x 42"H)
       // Full tailored chaise footrest apron with crisp horizontal welt seam
       addRoundedMesh(g, seatW - 0.4, seatH - 6.8, 4.4, 0, 3.2 + (seatH - 6.8) / 2, d / 2 - 2.1, cushionMat, 1.5, 0.75);
-      addBox3D(g, seatW - 1.4, 0.45, 0.5, 0, seatH - 7.6, d / 2 + 0.15, seamMat, false, false);
+      addRoundedMesh(g, seatW - 1.4, 0.55, 0.6, 0, seatH - 7.6, d / 2 + 0.15, seamMat, 0.2, 0.12, false, false);
       // Tall 42" smooth 2-tier Wynne backrest (clean horizontal lumbar/headrest seam)
       const bkLow = addRoundedMesh(g, seatW + 0.4, backTotalH * 0.45, 7.6, 0, seatH + backTotalH * 0.21, -d / 2 + 8.0, cushionMat, 1.9, 0.95);
       bkLow.rotation.x = -0.17;
@@ -3268,9 +3432,9 @@ function buildFurnitureMesh3D(item) {
     // Contemporary = La-Z-Boy Finley (sleek sloped track arms, smooth taut cushion, single horizontal seam, wood handle)
     // Padded/Plush = La-Z-Boy Morrison (pillow-top arms, deep triple-channeled chaise seat, tufted pub back + headrest)
     if (isPlush) {
-      // Rocker wooden rail base peeking at bottom
-      addBox3D(g, 2.2, 2.2, d - 6, -w / 2 + 3.5, 1.1, 0, darkWoodMat);
-      addBox3D(g, 2.2, 2.2, d - 6,  w / 2 - 3.5, 1.1, 0, darkWoodMat);
+      // Beveled wooden rocker rail base peeking at bottom
+      addRoundedMesh(g, 2.2, 2.2, d - 6, -w / 2 + 3.5, 1.1, 0, darkWoodMat, 0.5, 0.28);
+      addRoundedMesh(g, 2.2, 2.2, d - 6,  w / 2 - 3.5, 1.1, 0, darkWoodMat, 0.5, 0.28);
       // Lower chassis
       addRoundedMesh(g, w - 3, 10, d - 4, 0, 7.5, -1, baseMat, 3.0, 1.5);
       // Triple-channeled sculpted chaise seat & waterfall footrest
@@ -3294,8 +3458,8 @@ function buildFurnitureMesh3D(item) {
         const pad = addRoundedMesh(g, 9.4, 6.2, d - 3.5, ax + side * 0.8, 20.5, 0.5, cushionMat, 3.4, 2.2);
         pad.rotation.z = -side * 0.14;
       });
-      // Power recline chrome/black switch plate on right arm
-      addBox3D(g, 0.8, 3.2, 2.0, w / 2 + 0.2, 15.5, 4, new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.8, roughness: 0.2 }), false, false);
+      // Chamfered brushed-metal power recline switch plate on right arm
+      addRoundedMesh(g, 0.9, 3.2, 2.0, w / 2 + 0.2, 15.5, 4, brushedSteelMat, 0.3, 0.15, false, false);
     } else {
       // CONTEMPORARY (Finley Swivel Gliding Recliner style)
       // Clean tailored base & footrest apron
@@ -3304,7 +3468,7 @@ function buildFurnitureMesh3D(item) {
       addRoundedMesh(g, w - 10.5, 6.8, d * 0.58, 0, 16.4, 2.5, cushionMat, 1.8, 0.9);
       // Clean tailored footrest panel with single horizontal welt seam
       addRoundedMesh(g, w - 10.5, 9.5, 4.0, 0, 8.2, d / 2 - 2.0, cushionMat, 1.2, 0.6);
-      addBox3D(g, w - 11.5, 0.45, 0.5, 0, 11.5, d / 2 + 0.1, seamMat, false, false);
+      addRoundedMesh(g, w - 11.5, 0.55, 0.6, 0, 11.5, d / 2 + 0.1, seamMat, 0.2, 0.12, false, false);
       // Crisp Smooth 2-Tier Contemporary Backrest with clean horizontal seam (no puffy vertical channels!)
       const bkLow = addRoundedMesh(g, w - 9.5, 13.5, 7.4, 0, 24.5, -d / 2 + 7.2, cushionMat, 1.6, 0.85);
       bkLow.rotation.x = -0.15;
@@ -3422,7 +3586,7 @@ function buildFurnitureMesh3D(item) {
 
 function sync3DFurniture() {
   if (!furnGroup) return;
-  while (furnGroup.children.length) furnGroup.remove(furnGroup.children[0]);
+  clearGroupSafe(furnGroup);
   furnMeshes.clear(); lampPointLights = [];
   state.furniture.forEach(item => { const mesh = buildFurnitureMesh3D(item); furnGroup.add(mesh); furnMeshes.set(item.id, mesh); });
 }
@@ -3436,14 +3600,18 @@ function applyLightingMode() {
   if (!scene) return;
   if (state.eveningMode) {
     scene.background = new THREE.Color('#090d16');
-    lightHemi.intensity = 0.28; lightSun.intensity = 0.18; lightRim.intensity = 0.14;
+    lightHemi.intensity = 0.28; lightSun.intensity = 0.16; lightRim.intensity = 0.14;
+    if (lightWindowFill) lightWindowFill.intensity = 0.08;
+    if (lightBounceFloor) lightBounceFloor.intensity = 0.14;
     if (lightFire) lightFire.intensity = 2.45; if (lightChandelier) lightChandelier.intensity = 1.4;
     lampPointLights.forEach(l => l.intensity = 1.35);
   } else {
     scene.background = new THREE.Color('#131a26');
-    lightHemi.intensity = 0.80; lightSun.intensity = 1.38; lightRim.intensity = 0.36;
-    if (lightFire) lightFire.intensity = 1.15; if (lightChandelier) lightChandelier.intensity = 0.65;
-    lampPointLights.forEach(l => l.intensity = 0.45);
+    lightHemi.intensity = 0.86; lightSun.intensity = 1.36; lightRim.intensity = 0.28;
+    if (lightWindowFill) lightWindowFill.intensity = 0.55;
+    if (lightBounceFloor) lightBounceFloor.intensity = 0.26;
+    if (lightFire) lightFire.intensity = 1.05; if (lightChandelier) lightChandelier.intensity = 0.60;
+    lampPointLights.forEach(l => l.intensity = 0.42);
   }
   windowBackdrops.forEach(m => { if (m.material) m.material.color.setHex(state.eveningMode ? 0x38465e : 0xffffff); });
   document.getElementById('btn-light').textContent = state.eveningMode ? '🌙 Evening' : '☀ Daylight';
