@@ -488,6 +488,15 @@
     @media(max-width:1023px){.topbar{justify-content:space-between;overflow:visible}.topbar .brand{flex:0 1 auto;min-width:0;overflow:hidden}.topbar .brand-title{overflow:hidden;text-overflow:ellipsis;max-width:110px}.toolbar-mid{flex:0 0 auto;gap:4px;margin-left:auto}.toolbar-mid>*{flex-shrink:0}.mobile-overflow-menu{top:54px;max-height:75dvh;overflow-y:auto}}
     @media(max-width:480px){.topbar .brand-icon{display:none}.topbar .brand-title{font-size:11px;max-width:75px}.toolbar-mid .seg-btn{padding:7px}}
     @media(max-width:360px){.topbar .brand{display:none}}
+    /* Keep the mobile sheet title above the scrollable swatches. */
+    @media (max-width:1023px) {
+      #sidebar.sheet-open { overflow: hidden; max-height: min(78dvh, 780px); }
+      #sidebar .sheet-header { position: relative; z-index: 2; background: var(--bg-panel); min-height: 48px; }
+      #sidebar .sidebar-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 12px; padding-top: 16px; padding-bottom: 28px; }
+      #sidebar .sheet-handle { flex-shrink: 0; }
+    }
+    .product-catalog-link { display:block; font-size:11px; text-align:center; color:#7dd3fc; padding:6px 3px; border:1px solid #334155; border-radius:7px; text-decoration:none; margin:3px 0 7px; }
+    .product-catalog-link:hover, .product-catalog-link:focus-visible { background:#17324a; color:#fff; }
   </style>
 </head>
 <body>
@@ -588,10 +597,10 @@
         <div>
           <div class="section-title" style="color:var(--accent);">Primary Showroom Picks (La-Z-Boy)</div>
           <div class="catalog-grid">
-            <button class="cat-item primary-pick" onclick="addCatalogItem('kennedy-sofa')"><span class="cat-name">Kennedy Sofa</span><span class="cat-dim">77"×38"×39"</span></button>
-            <button class="cat-item primary-pick" onclick="addCatalogItem('maddox-recliner')"><span class="cat-name">Maddox Pwr Recliner</span><span class="cat-dim">36.5"×40.5" · 72" ext</span></button>
-            <button class="cat-item primary-pick" onclick="addCatalogItem('pinnacle-recliner')"><span class="cat-name">Pinnacle Glider</span><span class="cat-dim">33"×38.5" · 66" ext</span></button>
-            <button class="cat-item primary-pick" onclick="addCatalogItem('wynne-recliner')"><span class="cat-name">Wynne Swivel Glider</span><span class="cat-dim">31.5"×37.5" · 68" ext</span></button>
+            <button class="cat-item primary-pick" onclick="addCatalogItem('kennedy-sofa')"><span class="cat-name">Kennedy Sofa</span><span class="cat-dim">77"×38"×39"</span></button><a class="product-catalog-link" href="https://www.la-z-boy.com/p/sofas-sectionals/stationary-sofas-sectionals/stationary-sofas/kennedy-sofa/R-610593" data-product-type="kennedy-sofa" target="_blank" rel="noopener noreferrer" aria-label="View kennedy-sofa on La-Z-Boy">↗ Product</a>
+            <button class="cat-item primary-pick" onclick="addCatalogItem('maddox-recliner')"><span class="cat-name">Maddox Pwr Recliner</span><span class="cat-dim">36.5"×40.5" · 72" ext</span></button><a class="product-catalog-link" href="https://www.la-z-boy.com/p/living-room/recliners/rocking-recliners/maddox-power-rocking-recliner-w-headrest-lumbar/R-10X759" data-product-type="maddox-recliner" target="_blank" rel="noopener noreferrer" aria-label="View maddox-recliner on La-Z-Boy">↗ Product</a>
+            <button class="cat-item primary-pick" onclick="addCatalogItem('pinnacle-recliner')"><span class="cat-name">Pinnacle Glider</span><span class="cat-dim">33"×38.5" · 66" ext</span></button><a class="product-catalog-link" href="https://www.la-z-boy.com/p/living-room/recliners/gliding-recliners/pinnacle-swivel-gliding-recliner/R-017512" data-product-type="pinnacle-recliner" target="_blank" rel="noopener noreferrer" aria-label="View pinnacle-recliner on La-Z-Boy">↗ Product</a>
+            <button class="cat-item primary-pick" onclick="addCatalogItem('wynne-recliner')"><span class="cat-name">Wynne Swivel Glider</span><span class="cat-dim">31.5"×37.5" · 68" ext</span></button><a class="product-catalog-link" href="https://www.la-z-boy.com/p/living-room/recliners/gliding-recliners/wynne-swivel-gliding-recliner/R-017700" data-product-type="wynne-recliner" target="_blank" rel="noopener noreferrer" aria-label="View wynne-recliner on La-Z-Boy">↗ Product</a>
           </div>
         </div>
 
@@ -606,7 +615,7 @@
             <button class="cat-item" onclick="addCatalogItem('loveseat')"><span class="cat-name">Loveseat</span><span class="cat-dim">64"×38"</span></button>
             <button class="cat-item" onclick="addCatalogItem('swivel')"><span class="cat-name">Swivel Chair</span><span class="cat-dim">32"×36"</span></button>
             <button class="cat-item" onclick="addCatalogItem('ottoman')"><span class="cat-name">Storage Ottoman</span><span class="cat-dim">40"×28"</span></button>
-            <button class="cat-item" onclick="addCatalogItem('kennedy-ottoman')"><span class="cat-name">Kennedy Ottoman</span><span class="cat-dim">La-Z-Boy 240593</span></button>
+            <button class="cat-item" onclick="addCatalogItem('kennedy-ottoman')"><span class="cat-name">Kennedy Ottoman</span><span class="cat-dim">La-Z-Boy 240593</span></button><a class="product-catalog-link" href="https://www.la-z-boy.com/p/living-room/ottomans/kennedy-ottoman/R-240593?coverId=D212931" data-product-type="kennedy-ottoman" target="_blank" rel="noopener noreferrer" aria-label="View kennedy-ottoman on La-Z-Boy">↗ Product</a>
           </div>
         </div>
 
@@ -1090,12 +1099,22 @@ function getSwatchGradeLabel(sku) {
   return 'Showroom Swatch';
 }
 function getLaZBoyFrameUrlForSwatch(sw, item) {
-  const type = item ? item.type : 'kennedy-sofa';
-  const base = LZB_FRAME_URLS[type]
-    || (RECLINER_TYPES.has(type) ? LZB_FRAME_URLS['maddox-recliner'] : LZB_FRAME_URLS['kennedy-sofa']);
-  const isOfficialSku = sw && /^[A-Z]{1,2}\d{6}$/.test(sw.sku);
-  return isOfficialSku ? `${base}?coverId=${encodeURIComponent(sw.sku)}` : LZB_FREE_SWATCHES_URL;
+  const base = item && LZB_FRAME_URLS[item.type];
+  if (!base) return LZB_FREE_SWATCHES_URL;
+  const sku = sw && /^[A-Z]{1,2}\d{6}$/.test(sw.sku) ? sw.sku : (item && item.fabricCode);
+  if (!sku || !/^[A-Z]{1,2}\d{6}$/.test(sku)) return base;
+  const cleanBase = base.replace(/([?&])coverId=[^&]*&?/, '$1').replace(/[?&]$/, '');
+  return cleanBase + (cleanBase.includes('?') ? '&' : '?') + 'coverId=' + encodeURIComponent(sku);
 }
+function furnitureProductUrl(item) {
+  const base = item && LZB_FRAME_URLS[item.type];
+  if (!base) return null;
+  const sku = item.fabricCode;
+  if (!sku || !/^[A-Z]{1,2}\d{6}$/.test(sku)) return base;
+  return base.replace(/([?&])coverId=[^&]*&?/, '$1').replace(/[?&]$/, '') +
+    (base.replace(/([?&])coverId=[^&]*&?/, '$1').replace(/[?&]$/, '').includes('?') ? '&' : '?') + 'coverId=' + encodeURIComponent(sku);
+}
+
 function renderProceduralSwatchCanvas(sw, size = 512) {
   const cv = document.createElement('canvas');
   cv.width = size; cv.height = size;
@@ -4073,7 +4092,9 @@ function renderInspector() {
                        : '';
   const typeOptions = Object.keys(CATALOG).map(k => `<option value="${k}" ${item.type === k ? 'selected' : ''}>${CATALOG[k].label}</option>`).join('');
 
+  const productUrl = furnitureProductUrl(item);
   ctrlEl.innerHTML = `
+    ${productUrl ? `<div class="card-box"><a class="btn btn-primary btn-sm" style="width:100%;justify-content:center;" href="${productUrl}" target="_blank" rel="noopener noreferrer">↗ View ${item.label} on La-Z-Boy</a></div>` : ''}
     <div class="card-box">
       <div><label class="field-label">Label</label><input type="text" class="field-input" value="${item.label.replace(/"/g, '&quot;')}" onchange="updateSelectedProp('label', this.value)" /></div>
       <div><label class="field-label">Swap Furniture Type (In-Place)</label><select class="field-input" onchange="swapFurnitureType(this.value)">${typeOptions}</select></div>
@@ -4271,7 +4292,11 @@ function openMobileSheet(tab) {
     const nb = document.getElementById('mnav-' + t); if (nb) nb.classList.toggle('active', t === tab);
   });
   if (tab === 'roomstyle') renderRoomStylePanel();
+  // Always start at the first color/selection when opening a mobile sheet.
+  const sheetScroll = document.querySelector('#sidebar .sidebar-body');
+  if (sheetScroll) sheetScroll.scrollTop = 0;
   document.getElementById('sidebar').classList.add('sheet-open'); document.getElementById('sheet-backdrop').classList.add('show');
+  requestAnimationFrame(() => { if (sheetScroll) sheetScroll.scrollTop = 0; });
 }
 function closeMobileSheet() {
   document.getElementById('sidebar').classList.remove('sheet-open'); document.getElementById('sheet-backdrop').classList.remove('show');
