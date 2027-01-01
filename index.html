@@ -485,6 +485,36 @@
       .panes { flex-direction: column; }
       .pane-2d { border-right: none; border-bottom: 1px solid var(--border); }
     }
+
+    /* Responsive toolbar: never allow the view switcher to collide with actions. */
+    .topbar { min-width: 0; }
+    .toolbar-mid { min-width: 0; flex: 0 1 auto; }
+    .toolbar-mid > * { flex-shrink: 0; }
+    @media (max-width: 1400px) and (min-width: 1024px) {
+      .brand-sub { display: none; }
+      .toolbar-mid { gap: 4px; }
+      .toolbar-mid .btn { padding-left: 7px; padding-right: 7px; }
+    }
+    @media (max-width: 1023px) {
+      .topbar { display: flex; justify-content: space-between; overflow: visible; }
+      .topbar .brand { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+      .topbar .brand-title { overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+      .toolbar-mid { flex: 0 0 auto; gap: 5px; margin-left: auto; }
+      .toolbar-mid .segmented { flex-shrink: 0; }
+      .toolbar-mid .seg-btn { font-size: 12px; padding: 7px 9px; }
+      .mobile-overflow-menu { top: 54px; right: 8px; max-height: min(75dvh, 620px); overflow-y: auto; }
+    }
+    @media (max-width: 480px) {
+      .topbar .brand-icon, .topbar .brand-sub { display: none; }
+      .topbar .brand-title { font-size: 11px; max-width: 80px; }
+      .toolbar-mid .seg-btn { padding: 7px 7px; }
+      .topbar { gap: 3px; padding: 0 6px; }
+    }
+    @media (max-width: 360px) {
+      .topbar .brand { display: none; }
+      .toolbar-mid { width: 100%; justify-content: space-between; }
+    }
+
   </style>
 </head>
 <body>
@@ -523,11 +553,10 @@
         <option value="empty">Empty Room (Blank Canvas)</option>
       </select>
 
-<button class="btn btn-sm" onclick="exportShareLayout()" title="Download a portable layout file">⬇ Export Layout</button>
-      <button class="btn btn-sm" onclick="document.getElementById('layout-import-file').click()" title="Open a layout shared with you">⬆ Import Layout</button>
-      <button class="btn btn-sm" onclick="shareLayout()" title="Share a layout file">↗ Share</button>
+<button class="btn btn-sm desktop-only" onclick="exportShareLayout()" title="Download a portable layout file">⬇ Export Layout</button>
+      <button class="btn btn-sm desktop-only" onclick="document.getElementById('layout-import-file').click()" title="Open a layout shared with you">⬆ Import Layout</button>
       <input type="file" id="layout-import-file" accept=".json,application/json" style="display:none" onchange="importShareLayout(event)">
-      <button class="btn btn-sm" onclick="undo()" title="Undo (Ctrl+Z)">↶</button>
+      <button class="btn btn-sm desktop-only" onclick="undo()" title="Undo (Ctrl+Z)">↶</button>
       <button class="btn btn-sm desktop-only" onclick="redo()" title="Redo (Ctrl+Y)">↷</button>
       <button id="btn-tape" class="btn btn-sm desktop-only" onclick="toggleTapeMode()" title="2D Tape Measure">📏 Tape</button>
       <button class="btn btn-sm desktop-only" onclick="openRoomStylePanel()" title="Fireplace Wall Paint &amp; Curtains">🎨 Paint &amp; Curtains</button>
@@ -540,6 +569,9 @@
 
   <!-- MOBILE OVERFLOW MENU -->
   <div id="mobile-overflow" class="mobile-overflow-menu hidden">
+    <button class="btn btn-primary" onclick="exportShareLayout(); toggleMobileOverflow(false);">⬇ Export Layout</button>
+    <button class="btn" onclick="document.getElementById('layout-import-file').click(); toggleMobileOverflow(false);">⬆ Import Layout</button>
+    <button class="btn" onclick="undo(); toggleMobileOverflow(false);">↶ Undo</button>
     <button class="btn btn-primary" onclick="openMobileSheet('roomstyle'); toggleMobileOverflow(false);">🎨 Fireplace Wall &amp; Curtains</button>
     <button class="btn" onclick="openModal('calibrate'); toggleMobileOverflow(false);">📐 Calibrate Room Dimensions</button>
     <button class="btn" onclick="toggleTapeMode(); toggleMobileOverflow(false);">📏 Tape Measure (2D)</button>
