@@ -3334,7 +3334,7 @@ function buildFurnitureMesh3D(item) {
     [-1, 1].forEach(side => {
       const ax = side * (w / 2 - armW / 2);
       addRoundedMesh(g, armW - 0.8, armH - 6.5, d - 4.5, ax, 2.5 + (armH - 6.5) / 2, -0.3, baseMat, 2.4, 1.1);
-      const roll = new THREE.Mesh(new THREE.CylinderGeometry(armW * 0.56, armW * 0.54, d - 4.2, 16), [armSideMat, cushionMat, cushionMat]);
+      const roll = new THREE.Mesh(new THREE.CylinderGeometry(armW * 0.56, armW * 0.54, d - 4.2, 16), [armSideMat, armSideMat, armSideMat]);
       roll.rotation.x = Math.PI / 2; roll.position.set(ax + side * 0.35, armH - 2.4, 0.2); roll.castShadow = true; g.add(roll);
     });
     // Right-side sculpted wood handle
@@ -3582,7 +3582,7 @@ function buildFurnitureMesh3D(item) {
     if (isPlush) {
       [-w / 2 + armW / 2, w / 2 - armW / 2].forEach(ax => {
         addRoundedMesh(g, armW - 0.5, 13.5, d - 4, ax, 14.0, 0.5, baseMat, 2.2, 1.0);
-        const roll = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, d - 4.5, 16), [armSideMat, cushionMat, cushionMat]);
+        const roll = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, d - 4.5, 16), [armSideMat, armSideMat, armSideMat]);
         roll.rotation.x = Math.PI / 2; roll.position.set(ax, 22.0, 0.5); roll.castShadow = true; g.add(roll);
       });
     } else {
