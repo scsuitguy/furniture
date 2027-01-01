@@ -101,11 +101,16 @@
       min-height: 0; transition: width 0.2s; z-index: 20;
     }
     .sidebar.collapsed { width: 0; overflow: hidden; border-right: none; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--border); flex-shrink: 0; }
     .tab-btn {
-      padding: 10px 8px; background: transparent; border: none; border-bottom: 2px solid transparent;
-      color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer;
+      padding: 10px 5px; background: transparent; border: none; border-bottom: 2px solid transparent;
+      color: var(--text-muted); font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
+    .style-toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11px; color: var(--text-muted); padding: 4px 2px; cursor: pointer;
+    }
+    .style-toggle-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
     .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(56,189,248,0.05); }
     .sidebar-body {
       flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 11px;
@@ -437,6 +442,7 @@
       <button class="btn btn-sm" onclick="undo()" title="Undo (Ctrl+Z)">↶</button>
       <button class="btn btn-sm desktop-only" onclick="redo()" title="Redo (Ctrl+Y)">↷</button>
       <button id="btn-tape" class="btn btn-sm desktop-only" onclick="toggleTapeMode()" title="2D Tape Measure">📏 Tape</button>
+      <button class="btn btn-sm desktop-only" onclick="openRoomStylePanel()" title="Fireplace Wall Paint &amp; Curtains">🎨 Paint &amp; Curtains</button>
       <button class="btn btn-sm desktop-only" onclick="openModal('calibrate')">⚙ Room Dims</button>
       <button class="btn btn-sm desktop-only" onclick="openModal('saveload')">💾 Save/Load</button>
       <button class="btn btn-primary btn-sm desktop-only" onclick="export2DPNG()">⬇ 2D PNG</button>
@@ -446,6 +452,8 @@
 
   <!-- MOBILE OVERFLOW MENU -->
   <div id="mobile-overflow" class="mobile-overflow-menu hidden">
+    <button class="btn btn-primary" onclick="openMobileSheet('roomstyle'); toggleMobileOverflow(false);">🎨 Fireplace Wall &amp; Curtains</button>
+    <button class="btn" onclick="openModal('calibrate'); toggleMobileOverflow(false);">📐 Calibrate Room Dimensions</button>
     <button class="btn" onclick="toggleTapeMode(); toggleMobileOverflow(false);">📏 Tape Measure (2D)</button>
     <button class="btn" onclick="toggle2DTheme(); toggleMobileOverflow(false);">🗺 Toggle 2D Blueprint/Light</button>
     <button class="btn" onclick="toggleLightingMode(); toggleMobileOverflow(false);">☀ Daylight / Evening 3D</button>
@@ -477,8 +485,9 @@
         <button class="btn btn-sm" onclick="closeMobileSheet()">✕ Done</button>
       </div>
       <div class="tabs desktop-only">
-        <button id="tab-add" class="tab-btn active" onclick="setSidebarTab('add')">Add Furniture</button>
-        <button id="tab-sel" class="tab-btn" onclick="setSidebarTab('selected')">Selected Item</button>
+        <button id="tab-add" class="tab-btn active" onclick="setSidebarTab('add')">Add</button>
+        <button id="tab-sel" class="tab-btn" onclick="setSidebarTab('selected')">Selected</button>
+        <button id="tab-style" class="tab-btn" onclick="setSidebarTab('roomstyle')">Walls &amp; Curtains</button>
       </div>
 
       <!-- TAB 1: ADD FURNITURE -->
@@ -589,6 +598,9 @@
         </div>
         <button class="btn btn-primary btn-full" onclick="closeMobileSheet(); openModal('saveload');">💾 Open Save / Load Manager</button>
       </div>
+
+      <!-- TAB 4: WALLS & CURTAINS (POPULAR PAINT COLORS & DRAPERY) -->
+      <div id="panel-roomstyle" class="sidebar-body hidden"></div>
     </aside>
 
     <!-- MAIN 2D / 3D PANES -->
@@ -683,8 +695,8 @@
     <button id="mnav-presets" class="mnav-btn" onclick="openMobileSheet('presets')">
       <span class="mnav-ico">✨</span><span>Presets</span>
     </button>
-    <button id="mnav-room" class="mnav-btn" onclick="closeMobileSheet(); openModal('calibrate');">
-      <span class="mnav-ico">📐</span><span>Room</span>
+    <button id="mnav-roomstyle" class="mnav-btn" onclick="openMobileSheet('roomstyle')">
+      <span class="mnav-ico">🎨</span><span>Walls</span>
     </button>
     <button id="mnav-tools" class="mnav-btn" onclick="toggleMobileOverflow()">
       <span class="mnav-ico">⚙</span><span>Tools</span>
@@ -753,6 +765,54 @@
 const DEFAULT_ROOM = {
   w: 214.5, d: 162.0, fp: 54.0, pen: 64.0, walk: 48.0, entryW: 74.0, entryD: 82.0
 };
+
+const DEFAULT_ROOM_STYLE = {
+  fireplaceWall: '#b39678',
+  fireplaceWallName: 'Warm Light Brown (Default)',
+  curtainColor: '#4a2e1f',
+  curtainName: 'Chocolate Brown (Default)',
+  syncEntryWalls: false
+};
+
+const POPULAR_PAINT_COLORS = [
+  // Popular Light Browns & Warm Neutrals (2026–2027)
+  { group: 'neutral', name: 'Warm Light Brown',   code: 'Default',         color: '#b39678' },
+  { group: 'neutral', name: 'Universal Khaki',    code: 'SW 6150 · 2026',  color: '#b8a992' },
+  { group: 'neutral', name: 'Accessible Beige',   code: 'SW 7036',         color: '#d1c7b8' },
+  { group: 'neutral', name: 'Kilim Beige',        code: 'SW 6106',         color: '#d7c5ae' },
+  { group: 'neutral', name: 'Balanced Beige',     code: 'SW 7037',         color: '#c0b2a2' },
+  { group: 'neutral', name: 'Natural Linen',      code: 'SW 9109',         color: '#dfd3c3' },
+  { group: 'neutral', name: 'Agreeable Gray',     code: 'SW 7029',         color: '#d1cbc1' },
+  { group: 'neutral', name: 'Revere Pewter',      code: 'BM HC-172',       color: '#ccc7ba' },
+  { group: 'neutral', name: 'Shoji White',        code: 'SW 7042',         color: '#e6dfd3' },
+  { group: 'neutral', name: 'Alabaster',          code: 'SW 7008',         color: '#edeae0' },
+  // 2026–2027 Trending Accents & Colors of the Year
+  { group: 'accent',  name: 'Urbane Bronze',      code: 'SW 7048',         color: '#54504a' },
+  { group: 'accent',  name: 'Silhouette',         code: 'BM AF-655 · 2026',color: '#4a4340' },
+  { group: 'accent',  name: 'French Press',       code: 'DE BN07 · 2027',  color: '#4b3b35' },
+  { group: 'accent',  name: 'Evergreen Fog',      code: 'SW 9130',         color: '#95978a' },
+  { group: 'accent',  name: 'Webster Green',      code: 'BM HC-130 · 2027',color: '#64806c' },
+  { group: 'accent',  name: 'Grounded',           code: 'Behr T27-01 · 27',color: '#5e5c48' },
+  { group: 'accent',  name: 'Celery',             code: 'SW 6421 · 2027',  color: '#e0ddbd' },
+  { group: 'accent',  name: 'Sea Salt',           code: 'SW 6204',         color: '#cdd2ca' },
+  { group: 'accent',  name: 'Hale Navy',          code: 'BM HC-154',       color: '#444e59' },
+  { group: 'accent',  name: 'Cottage Door',       code: 'Valspar · 2027',  color: '#697d8f' },
+  { group: 'accent',  name: 'Iron Ore',           code: 'SW 7069',         color: '#434341' },
+  { group: 'accent',  name: 'Original Mocha',     code: 'Prior Accent',    color: '#7b634e' }
+];
+
+const CURTAIN_COLORS = [
+  { name: 'Chocolate Brown', code: 'Default',  color: '#4a2e1f' },
+  { name: 'Espresso Bean',   code: 'Dark',     color: '#312018' },
+  { name: 'Warm Cocoa',      code: 'Mid Brown',color: '#6b4a37' },
+  { name: 'Oatmeal Linen',   code: 'Light',    color: '#d6ccbe' },
+  { name: 'Warm Ivory',      code: 'Bright',   color: '#efeae1' },
+  { name: 'Mushroom Taupe',  code: 'Neutral',  color: '#8c7e71' },
+  { name: 'Charcoal Velvet', code: 'Dark',     color: '#363a40' },
+  { name: 'Sage Olive',      code: 'Earthy',   color: '#63705e' },
+  { name: 'Deep Navy',       code: 'Classic',  color: '#2b3d54' },
+  { name: 'Original Teal',   code: 'Prior',    color: '#2f6482' }
+];
 
 const COLOR_GRADES = [
   { id: 'warm-arch', label: 'Warm Arch',    exposure: 1.08, contrast: 1.08, saturation: 1.08, warmth: 0.06, tint: 0.01, vignette: 0.20, lift: [0.008, 0.004, -0.004], gain: [1.04, 1.01, 0.96] },
@@ -910,6 +970,7 @@ const SAVED_KEY   = 'upstairs_planner_saved_v5';
 
 let state = {
   room: { ...DEFAULT_ROOM },
+  roomStyle: { ...DEFAULT_ROOM_STYLE },
   furniture: [],
   selectedId: null,
   viewMode: window.innerWidth < 1024 ? '3d' : 'split',
@@ -926,24 +987,24 @@ let state = {
 };
 
 let undoStack = [], redoStack = [];
-function pushUndo() { undoStack.push(JSON.stringify({ room: state.room, furniture: state.furniture })); if (undoStack.length > 40) undoStack.shift(); redoStack = []; }
+function pushUndo() { undoStack.push(JSON.stringify({ room: state.room, roomStyle: state.roomStyle, furniture: state.furniture })); if (undoStack.length > 40) undoStack.shift(); redoStack = []; }
 function undo() {
   if (!undoStack.length) return toast('Nothing to undo');
-  redoStack.push(JSON.stringify({ room: state.room, furniture: state.furniture }));
+  redoStack.push(JSON.stringify({ room: state.room, roomStyle: state.roomStyle, furniture: state.furniture }));
   const prev = JSON.parse(undoStack.pop());
-  state.room = prev.room; state.furniture = prev.furniture;
+  state.room = prev.room; state.roomStyle = { ...DEFAULT_ROOM_STYLE, ...(prev.roomStyle || {}) }; state.furniture = prev.furniture;
   if (!getSelected()) state.selectedId = null;
   saveLocal(); rebuildAll(); toast('Undone');
 }
 function redo() {
   if (!redoStack.length) return toast('Nothing to redo');
-  undoStack.push(JSON.stringify({ room: state.room, furniture: state.furniture }));
+  undoStack.push(JSON.stringify({ room: state.room, roomStyle: state.roomStyle, furniture: state.furniture }));
   const next = JSON.parse(redoStack.pop());
-  state.room = next.room; state.furniture = next.furniture;
+  state.room = next.room; state.roomStyle = { ...DEFAULT_ROOM_STYLE, ...(next.roomStyle || {}) }; state.furniture = next.furniture;
   if (!getSelected()) state.selectedId = null;
   saveLocal(); rebuildAll(); toast('Redone');
 }
-function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ room: state.room, furniture: state.furniture })); } catch (_) {} }
+function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ room: state.room, roomStyle: state.roomStyle, furniture: state.furniture })); } catch (_) {} }
 function loadLocal() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -951,6 +1012,7 @@ function loadLocal() {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.room && Array.isArray(parsed.furniture)) {
         state.room = { ...DEFAULT_ROOM, ...parsed.room };
+        state.roomStyle = { ...DEFAULT_ROOM_STYLE, ...(parsed.roomStyle || {}) };
         state.furniture = parsed.furniture.map(f => ({
           ...f,
           mat: f.mat === 'fabric' ? 'soft-fabric' : (f.mat || 'soft-fabric'),
@@ -1185,7 +1247,7 @@ function render2D() {
   ctx.fillStyle = light ? '#d8ccb8' : '#142235'; ctx.fillRect(R.w, R.d, 44, 42);
 
   ctx.beginPath(); ctx.moveTo(R.w - R.fp, 0); ctx.lineTo(R.w, 0); ctx.lineTo(R.w, R.fp); ctx.closePath();
-  ctx.fillStyle = light ? '#a87c4f' : '#78350f'; ctx.fill(); ctx.strokeStyle = light ? '#451a03' : '#fbbf24'; ctx.lineWidth = 2 / view2D.scale; ctx.stroke();
+  ctx.fillStyle = state.roomStyle.fireplaceWall || '#b39678'; ctx.fill(); ctx.strokeStyle = light ? '#451a03' : '#fbbf24'; ctx.lineWidth = 2 / view2D.scale; ctx.stroke();
   const hs = 6 * Math.SQRT2;
   ctx.beginPath(); ctx.moveTo(R.w - R.fp - hs, 0); ctx.lineTo(R.w - R.fp, 0); ctx.lineTo(R.w, R.fp); ctx.lineTo(R.w, R.fp + hs); ctx.closePath();
   ctx.fillStyle = light ? '#c79b6b' : '#b45309'; ctx.fill();
@@ -1275,6 +1337,9 @@ function render2D() {
   // Windows, Doors & TV
   ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4.5 / view2D.scale;
   ctx.beginPath(); ctx.moveTo(54, 0); ctx.lineTo(138, 0); ctx.stroke();
+  // Curtain panel indicators flanking the North picture window
+  ctx.fillStyle = state.roomStyle.curtainColor || '#4a2e1f';
+  ctx.fillRect(42, 1.5, 11, 5); ctx.fillRect(139, 1.5, 11, 5);
   ctx.beginPath(); ctx.moveTo(-92, 0); ctx.lineTo(-20, 0); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(westExt, 24); ctx.lineTo(westExt, 74); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(westExt, 128); ctx.lineTo(westExt, 164); ctx.stroke();
@@ -1411,6 +1476,7 @@ let lightHemi, lightSun, lightRim, lightFire, lightChandelier, lampPointLights =
 let flameMeshes = [], emberInst = null;
 let furnMeshes = new Map();
 let pbrTex = {};
+let sceneMats = { fpWall: null, accent: null, drape: null };
 let photoTex = { ready: false };
 let windowBackdrops = [];
 
@@ -1929,7 +1995,8 @@ function build3DRoom() {
   windowBackdrops = [];
 
   const matWall = new THREE.MeshStandardMaterial({ color: 0xcbc1b2, bumpMap: pbrTex.wallBump, bumpScale: 0.28, roughness: 0.88 });
-  const matAccent = new THREE.MeshStandardMaterial({ color: 0x7b634e, bumpMap: pbrTex.wallBump, bumpScale: 0.30, roughness: 0.86 });
+  const matFpWall = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.roomStyle.fireplaceWall || '#b39678'), bumpMap: pbrTex.wallBump, bumpScale: 0.30, roughness: 0.86 });
+  const matAccent = new THREE.MeshStandardMaterial({ color: new THREE.Color(state.roomStyle.syncEntryWalls ? (state.roomStyle.fireplaceWall || '#b39678') : '#7b634e'), bumpMap: pbrTex.wallBump, bumpScale: 0.30, roughness: 0.86 });
   const matCutCap = new THREE.MeshStandardMaterial({ color: 0x333c4a, roughness: 0.72 });
   // One-sided downward-facing ceiling material: NEVER blocks view from above!
   const matCeiling = new THREE.MeshStandardMaterial({ color: 0xf4f1ec, bumpMap: pbrTex.wallBump, bumpScale: 0.20, roughness: 0.92, side: THREE.FrontSide });
@@ -1943,9 +2010,20 @@ function build3DRoom() {
   const matBrushedMetal = new THREE.MeshStandardMaterial({ color: 0xbac2cc, roughness: 0.28, metalness: 0.85 });
   const matGlass = new THREE.MeshPhysicalMaterial({ color: 0xcce8ff, roughness: 0.06, metalness: 0.05, transparent: true, opacity: ph ? 0.22 : 0.34, reflectivity: 0.9 });
   const matWhite = new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.55 });
-  const matDrape = ph && photoTex.drape
-    ? new THREE.MeshStandardMaterial({ color: 0xffffff, map: photoTex.drape.map, bumpMap: photoTex.drape.bump, bumpScale: 0.42, roughness: 0.90 })
-    : new THREE.MeshStandardMaterial({ color: 0x2f6482, bumpMap: pbrTex.softFabricBump, bumpScale: 0.35, roughness: 0.90 });
+  const drapeCol = new THREE.Color(state.roomStyle.curtainColor || '#4a2e1f');
+  const matDrape = new THREE.MeshPhysicalMaterial({
+    color: drapeCol,
+    map: pbrTex.softFabricMap,
+    bumpMap: (ph && photoTex.drape) ? photoTex.drape.bump : pbrTex.softFabricBump,
+    bumpScale: 0.46,
+    roughness: 0.88,
+    metalness: 0.0,
+    sheen: 0.65,
+    sheenRoughness: 0.58,
+    sheenColor: drapeCol.clone().offsetHSL(0, -0.05, 0.22),
+    envMapIntensity: 0.45
+  });
+  sceneMats = { fpWall: matFpWall, accent: matAccent, drape: matDrape };
 
   // 1. Living Room Carpet Floor (upward normal +Y)
   const carpetShape = new THREE.Shape();
@@ -2041,7 +2119,7 @@ function build3DRoom() {
   // 4. NE 45° CORNER FIREPLACE
   const fpGroup = new THREE.Group(), diagLen = R.fp * Math.SQRT2;
   fpGroup.position.set(R.w - R.fp / 2, 0, R.fp / 2); fpGroup.rotation.y = -Math.PI / 4;
-  addBox3D(fpGroup, diagLen + 2, H + 12, 6, 0, (H + 12) / 2, -3, matAccent);
+  addBox3D(fpGroup, diagLen + 2, H + 12, 6, 0, (H + 12) / 2, -3, matFpWall);
   addRoundedMesh(fpGroup, diagLen + 2, 4.5, 13, 0, 2.25, 4.5, matOak, 1.5, 0.6);
   addBox3D(fpGroup, 48, 38, 2.2, 0, 23, 1.2, matGranite);
   addBox3D(fpGroup, 36, 26, 2.5, 0, 20, 2.0, new THREE.MeshStandardMaterial({ color: 0x0a0909, roughness: 0.7 }));
@@ -3383,9 +3461,20 @@ function toggleSidebar() { document.getElementById('sidebar').classList.toggle('
 function setSidebarTab(t) {
   document.getElementById('tab-add').classList.toggle('active', t === 'add');
   document.getElementById('tab-sel').classList.toggle('active', t === 'selected');
+  const tStyle = document.getElementById('tab-style');
+  if (tStyle) tStyle.classList.toggle('active', t === 'roomstyle');
   document.getElementById('panel-add').classList.toggle('hidden', t !== 'add');
   document.getElementById('panel-selected').classList.toggle('hidden', t !== 'selected');
   document.getElementById('panel-presets').classList.add('hidden');
+  const pStyle = document.getElementById('panel-roomstyle');
+  if (pStyle) pStyle.classList.toggle('hidden', t !== 'roomstyle');
+  if (t === 'roomstyle') renderRoomStylePanel();
+}
+function openRoomStylePanel() {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth < 1024) { openMobileSheet('roomstyle'); return; }
+  if (sb.classList.contains('collapsed')) toggleSidebar();
+  setSidebarTab('roomstyle');
 }
 function updateMobileSelectionUI() {
   const item = getSelected();
@@ -3408,17 +3497,121 @@ function updateMobileSelectionUI() {
 }
 function openMobileSheet(tab) {
   toggleMobileOverflow(false);
-  const titleMap = { add: 'Add Furniture', selected: 'Style, Texture & Clearances', presets: 'Layout Presets' };
+  const titleMap = { add: 'Add Furniture', selected: 'Style, Texture & Clearances', presets: 'Layout Presets', roomstyle: 'Fireplace Wall & Curtains' };
   document.getElementById('sheet-title').textContent = titleMap[tab] || 'Planner';
-  ['add', 'selected', 'presets'].forEach(t => {
-    document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+  ['add', 'selected', 'presets', 'roomstyle'].forEach(t => {
+    const pan = document.getElementById('panel-' + t);
+    if (pan) pan.classList.toggle('hidden', t !== tab);
     const nb = document.getElementById('mnav-' + t); if (nb) nb.classList.toggle('active', t === tab);
   });
+  if (tab === 'roomstyle') renderRoomStylePanel();
   document.getElementById('sidebar').classList.add('sheet-open'); document.getElementById('sheet-backdrop').classList.add('show');
 }
 function closeMobileSheet() {
   document.getElementById('sidebar').classList.remove('sheet-open'); document.getElementById('sheet-backdrop').classList.remove('show');
-  ['add', 'selected', 'presets'].forEach(t => { const nb = document.getElementById('mnav-' + t); if (nb) nb.classList.remove('active'); });
+  ['add', 'selected', 'presets', 'roomstyle'].forEach(t => { const nb = document.getElementById('mnav-' + t); if (nb) nb.classList.remove('active'); });
+}
+
+function applyRoomStyleLive() {
+  if (sceneMats.fpWall) sceneMats.fpWall.color.set(state.roomStyle.fireplaceWall || '#b39678');
+  if (sceneMats.accent) sceneMats.accent.color.set(state.roomStyle.syncEntryWalls ? (state.roomStyle.fireplaceWall || '#b39678') : '#7b634e');
+  if (sceneMats.drape) {
+    const dc = new THREE.Color(state.roomStyle.curtainColor || '#4a2e1f');
+    sceneMats.drape.color.copy(dc);
+    if (sceneMats.drape.sheenColor) sceneMats.drape.sheenColor.copy(dc).offsetHSL(0, -0.05, 0.22);
+  }
+  render2D();
+}
+function previewFireplaceWallColor(hex) {
+  state.roomStyle.fireplaceWall = hex;
+  state.roomStyle.fireplaceWallName = `Custom (${hex.toUpperCase()})`;
+  applyRoomStyleLive();
+  const lbl = document.getElementById('fp-hex-lbl'); if (lbl) lbl.textContent = hex.toUpperCase();
+}
+function previewCurtainColor(hex) {
+  state.roomStyle.curtainColor = hex;
+  state.roomStyle.curtainName = `Custom (${hex.toUpperCase()})`;
+  applyRoomStyleLive();
+  const lbl = document.getElementById('curt-hex-lbl'); if (lbl) lbl.textContent = hex.toUpperCase();
+}
+function setFireplaceWallColor(hex, label) {
+  pushUndo();
+  state.roomStyle.fireplaceWall = hex;
+  state.roomStyle.fireplaceWallName = label || `Custom (${hex.toUpperCase()})`;
+  saveLocal(); applyRoomStyleLive(); renderRoomStylePanel();
+  toast(`Fireplace Wall: ${state.roomStyle.fireplaceWallName}`);
+}
+function setCurtainColor(hex, label) {
+  pushUndo();
+  state.roomStyle.curtainColor = hex;
+  state.roomStyle.curtainName = label || `Custom (${hex.toUpperCase()})`;
+  saveLocal(); applyRoomStyleLive(); renderRoomStylePanel();
+  toast(`Curtains: ${state.roomStyle.curtainName}`);
+}
+function toggleSyncEntryWalls(checked) {
+  pushUndo();
+  state.roomStyle.syncEntryWalls = !!checked;
+  saveLocal(); applyRoomStyleLive(); renderRoomStylePanel();
+  toast(checked ? 'Entry & Stair accent walls matched' : 'Entry & Stair walls back to original');
+}
+function resetRoomStyleDefaults() {
+  pushUndo();
+  state.roomStyle = { ...DEFAULT_ROOM_STYLE };
+  saveLocal(); applyRoomStyleLive(); renderRoomStylePanel();
+  toast('Reset to Light Brown wall & Chocolate Brown curtains');
+}
+function renderRoomStylePanel() {
+  const el = document.getElementById('panel-roomstyle');
+  if (!el) return;
+  const rs = state.roomStyle;
+  const curFp = (rs.fireplaceWall || '#b39678').toLowerCase();
+  const curDr = (rs.curtainColor || '#4a2e1f').toLowerCase();
+  const mkPaintChip = p => {
+    const act = curFp === p.color.toLowerCase();
+    const fullLbl = `${p.name} (${p.code})`.split("'").join("\\'");
+    return `<button class="lzb-chip ${act ? 'active' : ''}" title="${p.name} · ${p.code}" onclick="setFireplaceWallColor('${p.color}','${fullLbl}')"><span class="lzb-dot sq" style="background:${p.color};"></span><span class="lzb-meta"><span class="lzb-name">${p.name}</span><span class="lzb-code">${p.code}</span></span></button>`;
+  };
+  const neutralPaintHTML = POPULAR_PAINT_COLORS.filter(p => p.group === 'neutral').map(mkPaintChip).join('');
+  const accentPaintHTML  = POPULAR_PAINT_COLORS.filter(p => p.group === 'accent').map(mkPaintChip).join('');
+  const curtainHTML = CURTAIN_COLORS.map(c => {
+    const act = curDr === c.color.toLowerCase();
+    const fullLbl = `${c.name} (${c.code})`.split("'").join("\\'");
+    return `<button class="lzb-chip ${act ? 'active' : ''}" title="${c.name} · ${c.code}" onclick="setCurtainColor('${c.color}','${fullLbl}')"><span class="lzb-dot sq" style="background:${c.color};"></span><span class="lzb-meta"><span class="lzb-name">${c.name}</span><span class="lzb-code">${c.code}</span></span></button>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="card-box" style="border-color:rgba(56,189,248,0.45);">
+      <div class="section-title" style="margin-bottom:0;color:var(--accent);">Fireplace Wall Paint Color</div>
+      <div class="mat-note">Active: <strong style="color:#fff;">${rs.fireplaceWallName}</strong></div>
+      <div style="font-size:10px;color:var(--text-muted);font-weight:700;">Light Browns &amp; Top Neutrals (2026–2027)</div>
+      <div class="lzb-swatch-grid">${neutralPaintHTML}</div>
+      <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-top:3px;">Trending Accents &amp; Colors of the Year</div>
+      <div class="lzb-swatch-grid">${accentPaintHTML}</div>
+      <div class="color-picker-wrap">
+        <input type="color" class="color-picker-input" value="${rs.fireplaceWall}" oninput="previewFireplaceWallColor(this.value)" onchange="setFireplaceWallColor(this.value, 'Custom Paint')" />
+        <span>Custom Paint (<strong id="fp-hex-lbl" style="font-family:var(--font-mono);color:#fff;">${rs.fireplaceWall.toUpperCase()}</strong>)</span>
+      </div>
+      <label class="style-toggle-row">
+        <span>Also apply to Entry &amp; Stair accent walls</span>
+        <input type="checkbox" ${rs.syncEntryWalls ? 'checked' : ''} onchange="toggleSyncEntryWalls(this.checked)" />
+      </label>
+    </div>
+
+    <div class="card-box">
+      <div class="section-title" style="margin-bottom:0;color:var(--accent);">Window Curtain Color</div>
+      <div class="mat-note">Active: <strong style="color:#fff;">${rs.curtainName}</strong></div>
+      <div class="lzb-swatch-grid">${curtainHTML}</div>
+      <div class="color-picker-wrap">
+        <input type="color" class="color-picker-input" value="${rs.curtainColor}" oninput="previewCurtainColor(this.value)" onchange="setCurtainColor(this.value, 'Custom Curtain')" />
+        <span>Custom Curtain (<strong id="curt-hex-lbl" style="font-family:var(--font-mono);color:#fff;">${rs.curtainColor.toUpperCase()}</strong>)</span>
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <button class="btn btn-sm" onclick="resetRoomStyleDefaults()">↺ Reset Colors</button>
+      <button class="btn btn-sm" onclick="closeMobileSheet(); openModal('calibrate');">⚙ Room Dims</button>
+    </div>
+  `;
 }
 function toggleMobileOverflow(force = null) { const el = document.getElementById('mobile-overflow'); el.classList.toggle('hidden', !(force !== null ? force : el.classList.contains('hidden'))); }
 function toggleNudgePad(force = null) { const el = document.getElementById('nudge-pad'); el.classList.toggle('hidden', !(force !== null ? force : el.classList.contains('hidden'))); }
@@ -3489,12 +3682,12 @@ function resetRoomDims() { pushUndo(); state.room = { ...DEFAULT_ROOM }; saveLoc
 function getSavedLayouts() { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch (_) { return []; } }
 function saveNamedLayout() {
   const name = document.getElementById('save-name').value.trim() || `Layout ${new Date().toLocaleDateString()}`;
-  const list = getSavedLayouts(); list.unshift({ id: Date.now(), name, room: state.room, furniture: state.furniture });
+  const list = getSavedLayouts(); list.unshift({ id: Date.now(), name, room: state.room, roomStyle: state.roomStyle, furniture: state.furniture });
   localStorage.setItem(SAVED_KEY, JSON.stringify(list)); document.getElementById('save-name').value = ''; renderSavedList(); toast(`Saved "${name}"`);
 }
 function loadNamedLayout(id) {
   const found = getSavedLayouts().find(x => x.id === id); if (!found) return;
-  pushUndo(); state.room = { ...DEFAULT_ROOM, ...found.room }; state.furniture = JSON.parse(JSON.stringify(found.furniture)); state.selectedId = null;
+  pushUndo(); state.room = { ...DEFAULT_ROOM, ...found.room }; state.roomStyle = { ...DEFAULT_ROOM_STYLE, ...(found.roomStyle || {}) }; state.furniture = JSON.parse(JSON.stringify(found.furniture)); state.selectedId = null;
   saveLocal(); closeModals(); rebuildAll(); toast(`Loaded "${found.name}"`);
 }
 function deleteNamedLayout(id) { localStorage.setItem(SAVED_KEY, JSON.stringify(getSavedLayouts().filter(x => x.id !== id))); renderSavedList(); }
@@ -3521,7 +3714,7 @@ function export2DPNG() {
 }
 
 function rebuildAll() {
-  updateRoomBadge(); build3DRoom(); sync3DFurniture(); fit2D(); renderInspector(); updateStatusBar(); updateMobileSelectionUI();
+  updateRoomBadge(); build3DRoom(); sync3DFurniture(); fit2D(); renderInspector(); renderRoomStylePanel(); updateStatusBar(); updateMobileSelectionUI();
 }
 
 window.addEventListener('keydown', e => {
@@ -3546,6 +3739,7 @@ updateRoomBadge();
 setViewMode(state.viewMode);
 init3D();
 renderInspector();
+renderRoomStylePanel();
 updateStatusBar();
 updateMobileSelectionUI();
 setTimeout(() => { resize2D(); fit2D(); resize3D(); }, 80);
