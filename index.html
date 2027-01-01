@@ -501,6 +501,17 @@
       font-size: 11.5px; font-weight: 600; transition: all 0.14s;
     }
     .sel-product-link:hover { background: rgba(56,189,248,0.22); border-color: var(--accent); color: #fff; }
+    .version-tag {
+      font-size: 10px; font-family: var(--font-mono); color: #94a3b8;
+      background: rgba(15,23,42,0.65); border: 1px solid #334155;
+      border-radius: 99px; padding: 1px 7px; white-space: nowrap;
+    }
+    .mobile-ver-badge {
+      position: fixed; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); right: 8px;
+      z-index: 15; pointer-events: none; font-size: 9.5px; font-family: var(--font-mono);
+      color: rgba(226,232,240,0.75); background: rgba(15,23,42,0.72);
+      border: 1px solid rgba(51,65,85,0.7); border-radius: 99px; padding: 2px 7px;
+    }
     @media (max-width: 1023px) {
       #layout-switch { max-width: 116px; min-width: 72px; font-size: 12px; }
       .toolbar-mid { min-width: 0; gap: 4px; }
@@ -793,8 +804,9 @@
       <span>TV Distance: <span id="stat-tv" class="stat-val">—</span></span>
       <span id="stat-warn" class="badge-ok">✓ Clearances &amp; Walkway Look Good</span>
     </div>
-    <div class="desktop-only" style="font-size:11px;">
-      Select any piece to switch Plush vs Contemporary &amp; Leather / Soft / Firm Fabric
+    <div class="desktop-only" style="font-size:11px;display:flex;align-items:center;gap:10px;">
+      <span>Select any piece to switch Plush vs Contemporary &amp; Leather / Soft / Firm Fabric</span>
+      <span class="version-tag">v19 · Jan 1, 2027</span>
     </div>
   </footer>
 
@@ -927,6 +939,7 @@
   </div>
 </div>
 
+<div class="mobile-ver-badge mobile-only">v19 · Jan 1, 2027</div>
 <div id="toast"></div>
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
@@ -3247,7 +3260,7 @@ function buildFurnitureMesh3D(item) {
       addRoundedMesh(g, dw - 2, h * 0.68, 0.9, dx, h * 0.5, d / 2 + 0.1, doorGlass, 0.5, 0.22, false, false);
       const pull = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.2, 8), brassMat); pull.position.set(dx + (i % 2 === 0 ? dw * 0.34 : -dw * 0.34), h * 0.54, d / 2 + 0.9); g.add(pull);
     }
-  } else if (item.type === 'ottoman') {
+  } else if (item.type === 'ottoman' || item.type === 'kennedy-ottoman') {
     addRoundedMesh(g, w, h - 8, d, 0, (h - 8) / 2 + 3.5, 0, baseMat, isPlush ? 2.8 : 1.0, isPlush ? 1.1 : 0.4);
     addRoundedMesh(g, w + (isPlush ? 1.2 : 0), isPlush ? 6.2 : 4.6, d + (isPlush ? 1.2 : 0), 0, h - 2.6, 0, cushionMat, isPlush ? 3.5 : 1.2, isPlush ? 2.0 : 0.5);
     addFeet(w / 2 - 4, d / 2 - 4, 3.5);
